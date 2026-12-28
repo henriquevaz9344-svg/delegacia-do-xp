@@ -1,16 +1,21 @@
-"""Cliente leve (apenas stdlib HTTPS) para Supabase Auth + PostgREST.
+"""Cliente leve (apenas stdlib HTTPS) para Supabase Auth + PostgREST com Modo Turbo (cache).
 
 Usa exclusivamente a chave publicável (`sb_publishable_...`) junto com o JWT
 de sessão do usuário autenticado, respeitando integralmente o Row-Level Security (RLS).
+O cache fica isolado dentro do próprio dict de sessão do usuário e é invalidado
+automaticamente a cada operação de escrita (POST/PATCH/DELETE).
 """
 
 from __future__ import annotations
 
 import json
+import time
 from typing import Any
 from urllib import error as urlerror
 from urllib import parse as urlparse
 from urllib import request as urlrequest
+
+CACHE_TTL_SECONDS = 30.0
 
 
 class SupabaseError(RuntimeError):
@@ -19,6 +24,12 @@ class SupabaseError(RuntimeError):
     def __init__(self, message: str, status_code: int | None = None) -> None:
         super().__init__(message)
         self.status_code = status_code
+
+
+def invalidar_cache(session: dict[str, Any] | None) -> None:
+    """Limpa o cache em memória da sessão do usuário (força sincronização imediata)."""
+    if isinstance(session, dict):
+        session.pop("_cache", None)
 
 
 def _traduzir_erro_auth(msg: str) -> str:
@@ -88,11 +99,7 @@ def _base_url(url: str) -> str:
 
 
 def sign_up(url: str, api_key: str, email: str, password: str) -> dict[str, Any]:
-    """Cria uma nova conta via Supabase Auth.
-
-    Retorna um dict com `session` (dict pronto para uso se já autenticado, ou None
-    quando o projeto exige confirmação por e-mail) e `email_confirmation_required`.
-    """
+    """Cria uma nova conta via Supabase Auth."""
     endpoint = f"{_base_url(url)}/auth/v1/signup"
     headers = {
         "apikey": api_key,
@@ -194,6 +201,7 @@ def refresh_session(session: dict[str, Any]) -> dict[str, Any]:
 
 def sign_out(session: dict[str, Any]) -> None:
     """Encerra a sessão no Supabase Auth (melhor esforço)."""
+    invalidar_cache(session)
     try:
         endpoint = f"{_base_url(session['url'])}/auth/v1/logout"
         headers = {
@@ -212,12 +220,25 @@ def rest_request(
     params: dict[str, str] | list[tuple[str, str]] | None = None,
     body: Any | None = None,
     prefer: str | None = None,
+    use_cache: bool = True,
 ) -> Any:
-    """Executa uma requisição autenticada no PostgREST com renovação automática de token."""
+    """Executa requisição autenticada no PostgREST com cache inteligente e refresh de token."""
+    method_up = method.upper()
     query = ""
     if params:
         query = "?" + urlparse.urlencode(params, safe=".,()*:")
     full_url = f"{_base_url(session['url'])}/rest/v1/{table}{query}"
+
+    cache_key = (table, query)
+    if method_up == "GET" and use_cache:
+        cache = session.setdefault("_cache", {})
+        cached = cache.get(cache_key)
+        if cached is not None:
+            ts, payload_cached = cached
+            if (time.monotonic() - ts) <= CACHE_TTL_SECONDS:
+                return json.loads(json.dumps(payload_cached))
+    elif method_up != "GET":
+        invalidar_cache(session)
 
     def _call() -> Any:
         headers = {
@@ -227,13 +248,19 @@ def rest_request(
         }
         if prefer:
             headers["Prefer"] = prefer
-        _, payload = _http_json(method, full_url, headers=headers, body=body)
+        _, payload = _http_json(method_up, full_url, headers=headers, body=body)
         return payload
 
     try:
-        return _call()
+        result = _call()
     except SupabaseError as exc:
         if exc.status_code == 401 and session.get("refresh_token"):
             refresh_session(session)
-            return _call()
-        raise
+            result = _call()
+        else:
+            raise
+
+    if method_up == "GET" and use_cache:
+        cache = session.setdefault("_cache", {})
+        cache[cache_key] = (time.monotonic(), json.loads(json.dumps(result)))
+    return result
