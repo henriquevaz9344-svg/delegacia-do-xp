@@ -1121,6 +1121,826 @@ QUESTOES_LEI_SECA: tuple[dict[str, Any], ...] = (
         "artigo_literal": "Regra: cada termo é o dobro do anterior somado com 1 (3×2+1=7, 7×2+1=15, 15×2+1=31, 31×2+1=63, 63×2+1=127). Também equivale a somar +4, +8, +16, +32, +64.",
         "pegadinha": "Sempre confira as diferenças entre termos consecutivos (4, 8, 16, 32...) — resolve 80% das sequências da Vunesp.",
     },
+    # =========================================================================
+    # EXPANSÃO PARA 100 QUESTÕES — LEI SECA + VUNESP PC-SP
+    # =========================================================================
+    {
+        "id": "dp_11",
+        "materia": "Direito Penal",
+        "diploma": "Código Penal — Art. 25",
+        "tema": "Legítima Defesa",
+        "enunciado": (
+            "Nos termos do art. 25 do Código Penal, entende-se em legítima defesa quem, usando moderadamente dos meios necessários, repele:"
+        ),
+        "alternativas": {
+            "A": "agressão justa, atual ou futura, a direito próprio apenas.",
+            "B": "injusta agressão, atual ou iminente, a direito seu ou de outrem.",
+            "C": "qualquer agressão, ainda que passada, a direito seu ou de terceiro.",
+            "D": "injusta agressão, exclusivamente atual, não se admitindo reação contra agressão iminente.",
+            "E": "agressão injusta, atual ou iminente, usando quaisquer meios disponíveis, independentemente de moderação.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 25 do CP: 'Entende-se em legítima defesa quem, usando moderadamente dos meios necessários, repele injusta agressão, atual ou iminente, a direito seu ou de outrem.'",
+        "pegadinha": "Estado de necessidade exige perigo ATUAL (não inclui iminente na letra da lei); legítima defesa abrange agressão ATUAL ou IMINENTE.",
+    },
+    {
+        "id": "dp_12",
+        "materia": "Direito Penal",
+        "diploma": "Código Penal — Art. 21",
+        "tema": "Erro sobre a Ilicitude do Fato (Erro de Proibição)",
+        "enunciado": (
+            "De acordo com o art. 21 do Código Penal, o desconhecimento da lei é inescusável. O erro sobre a ilicitude do fato, se inevitável, isenta de pena; se evitável, poderá diminuí-la de:"
+        ),
+        "alternativas": {
+            "A": "um sexto a um terço.",
+            "B": "um a dois terços.",
+            "C": "um terço até a metade.",
+            "D": "metade a dois terços.",
+            "E": "um sexto até a metade.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 21 do CP: 'O erro sobre a ilicitude do fato, se inevitável, isenta de pena; se evitável, poderá diminuí-la de um sexto a um terço.'",
+        "pegadinha": "Erro de proibição evitável = diminui de 1/6 a 1/3 (não confunda com tentativa, que é de 1/3 a 2/3!).",
+    },
+    {
+        "id": "dp_13",
+        "materia": "Direito Penal",
+        "diploma": "Código Penal — Art. 29",
+        "tema": "Concurso de Pessoas",
+        "enunciado": (
+            "Segundo a redação literal do art. 29, § 1º, do Código Penal, se a participação no crime for de menor importância, a pena pode ser diminuída de:"
+        ),
+        "alternativas": {
+            "A": "um sexto a um terço.",
+            "B": "um a dois terços.",
+            "C": "um terço até a metade.",
+            "D": "metade.",
+            "E": "um quarto a metade.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 29, § 1º, do CP: 'Se a participação for de menor importância, a pena pode ser diminuída de um sexto a um terço.'",
+        "pegadinha": "Participação de menor importância: diminuição de 1/6 a 1/3. Se quis participar de crime menos grave (§ 2º): aplica-se a pena do crime menos grave (aumentada até metade se previsível o resultado mais grave).",
+    },
+    {
+        "id": "dp_14",
+        "materia": "Direito Penal",
+        "diploma": "Código Penal — Art. 157, § 2º e § 2º-A",
+        "tema": "Roubo Majorado",
+        "enunciado": (
+            "De acordo com o art. 157, § 2º-A, inciso I, do Código Penal, no crime de roubo, a pena aumenta-se de 2/3 (dois terços) se:"
+        ),
+        "alternativas": {
+            "A": "há o concurso de duas ou mais pessoas.",
+            "B": "a violência ou ameaça é exercida com emprego de arma branca.",
+            "C": "a violência ou ameaça é exercida com emprego de arma de fogo.",
+            "D": "a vítima está em serviço de transporte de valores e o agente conhece tal circunstância.",
+            "E": "a subtração for de veículo automotor que venha a ser transportado para outro Estado.",
+        },
+        "correta": "C",
+        "artigo_literal": "Art. 157, § 2º-A, I, do CP: 'A pena aumenta-se de 2/3 (dois terços): I - se a violência ou ameaça é exercida com emprego de arma de fogo;'",
+        "pegadinha": "Arma branca aumenta de 1/3 até metade (§ 2º, VII); Arma de fogo de uso permitido aumenta de 2/3 (§ 2º-A, I); Arma de fogo de uso restrito ou proibido aplica-se em DOBRO (§ 2º-B).",
+    },
+    {
+        "id": "dp_15",
+        "materia": "Direito Penal",
+        "diploma": "Código Penal — Art. 171",
+        "tema": "Estelionato",
+        "enunciado": (
+            "Nos termos do art. 171 do Código Penal, obter, para si ou para outrem, vantagem ilícita, em prejuízo alheio, induzindo ou mantendo alguém em erro, mediante artifício, ardil, ou qualquer outro meio fraudulento, configura crime de estelionato. Segundo o § 5º do mesmo artigo, em regra, o estelionato somente se procede mediante:"
+        ),
+        "alternativas": {
+            "A": "ação penal pública incondicionada.",
+            "B": "queixa-crime exclusiva do ofendido.",
+            "C": "representação, salvo hipóteses legais específicas (como vítima Administração Pública, criança ou adolescente, pessoa com deficiência mental, maior de 70 anos ou incapaz).",
+            "D": "requisição do Ministro da Justiça.",
+            "E": "ação penal privada subsidiária da pública.",
+        },
+        "correta": "C",
+        "artigo_literal": "Art. 171, § 5º, do CP: 'Somente se procede mediante representação, salvo se a vítima for: I - a Administração Pública, direta ou indireta; II - criança ou adolescente; III - pessoa com deficiência mental; ou IV - maior de 70 (setenta) anos de idade ou incapaz.'",
+        "pegadinha": "Atenção à idade na exceção do estelionato: maior de 70 ANOS (e não 60 anos!).",
+    },
+    {
+        "id": "dp_16",
+        "materia": "Direito Penal",
+        "diploma": "Código Penal — Art. 316",
+        "tema": "Concussão",
+        "enunciado": (
+            "Nos exatos termos do art. 316, caput, do Código Penal, exige-se para a configuração do crime de concussão a conduta de:"
+        ),
+        "alternativas": {
+            "A": "solicitar ou receber vantagem indevida.",
+            "B": "exigir, para si ou para outrem, direta ou indiretamente, ainda que fora da função ou antes de assumi-la, mas em razão dela, vantagem indevida.",
+            "C": "oferecer ou prometer vantagem indevida a funcionário público.",
+            "D": "apropriar-se de bem móvel de que tem a posse em razão do cargo.",
+            "E": "deixar de responsabilizar subordinado que cometeu infração no exercício do cargo.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 316 do CP: 'Exigir, para si ou para outrem, direta ou indiretamente, ainda que fora da função ou antes de assumi-la, mas em razão dela, vantagem indevida: Pena - reclusão, de 2 (dois) a 12 (doze) anos, e multa.'",
+        "pegadinha": "Verbo nuclear da concussão = EXIGIR (a pena hoje é de 2 a 12 anos, igualada à corrupção passiva pelo Pacote Anticrime).",
+    },
+    {
+        "id": "dp_17",
+        "materia": "Direito Penal",
+        "diploma": "Código Penal — Art. 299",
+        "tema": "Falsidade Ideológica",
+        "enunciado": (
+            "De acordo com o art. 299 do Código Penal, omitir, em documento público ou particular, declaração que dele devia constar, ou nele inserir ou fazer inserir declaração falsa ou diversa da que devia ser escrita, com o fim de prejudicar direito, criar obrigação ou alterar a verdade sobre fato juridicamente relevante, configura:"
+        ),
+        "alternativas": {
+            "A": "falsificação de documento público.",
+            "B": "falsificação de documento particular.",
+            "C": "falsidade ideológica.",
+            "D": "uso de documento falso.",
+            "E": "certidão ou atestado ideologicamente falso.",
+        },
+        "correta": "C",
+        "artigo_literal": "Art. 299 do CP: 'Omitir, em documento público ou particular, declaração que dele devia constar, ou nele inserir ou fazer inserir declaração falsa ou diversa da que devia ser escrita, com o fim de prejudicar direito, criar obrigação ou alterar a verdade sobre fato juridicamente relevante:'",
+        "pegadinha": "Na falsidade ideológica o documento é materialmente verdadeiro, mas o CONTEÚDO (ideia) é falso.",
+    },
+    {
+        "id": "dp_18",
+        "materia": "Direito Penal",
+        "diploma": "Código Penal — Art. 107",
+        "tema": "Extinção da Punibilidade",
+        "enunciado": (
+            "Nos termos do art. 107 do Código Penal, NÃO constitui causa expressa de extinção da punibilidade:"
+        ),
+        "alternativas": {
+            "A": "a morte do agente.",
+            "B": "a anistia, graça ou indulto.",
+            "C": "a retroatividade de lei que não mais considera o fato como criminoso.",
+            "D": "a prescrição, decadência ou perempção.",
+            "E": "a confissão espontânea do réu perante a autoridade policial.",
+        },
+        "correta": "E",
+        "artigo_literal": "Art. 107 do CP lista: morte do agente; anistia, graça ou indulto; abolitio criminis; prescrição, decadência ou perempção; renúncia do direito de queixa ou perdão aceito; retratação do agente quando a lei admite; perdão judicial nos casos previstos em lei.",
+        "pegadinha": "Confissão espontânea é atenuante genérica (art. 65, III, 'd'), jamais causa de extinção da punibilidade.",
+    },
+    {
+        "id": "dpp_09",
+        "materia": "Direito Processual Penal",
+        "diploma": "Código de Processo Penal — Art. 20",
+        "tema": "Sigilo no Inquérito Policial",
+        "enunciado": (
+            "Conforme dispõe expressamente o art. 20 do Código de Processo Penal, a autoridade assegurará no inquérito:"
+        ),
+        "alternativas": {
+            "A": "a ampla publicidade de todos os atos investigatórios à imprensa.",
+            "B": "o sigilo necessário à elucidação do fato ou exigido pelo interesse da sociedade.",
+            "C": "o acesso irrestrito de qualquer cidadão aos autos em andamento.",
+            "D": "a incomunicabilidade do indiciado por até 10 dias, independentemente de ordem judicial.",
+            "E": "a impossibilidade de o advogado ter acesso aos elementos de prova já documentados.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 20 do CPP: 'A autoridade assegurará no inquérito o sigilo necessário à elucidação do fato ou exigido pelo interesse da sociedade.'",
+        "pegadinha": "Atenção à Súmula Vinculante 14 do STF: o sigilo não atinge o defensor quanto aos elementos de prova JÁ DOCUMENTADOS nos autos.",
+    },
+    {
+        "id": "dpp_10",
+        "materia": "Direito Processual Penal",
+        "diploma": "Código de Processo Penal — Art. 38",
+        "tema": "Prazo Decadencial da Queixa e da Representação",
+        "enunciado": (
+            "Nos termos do art. 38 do Código de Processo Penal, salvo disposição em contrário, o ofendido, ou seu representante legal, decairá no direito de queixa ou de representação, se não o exercer dentro do prazo de:"
+        ),
+        "alternativas": {
+            "A": "3 meses, contado da data do fato criminoso.",
+            "B": "6 meses, contado do dia em que vier a saber quem é o autor do crime, ou, no caso do art. 29, do dia em que se esgotar o prazo para o oferecimento da denúncia.",
+            "C": "1 ano, contado da instauração do inquérito policial.",
+            "D": "6 meses, contado exclusivamente da data da consumação do delito.",
+            "E": "30 dias, prorrogável por igual período.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 38 do CPP: 'Salvo disposição em contrário, o ofendido, ou seu representante legal, decairá no direito de queixa ou de representação, se não o exercer dentro do prazo de seis meses, contado do dia em que vier a saber quem é o autor do crime...'",
+        "pegadinha": "O termo inicial dos 6 meses NÃO é a data do crime, mas o dia em que o ofendido VIER A SABER quem é o autor do crime.",
+    },
+    {
+        "id": "dpp_11",
+        "materia": "Direito Processual Penal",
+        "diploma": "Código de Processo Penal — Art. 70",
+        "tema": "Competência Territorial",
+        "enunciado": (
+            "De acordo com o caput do art. 70 do Código de Processo Penal, a competência será, de regra, determinada pelo:"
+        ),
+        "alternativas": {
+            "A": "domicílio ou residência do réu.",
+            "B": "lugar em que se consumar a infração, ou, no caso de tentativa, pelo lugar em que for praticado o último ato de execução.",
+            "C": "lugar da ação ou omissão, independentemente do local da consumação.",
+            "D": "domicílio da vítima.",
+            "E": "local onde foi lavrado o boletim de ocorrência.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 70 do CPP: 'A competência será, de regra, determinada pelo lugar em que se consumar a infração, ou, no caso de tentativa, pelo lugar em que for praticado o último ato de execução.' (Teoria do Resultado).",
+        "pegadinha": "Não confunda o art. 6º do CP (Ubiquidade, para crimes internacionais) com o art. 70 do CPP (Resultado, para competência interna).",
+    },
+    {
+        "id": "dpp_12",
+        "materia": "Direito Processual Penal",
+        "diploma": "Código de Processo Penal — Art. 186",
+        "tema": "Interrogatório e Direito ao Silêncio",
+        "enunciado": (
+            "Segundo o parágrafo único do art. 186 do Código de Processo Penal, o silêncio do acusado durante o interrogatório:"
+        ),
+        "alternativas": {
+            "A": "importará confissão tácita quanto aos fatos narrados na denúncia.",
+            "B": "não importará confissão, mas poderá constituir elemento para a formação do convencimento do juiz em prejuízo da defesa.",
+            "C": "não importará confissão e não poderá ser interpretado em prejuízo da defesa.",
+            "D": "autoriza a decretação imediata de sua prisão preventiva.",
+            "E": "dispensa a presença de defensor técnico no restante do processo.",
+        },
+        "correta": "C",
+        "artigo_literal": "Art. 186, parágrafo único, do CPP: 'O silêncio, que não importará em confissão, não poderá ser interpretado em prejuízo da defesa.'",
+        "pegadinha": "A Vunesp troca o final do parágrafo dizendo que 'poderá ser usado para formar o convencimento do juiz'.",
+    },
+    {
+        "id": "dpp_13",
+        "materia": "Direito Processual Penal",
+        "diploma": "Código de Processo Penal — Art. 312",
+        "tema": "Requisitos da Prisão Preventiva",
+        "enunciado": (
+            "Conforme o caput do art. 312 do Código de Processo Penal, a prisão preventiva poderá ser decretada como garantia da ordem pública, da ordem econômica, por conveniência da instrução criminal ou para assegurar a aplicação da lei penal, quando houver prova da existência do crime e indício suficiente de autoria e de:"
+        ),
+        "alternativas": {
+            "A": "perigo gerado pelo estado de liberdade do imputado.",
+            "B": "gravidade abstrata do delito praticado.",
+            "C": "clamor público noticiado pelos meios de comunicação.",
+            "D": "reincidência específica em contravenção penal.",
+            "E": "confissão extrajudicial na fase de inquérito.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 312 do CPP (redação da Lei 13.964/2019): '...quando houver prova da existência do crime e indício suficiente de autoria e de perigo gerado pelo estado de liberdade do imputado.'",
+        "pegadinha": "O Pacote Anticrime acrescentou expressamente a exigência de 'perigo gerado pelo estado de liberdade do imputado' (periculum libertatis).",
+    },
+    {
+        "id": "dpp_14",
+        "materia": "Direito Processual Penal",
+        "diploma": "Código de Processo Penal — Art. 322",
+        "tema": "Fiança Concedida pela Autoridade Policial",
+        "enunciado": (
+            "Nos termos do art. 322, caput, do Código de Processo Penal, a autoridade policial somente poderá conceder fiança nos casos de infração cuja pena privativa de liberdade máxima:"
+        ),
+        "alternativas": {
+            "A": "não seja superior a 2 anos.",
+            "B": "não seja superior a 4 anos.",
+            "C": "seja inferior a 4 anos.",
+            "D": "não seja superior a 5 anos.",
+            "E": "seja de detenção, qualquer que seja o máximo da pena.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 322 do CPP: 'A autoridade policial somente poderá conceder fiança nos casos de infração cuja pena privativa de liberdade máxima não seja superior a 4 (quatro) anos.'",
+        "pegadinha": "Atenção ao termo 'NÃO SEJA SUPERIOR a 4 anos' (ou seja, inclui exatamente 4 anos! A Vunesp troca por 'inferior a 4 anos').",
+    },
+    {
+        "id": "dpp_15",
+        "materia": "Direito Processual Penal",
+        "diploma": "Código de Processo Penal — Art. 226",
+        "tema": "Reconhecimento de Pessoas",
+        "enunciado": (
+            "De acordo com o art. 226, inciso II, do Código de Processo Penal, quando houver necessidade de fazer-se o reconhecimento de pessoa, a pessoa, cujo reconhecimento se pretender, será colocada, se possível, ao lado de:"
+        ),
+        "alternativas": {
+            "A": "outras que com ela tiverem qualquer semelhança, convidando-se quem tiver de fazer o reconhecimento a apontá-la.",
+            "B": "outras escolhidas aleatoriamente, ainda que sem qualquer semelhança física.",
+            "C": "ao menos cinco pessoas do sexo oposto.",
+            "D": "seus familiares diretos, para evitar erro judiciário.",
+            "E": "agentes policiais uniformizados.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 226, II, do CPP: 'a pessoa, cujo reconhecimento se pretender, será colocada, se possível, ao lado de outras que com ela tiverem qualquer semelhança, convidando-se quem tiver de fazer o reconhecimento a apontá-la;'",
+        "pegadinha": "Antes desse momento (inciso I), quem vai reconhecer deve DESCREVER a pessoa que deva ser reconhecida.",
+    },
+    {
+        "id": "dpp_16",
+        "materia": "Direito Processual Penal",
+        "diploma": "Código de Processo Penal — Art. 10, § 3º",
+        "tema": "Diligências Complementares no IP",
+        "enunciado": (
+            "Segundo o § 3º do art. 10 do Código de Processo Penal, quando o fato for de difícil elucidação, e o indiciado estiver solto, a autoridade poderá requerer ao juiz a devolução dos autos, para ulteriores diligências, que serão realizadas no prazo marcado pelo juiz."
+        ),
+        "alternativas": {
+            "A": "Correto, aplicando-se exatamente nos casos em que o indiciado estiver solto e o fato for de difícil elucidação.",
+            "B": "Incorreto, pois a devolução para ulteriores diligências só é permitida se o indiciado estiver preso.",
+            "C": "Incorreto, pois cabe exclusivamente ao delegado prorrogar o prazo sem autorização judicial.",
+            "D": "Incorreto, pois a lei proíbe qualquer devolução dos autos após o relatório inicial.",
+            "E": "Incorreto, pois esse prazo será fixado exclusivamente pelo escrivão do inquérito.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 10, § 3º, do CPP: 'Quando o fato for de difícil elucidação, e o indiciado estiver solto, a autoridade poderá requerer ao juiz a devolução dos autos, para ulteriores diligências, que serão realizadas no prazo marcado pelo juiz.'",
+        "pegadinha": "Só cabe essa devolução com prazo marcado pelo juiz quando o indiciado estiver SOLTO.",
+    },
+    {
+        "id": "le_10",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 11.343/2006 (Lei de Drogas) — Art. 33, § 4º",
+        "tema": "Tráfico Privilegiado",
+        "enunciado": (
+            "Nos termos do art. 33, § 4º, da Lei nº 11.343/2006, nos delitos definidos no caput e no § 1º desse artigo, as penas poderão ser reduzidas de um sexto a dois terços, desde que o agente seja:"
+        ),
+        "alternativas": {
+            "A": "primário, de bons antecedentes, não se dedique às atividades criminosas nem integre organização criminosa.",
+            "B": "primário apenas, ainda que integre organização criminosa.",
+            "C": "reincidente em crime culposo, de bons antecedentes, e confesse o crime.",
+            "D": "primário, menor de 21 anos e possua residência fixa.",
+            "E": "colaborador da justiça, independentemente de bons antecedentes.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 33, § 4º, da Lei 11.343/06: redução de 1/6 a 2/3, desde que: 1) primário; 2) bons antecedentes; 3) não se dedique às atividades criminosas; 4) nem integre organização criminosa.",
+        "pegadinha": "São 4 requisitos CUMULATIVOS. Atenção à fração de redução: 1/6 a 2/3.",
+    },
+    {
+        "id": "le_11",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 11.343/2006 (Lei de Drogas) — Art. 28, § 2º",
+        "tema": "Distinção entre Usuário e Traficante",
+        "enunciado": (
+            "Conforme o art. 28, § 2º, da Lei nº 11.343/2006, para determinar se a droga destinava-se a consumo pessoal, o juiz atenderá à natureza e à quantidade da substância apreendida, ao local e às condições em que se desenvolveu a ação, às circunstâncias sociais e pessoais, bem como à conduta e aos:"
+        ),
+        "alternativas": {
+            "A": "rendimentos mensais declarados pelo agente.",
+            "B": "antecedentes do agente.",
+            "C": "vínculos familiares do agente apenas.",
+            "D": "laudos psiquiátricos prévios do agente.",
+            "E": "depoimentos exclusivos dos policiais condutores.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 28, § 2º, da Lei 11.343/06: '...o juiz atenderá à natureza e à quantidade da substância apreendida, ao local e às condições em que se desenvolveu a ação, às circunstâncias sociais e pessoais, bem como à conduta e aos antecedentes do agente.'",
+        "pegadinha": "Memorize os critérios do § 2º: natureza, quantidade, local/condições, circunstâncias sociais/pessoais, conduta e ANTECEDENTES do agente.",
+    },
+    {
+        "id": "le_12",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 11.340/2006 (Maria da Penha) — Art. 17",
+        "tema": "Vedação de Penas Pecuniárias",
+        "enunciado": (
+            "De acordo com o art. 17 da Lei Maria da Penha (Lei nº 11.340/2006), é expressamente VEDADA a aplicação, nos casos de violência doméstica e familiar contra a mulher, de penas de:"
+        ),
+        "alternativas": {
+            "A": "privação de liberdade em regime fechado.",
+            "B": "cesta básica ou outras de prestação pecuniária, bem como a substituição de pena que implique o pagamento isolado de multa.",
+            "C": "prestação de serviços à comunidade em qualquer hipótese.",
+            "D": "comparecimento obrigatório a programas de recuperação e reeducação.",
+            "E": "suspensão condicional da execução da pena.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 17 da Lei nº 11.340/2006: 'É vedada a aplicação, nos casos de violência doméstica e familiar contra a mulher, de penas de cesta básica ou outras de prestação pecuniária, bem como a substituição de pena que implique o pagamento isolado de multa.'",
+        "pegadinha": "Clássica de lei seca: proibidas cesta básica, prestação pecuniária e pagamento isolado de multa.",
+    },
+    {
+        "id": "le_13",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 13.869/2019 (Abuso de Autoridade) — Art. 13",
+        "tema": "Constrangimento a Preso / Exibição à Mídia",
+        "enunciado": (
+            "Segundo o art. 13 da Lei nº 13.869/2019, constranger o preso ou o detento, mediante violência, grave ameaça ou redução de sua capacidade de resistência, a exibir-se ou ter seu corpo ou parte dele exibido à curiosidade pública, a submeter-se a situação vexatória ou a produzir prova contra si mesmo ou contra terceiro, sujeita o agente à pena de:"
+        ),
+        "alternativas": {
+            "A": "detenção, de 1 a 4 anos, e multa, sem prejuízo da pena cominada à violência.",
+            "B": "reclusão, de 2 a 6 anos, apenas.",
+            "C": "detenção, de 6 meses a 2 anos, ou multa.",
+            "D": "reclusão, de 1 a 3 anos, e perda automática do cargo.",
+            "E": "advertência administrativa e multa.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 13 da Lei nº 13.869/2019: 'Pena - detenção, de 1 (um) a 4 (quatro) anos, e multa, sem prejuízo da pena cominada à violência.'",
+        "pegadinha": "Na Lei de Abuso de Autoridade, TODAS as penas privativas de liberdade são de DETENÇÃO (de 6 meses a 2 anos ou de 1 a 4 anos).",
+    },
+    {
+        "id": "le_14",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 10.826/2003 (Estatuto do Desarmamento) — Art. 12",
+        "tema": "Posse Irregular de Arma de Fogo",
+        "enunciado": (
+            "Nos termos do art. 12 do Estatuto do Desarmamento, possuir ou manter sob sua guarda arma de fogo, acessório ou munição, de uso permitido, em desacordo com determinação legal ou regulamentar, no interior de sua residência ou dependência desta, ou, ainda no seu local de trabalho, desde que seja o titular ou o responsável legal do estabelecimento ou empresa, configura posse irregular, punida com:"
+        ),
+        "alternativas": {
+            "A": "detenção, de 1 a 3 anos, e multa.",
+            "B": "reclusão, de 2 a 4 anos, e multa.",
+            "C": "reclusão, de 3 a 6 anos, e multa.",
+            "D": "detenção, de 6 meses a 1 ano, e multa.",
+            "E": "reclusão, de 1 a 3 anos, sem multa.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 12 da Lei nº 10.826/2003: 'Pena – detenção, de 1 (um) a 3 (três) anos, e multa.'",
+        "pegadinha": "Posse irregular (art. 12) = DETENÇÃO de 1 a 3 anos (só para quem é titular ou responsável legal do local de trabalho, ou na residência).",
+    },
+    {
+        "id": "le_15",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 9.455/1997 (Lei de Tortura) — Art. 1º, § 4º",
+        "tema": "Aumento de Pena na Tortura por Agente Público",
+        "enunciado": (
+            "De acordo com o art. 1º, § 4º, inciso I, da Lei nº 9.455/1997 (Lei de Tortura), se o crime de tortura é cometido por agente público, aumenta-se a pena de:"
+        ),
+        "alternativas": {
+            "A": "um sexto até um terço.",
+            "B": "um terço até a metade.",
+            "C": "metade até dois terços.",
+            "D": "um a dois terços.",
+            "E": "o dobro.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 1º, § 4º, I, da Lei nº 9.455/1997: 'Aumenta-se a pena de um sexto até um terço: I - se o crime é cometido por agente público;'",
+        "pegadinha": "Cuidado: na tortura, o aumento para agente público (ou contra criança/gestante/portador de deficiência/adolescente/maior de 60 anos ou mediante sequestro) é de 1/6 a 1/3.",
+    },
+    {
+        "id": "le_16",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 9.099/1995 (Juizados Especiais) — Art. 61",
+        "tema": "Infração de Menor Potencial Ofensivo",
+        "enunciado": (
+            "Conforme o art. 61 da Lei nº 9.099/1995, consideram-se infrações penais de menor potencial ofensivo, para os efeitos dessa Lei:"
+        ),
+        "alternativas": {
+            "A": "as contravenções penais e os crimes a que a lei comine pena máxima não superior a 2 (dois) anos, cumulada ou não com multa.",
+            "B": "apenas as contravenções penais e os crimes com pena máxima inferior a 2 anos.",
+            "C": "os crimes punidos com pena mínima não superior a 1 ano.",
+            "D": "as contravenções penais e os crimes com pena máxima não superior a 4 anos.",
+            "E": "exclusivamente os crimes de ação penal privada com pena máxima até 2 anos.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 61 da Lei nº 9.099/1995: 'Consideram-se infrações penais de menor potencial ofensivo, para os efeitos desta Lei, as contravenções penais e os crimes a que a lei comine pena máxima não superior a 2 (dois) anos, cumulada ou não com multa.'",
+        "pegadinha": "Não é 'inferior a 2 anos', é 'NÃO SUPERIOR a 2 anos' (inclui pena máxima igual a 2 anos).",
+    },
+    {
+        "id": "le_17",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 8.072/1990 (Crimes Hediondos) — Art. 1º",
+        "tema": "Rol Taxativo de Crimes Hediondos",
+        "enunciado": (
+            "Nos termos do art. 1º da Lei nº 8.072/1990, assinale a alternativa que apresenta crime expressamente considerado HEDIONDO:"
+        ),
+        "alternativas": {
+            "A": "Furto simples praticado durante o repouso noturno.",
+            "B": "Extorsão qualificada pela restrição da liberdade da vítima, ocorrência de lesão corporal ou morte.",
+            "C": "Homicídio culposo praticado na direção de veículo automotor.",
+            "D": "Lesão corporal leve praticada no âmbito doméstico.",
+            "E": "Receptação qualificada.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 1º, III, da Lei nº 8.072/1990: 'extorsão qualificada pela restrição da liberdade da vítima, ocorrência de lesão corporal ou morte.'",
+        "pegadinha": "O Brasil adota o sistema LEGAL (rol taxativo do art. 1º da Lei 8.072/90). Furto qualificado só é hediondo se houver emprego de explosivo ou de artefato análogo que cause perigo comum.",
+    },
+    {
+        "id": "dc_06",
+        "materia": "Direito Constitucional",
+        "diploma": "Constituição Federal — Art. 5º, LVII",
+        "tema": "Presunção de Inocência",
+        "enunciado": (
+            "Nos exatos termos do art. 5º, inciso LVII, da Constituição Federal:"
+        ),
+        "alternativas": {
+            "A": "ninguém será considerado culpado até a prolação de sentença penal condenatória em primeira instância.",
+            "B": "ninguém será considerado culpado até o trânsito em julgado de sentença penal condenatória.",
+            "C": "ninguém será considerado culpado até a confirmação da condenação em segunda instância.",
+            "D": "todo acusado é presumido culpado quando preso em flagrante delito.",
+            "E": "ninguém será preso antes do trânsito em julgado, nem mesmo em flagrante delito.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 5º, LVII, da CF/88: 'ninguém será considerado culpado até o trânsito em julgado de sentença penal condenatória;'",
+        "pegadinha": "A Vunesp troca 'trânsito em julgado' por 'decisão de segunda instância' ou 'recebimento da denúncia'.",
+    },
+    {
+        "id": "dc_07",
+        "materia": "Direito Constitucional",
+        "diploma": "Constituição Federal — Art. 5º, LVIII",
+        "tema": "Identificação Criminal",
+        "enunciado": (
+            "De acordo com o art. 5º, inciso LVIII, da Constituição Federal, o civilmente identificado:"
+        ),
+        "alternativas": {
+            "A": "será obrigatoriamente submetido a identificação criminal em qualquer inquérito policial.",
+            "B": "não será submetido a identificação criminal, salvo nas hipóteses previstas em lei.",
+            "C": "não poderá, em hipótese alguma, ser submetido a identificação criminal.",
+            "D": "só será submetido a identificação criminal em caso de crime hediondo.",
+            "E": "deverá ser identificado criminalmente apenas se for estrangeiro.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 5º, LVIII, da CF/88: 'o civilmente identificado não será submetido a identificação criminal, salvo nas hipóteses previstas em lei;'",
+        "pegadinha": "A regra constitucional admite exceção ('salvo nas hipóteses previstas em lei' — regulamentado pela Lei nº 12.037/2009).",
+    },
+    {
+        "id": "dc_08",
+        "materia": "Direito Constitucional",
+        "diploma": "Constituição Federal — Art. 5º, LXIII",
+        "tema": "Direitos do Preso",
+        "enunciado": (
+            "Segundo o art. 5º, inciso LXIII, da Constituição Federal, o preso será informado de seus direitos, entre os quais o de permanecer calado, sendo-lhe assegurada a assistência:"
+        ),
+        "alternativas": {
+            "A": "exclusivamente de advogado constituído.",
+            "B": "da família e de advogado.",
+            "C": "apenas de representante do Ministério Público.",
+            "D": "de duas testemunhas indicadas pela autoridade policial.",
+            "E": "somente após a audiência de custódia.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 5º, LXIII, da CF/88: 'o preso será informado de seus direitos, entre os quais o de permanecer calado, sendo-lhe assegurada a assistência da família e de advogado;'",
+        "pegadinha": "O texto constitucional garante expressamente a assistência da FAMÍLIA e de ADVOGADO.",
+    },
+    {
+        "id": "dc_09",
+        "materia": "Direito Constitucional",
+        "diploma": "Constituição Federal — Art. 37, caput",
+        "tema": "Princípios Expressos da Administração Pública",
+        "enunciado": (
+            "Conforme o caput do art. 37 da Constituição Federal, a administração pública direta e indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios obedecerá aos princípios de:"
+        ),
+        "alternativas": {
+            "A": "legalidade, impessoalidade, moralidade, publicidade e eficiência.",
+            "B": "legalidade, finalidade, razoabilidade, proporcionalidade e motivação.",
+            "C": "legalidade, impessoalidade, supremacia do interesse público, autotutela e eficiência.",
+            "D": "moralidade, publicidade, economicidade, celeridade e indisponibilidade.",
+            "E": "legalidade, isonomia, publicidade, segurança jurídica e continuidade.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 37, caput, da CF/88: 'legalidade, impessoalidade, moralidade, publicidade e eficiência' (Mnemônico: LIMPE).",
+        "pegadinha": "Os princípios da razoabilidade, proporcionalidade, motivação e autotutela são importantes, mas estão implícitos na CF/88 ou expressos na Lei 9.784/99, e não no caput do art. 37.",
+    },
+    {
+        "id": "dc_10",
+        "materia": "Direito Constitucional",
+        "diploma": "Constituição Federal — Art. 37, XVI",
+        "tema": "Acumulação Remunerada de Cargos Públicos",
+        "enunciado": (
+            "Nos termos do art. 37, inciso XVI, da Constituição Federal, é vedada a acumulação remunerada de cargos públicos, EXCETO quando houver compatibilidade de horários, observado o teto constitucional, para:"
+        ),
+        "alternativas": {
+            "A": "dois cargos de investigador de polícia.",
+            "B": "dois cargos de professor; um cargo de professor com outro técnico ou científico; ou dois cargos ou empregos privativos de profissionais de saúde, com profissões regulamentadas.",
+            "C": "dois cargos técnicos ou científicos quaisquer.",
+            "D": "três cargos de professor, desde que em esferas federativas distintas.",
+            "E": "um cargo de delegado de polícia com outro cargo em comissão na iniciativa privada.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 37, XVI, da CF/88: a) dois cargos de professor; b) um cargo de professor com outro técnico ou científico; c) dois cargos ou empregos privativos de profissionais de saúde, com profissões regulamentadas.",
+        "pegadinha": "Não existe acumulação de dois cargos técnicos, nem de dois cargos policiais.",
+    },
+    {
+        "id": "da_05",
+        "materia": "Direito Administrativo",
+        "diploma": "Código Tributário Nacional — Art. 78",
+        "tema": "Conceito Legal de Poder de Polícia",
+        "enunciado": (
+            "Nos termos do art. 78 do Código Tributário Nacional, considera-se poder de polícia a atividade da administração pública que, limitando ou disciplinando direito, interesse ou liberdade, regula a prática de ato ou abstenção de fato, em razão de interesse público concernente à segurança, à higiene, à ordem, aos costumes, à disciplina da produção e do mercado, ao exercício de atividades econômicas dependentes de concessão ou autorização do Poder Público, à tranquilidade pública ou ao respeito à propriedade e aos direitos individuais ou coletivos. Essa definição legal traduz:"
+        ),
+        "alternativas": {
+            "A": "o poder disciplinar exclusivo sobre servidores estatutários.",
+            "B": "o poder hierárquico entre órgãos da mesma pessoa jurídica.",
+            "C": "a polícia administrativa, distinta da polícia judiciária por incidir precipuamente sobre bens, direitos e atividades.",
+            "D": "a atividade exclusiva de investigação criminal da Polícia Civil.",
+            "E": "o poder regulamentar exercido pelos decretos autônomos.",
+        },
+        "correta": "C",
+        "artigo_literal": "Art. 78 do CTN define a Polícia Administrativa (preventiva, incide sobre bens/direitos/atividades), não se confundindo com a Polícia Judiciária (repressiva/investigativa, incide sobre pessoas, regida pelo CPP).",
+        "pegadinha": "A Vunesp ama perguntar a diferença entre Polícia Administrativa (bens/atividades, preventiva) e Polícia Judiciária (pessoas/infrações penais).",
+    },
+    {
+        "id": "da_06",
+        "materia": "Direito Administrativo",
+        "diploma": "Doutrina e Lei — Atributos do Ato Administrativo",
+        "tema": "Atributos do Ato Administrativo (PATI)",
+        "enunciado": (
+            "O atributo do ato administrativo pelo qual o Poder Público pode exigir de terceiros o cumprimento da obrigação imposta pelo ato, unilateralmente e independentemente da concordância do particular, denomina-se:"
+        ),
+        "alternativas": {
+            "A": "presunção de legitimidade.",
+            "B": "tipicidade.",
+            "C": "imperatividade.",
+            "D": "discricionariedade.",
+            "E": "vinculação.",
+        },
+        "correta": "C",
+        "artigo_literal": "PATI: Presunção de legitimidade/veracidade; Autoexecutoriedade (executar diretamente sem ir ao Judiciário); Tipicidade (corresponder a figura definida em lei); Imperatividade (imposição unilateral ao particular).",
+        "pegadinha": "Não confunda Imperatividade (impor obrigação unilateralmente) com Autoexecutoriedade (executar materialmente sem ordem judicial).",
+    },
+    {
+        "id": "da_07",
+        "materia": "Direito Administrativo",
+        "diploma": "Lei nº 12.527/2011 (Lei de Acesso à Informação - LAI) — Art. 11",
+        "tema": "Prazo para Fornecimento de Informação na LAI",
+        "enunciado": (
+            "De acordo com o art. 11, § 1º e § 2º, da Lei nº 12.527/2011 (LAI), não sendo possível conceder o acesso imediato à informação solicitada, o órgão ou entidade deverá atendê-la em prazo não superior a:"
+        ),
+        "alternativas": {
+            "A": "10 dias, prorrogável por mais 5 dias.",
+            "B": "15 dias, improrrogáveis.",
+            "C": "20 dias, prorrogável por mais 10 dias, mediante justificativa expressa, da qual será cientificado o requerente.",
+            "D": "30 dias, prorrogável por mais 30 dias.",
+            "E": "5 dias úteis, prorrogáveis por igual período.",
+        },
+        "correta": "C",
+        "artigo_literal": "Art. 11, § 1º e § 2º, da Lei nº 12.527/2011: prazo de 20 dias, prorrogável por mais 10 dias mediante justificativa expressa.",
+        "pegadinha": "Regra na LAI: acesso IMEDIATO; se não for possível, até 20 dias (+ 10 dias prorrogáveis).",
+    },
+    {
+        "id": "da_08",
+        "materia": "Direito Administrativo",
+        "diploma": "Lei nº 8.429/1992 (Improbidade) — Art. 12",
+        "tema": "Sanções por Enriquecimento Ilícito (Art. 9º)",
+        "enunciado": (
+            "Nos termos do art. 12, inciso I, da Lei nº 8.429/1992 (com redação da Lei nº 14.230/2021), na hipótese de ato de improbidade administrativa que importa enriquecimento ilícito (art. 9º), a suspensão dos direitos políticos pode ser aplicada pelo prazo de:"
+        ),
+        "alternativas": {
+            "A": "até 8 anos.",
+            "B": "até 10 anos.",
+            "C": "até 12 anos.",
+            "D": "até 14 anos.",
+            "E": "até 5 anos.",
+        },
+        "correta": "D",
+        "artigo_literal": "Art. 12 da Lei nº 8.429/92 (pós-Lei 14.230/21): Art. 9º (Enriquecimento ilícito) = suspensão dos direitos políticos ATÉ 14 ANOS; Art. 10 (Prejuízo ao erário) = ATÉ 12 ANOS; Art. 11 (Princípios) = não há suspensão dos direitos políticos!",
+        "pegadinha": "Atualização obrigatória pós-2021: Art. 9º = até 14 anos; Art. 10 = até 12 anos; Art. 11 = sem suspensão de direitos políticos e sem perda da função pública.",
+    },
+    {
+        "id": "da_09",
+        "materia": "Direito Administrativo",
+        "diploma": "Lei nº 14.133/2021 (Nova Lei de Licitações) — Art. 28",
+        "tema": "Modalidades de Licitação",
+        "enunciado": (
+            "Segundo o art. 28 da Lei nº 14.133/2021 (Nova Lei de Licitações e Contratos Administrativos), são modalidades de licitação:"
+        ),
+        "alternativas": {
+            "A": "pregão, concorrência, concurso, leilão e diálogo competitivo.",
+            "B": "pregão, concorrência, tomada de preços, convite e leilão.",
+            "C": "concorrência, tomada de preços, concurso e pregão.",
+            "D": "convite, leilão, diálogo competitivo e dispensa.",
+            "E": "pregão, inexigibilidade, concurso e leilão.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 28 da Lei nº 14.133/2021: I - pregão; II - concorrência; III - concurso; IV - leilão; V - diálogo competitivo.",
+        "pegadinha": "Tomada de preços e Convite foram EXTINTAS pela Nova Lei de Licitações (Lei 14.133/2021).",
+    },
+    {
+        "id": "dh_04",
+        "materia": "Direitos Humanos",
+        "diploma": "Declaração Universal dos Direitos Humanos (1948) — Art. V",
+        "tema": "Proibição da Tortura na DUDH",
+        "enunciado": (
+            "Nos exatos termos do Artigo V da Declaração Universal dos Direitos Humanos de 1948:"
+        ),
+        "alternativas": {
+            "A": "ninguém será submetido a tortura, nem a tratamento ou castigo cruel, desumano ou degradante.",
+            "B": "admite-se a tortura apenas em situações excepcionais de guerra declarada.",
+            "C": "a tortura é vedada apenas contra cidadãos nacionais do Estado signatário.",
+            "D": "castigos degradantes são admitidos mediante sentença penal transitada em julgado.",
+            "E": "a proibição de tratamento desumano aplica-se somente a presos condenados.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. V da DUDH: 'Ninguém será submetido a tortura, nem a tratamento ou castigo cruel, desumano ou degradante.'",
+        "pegadinha": "Proibição absoluta em tratados de Direitos Humanos: não admite exceções nem em estado de guerra ou emergência pública.",
+    },
+    {
+        "id": "dh_05",
+        "materia": "Direitos Humanos",
+        "diploma": "Pacto de San José da Costa Rica — Art. 8º, 2",
+        "tema": "Garantias Judiciais (Intérprete Gratuito)",
+        "enunciado": (
+            "De acordo com o Artigo 8º, item 2, alínea 'a', da Convenção Americana sobre Direitos Humanos (Pacto de San José da Costa Rica), toda pessoa acusada de delito tem direito, em plena igualdade, às seguintes garantias mínimas, entre elas o direito do acusado de ser assistido gratuitamente por:"
+        ),
+        "alternativas": {
+            "A": "tradutor ou intérprete, se não compreender ou não falar o idioma do juízo ou tribunal.",
+            "B": "perito particular custeado pelo réu.",
+            "C": "tradutor apenas se comprovar hipossuficiência econômica.",
+            "D": "intérprete somente na fase recursal.",
+            "E": "agente consular sem necessidade de tradutor.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 8º, 2, 'a', do Pacto de San José: 'direito do acusado de ser assistido gratuitamente por tradutor ou intérprete, se não compreender ou não falar o idioma do juízo ou tribunal;'",
+        "pegadinha": "A assistência por tradutor/intérprete é GRATUITA independentemente de comprovação de pobreza, bastando não compreender ou não falar o idioma.",
+    },
+    {
+        "id": "dh_06",
+        "materia": "Direitos Humanos",
+        "diploma": "Regras de Mandela (ONU) — Regra 11",
+        "tema": "Separação de Presos no Sistema Prisional",
+        "enunciado": (
+            "Conforme as Regras Mínimas das Nações Unidas para o Tratamento de Reclusos (Regras de Mandela), as diferentes categorias de reclusos devem ser mantidas em estabelecimentos prisionais separados ou em diferentes setores do mesmo estabelecimento, devendo os presos provisórios (detidos antes do julgamento) ser mantidos:"
+        ),
+        "alternativas": {
+            "A": "junto com os presos condenados para facilitar o trabalho prisional.",
+            "B": "separados dos presos condenados.",
+            "C": "em isolamento celular contínuo por 30 dias.",
+            "D": "misturados conforme a ordem alfabética de ingresso.",
+            "E": "separados apenas se forem reincidentes.",
+        },
+        "correta": "B",
+        "artigo_literal": "Regra 11 das Regras de Mandela: homens e mulheres devem ficar separados; presos provisórios devem ser mantidos separados dos presos condenados; jovens presos separados dos adultos.",
+        "pegadinha": "Princípio básico das Regras de Mandela e da LEP brasileira (art. 84): preso provisório NÃO fica junto com condenado.",
+    },
+    {
+        "id": "lp_07",
+        "materia": "Língua Portuguesa",
+        "diploma": "Gramática Vunesp — Uso dos Porquês",
+        "tema": "Emprego de Por que / Porque / Por quê / Porquê",
+        "enunciado": (
+            "Assinale a alternativa em que o uso do 'porquê' está CORRETO segundo a norma-padrão:"
+        ),
+        "alternativas": {
+            "A": "Não entendemos porque o suspeito fugiu pela janela.",
+            "B": "O delegado perguntou o por que daquela diligência urgente.",
+            "C": "Gostaria de saber por que o relatório não foi entregue ontem.",
+            "D": "O inquérito foi devolvido, por quê faltavam assinaturas.",
+            "E": "Você não compareceu à oitiva por que?",
+        },
+        "correta": "C",
+        "artigo_literal": "'Por que' (separado e sem acento) usa-se em perguntas diretas ou indiretas ('por qual razão/motivo').",
+        "pegadinha": "Em (B), antecedido de artigo ('o'), usa-se 'porquê' (junto e com acento); em (E), no final da frase, usa-se 'por quê' (separado e com acento).",
+    },
+    {
+        "id": "lp_08",
+        "materia": "Língua Portuguesa",
+        "diploma": "Gramática Vunesp — Pronomes Relativos",
+        "tema": "Emprego de 'Cujo' e 'Onde'",
+        "enunciado": (
+            "Assinale a alternativa em que o emprego do pronome relativo está CORRETO segundo a norma-padrão:"
+        ),
+        "alternativas": {
+            "A": "O caso onde o investigador trabalhou foi solucionado.",
+            "B": "O policial cuja a viatura apresentou defeito solicitou apoio.",
+            "C": "A testemunha cujo depoimento foi decisivo compareceu ao fórum.",
+            "D": "O crime cujo o autor fugiu ocorreu na zona sul.",
+            "E": "A reunião onde todos concordaram durou duas horas.",
+        },
+        "correta": "C",
+        "artigo_literal": "'Cujo' indica posse entre dois substantivos e NUNCA admite artigo depois dele ('cujo depoimento', jamais 'cujo o' ou 'cuja a').",
+        "pegadinha": "'Onde' só deve ser usado para LUGAR físico (em (A) e (E) o correto seria 'em que' / 'no qual' / 'na qual').",
+    },
+    {
+        "id": "inf_07",
+        "materia": "Informática",
+        "diploma": "Microsoft Excel — Referência Absoluta e CONT.SE",
+        "tema": "Referência Absoluta ($) e Função CONT.SE",
+        "enunciado": (
+            "No Microsoft Excel, ao digitar a referência =$A$1+B1 na célula C1 e arrastar a alça de preenchimento para a célula C2, a fórmula resultante em C2 será:"
+        ),
+        "alternativas": {
+            "A": "=$A$2+B2",
+            "B": "=$A$1+B2",
+            "C": "=A1+B1",
+            "D": "=$A$1+B1",
+            "E": "=$B$1+C2",
+        },
+        "correta": "B",
+        "artigo_literal": "O cifrão ($) trava a coluna e/ou a linha na cópia de fórmulas: $A$1 permanece fixo (referência absoluta), enquanto B1 (relativa) avança uma linha para B2.",
+        "pegadinha": "Questão clássica da Vunesp sobre Excel: o que tem $ não muda ao arrastar!",
+    },
+    {
+        "id": "inf_08",
+        "materia": "Informática",
+        "diploma": "Segurança da Informação — Backup",
+        "tema": "Backup Completo, Incremental e Diferencial",
+        "enunciado": (
+            "Sobre os tipos de cópia de segurança (backup), o tipo de backup que copia apenas os arquivos criados ou modificados desde o último backup (seja ele completo ou incremental) e marca/limpa o atributo de arquivamento é o:"
+        ),
+        "alternativas": {
+            "A": "Backup Completo (Normal).",
+            "B": "Backup Incremental.",
+            "C": "Backup Diferencial.",
+            "D": "Backup Espelhado.",
+            "E": "Restore Ponto-a-Ponto.",
+        },
+        "correta": "B",
+        "artigo_literal": "Incremental: copia apenas o que mudou desde o último backup (completo ou incremental) e LIMPA o atributo de arquivamento (mais rápido para gravar). Diferencial: copia tudo desde o último COMPLETO e NÃO limpa o atributo.",
+        "pegadinha": "Diferencial = sempre em relação ao último COMPLETO; Incremental = em relação ao último backup qualquer.",
+    },
+    {
+        "id": "rlm_07",
+        "materia": "Raciocínio Lógico (RLM)",
+        "diploma": "Lógica Proposicional — Tabela-Verdade",
+        "tema": "Disjunção Exclusiva (Ou... ou...)",
+        "enunciado": (
+            "Considere a proposição composta: 'Ou Ana foi aprovada para Investigador, ou Ana foi aprovada para Escrivão'. Sabendo-se que essa proposição composta é VERDADEIRA, conclui-se necessariamente que:"
+        ),
+        "alternativas": {
+            "A": "Ana pode ter sido aprovada nos dois cargos ao mesmo tempo.",
+            "B": "exatamente uma das afirmações simples é verdadeira e a outra é falsa.",
+            "C": "ambas as afirmações simples são verdadeiras.",
+            "D": "ambas as afirmações simples são falsas.",
+            "E": "Ana não foi aprovada em nenhum dos dois cargos.",
+        },
+        "correta": "B",
+        "artigo_literal": "Na disjunção exclusiva (Ou P, ou Q), a proposição composta só é verdadeira quando os valores lógicos de P e Q são DIFERENTES (uma V e a outra F).",
+        "pegadinha": "Não confunda 'P ou Q' (inclusivo: V se pelo menos uma for V) com 'Ou P, ou Q' (exclusivo: V somente se exatamente uma for V).",
+    },
+    {
+        "id": "rlm_08",
+        "materia": "Raciocínio Lógico (RLM)",
+        "diploma": "Lógica de Argumentação — Diagramas Lógicos",
+        "tema": "Silogismo com 'Todo' e 'Algum'",
+        "enunciado": (
+            "Considere verdadeiras as premissas: 'Todo escrivão é servidor público' e 'Algum estudante de Direito é escrivão'. A partir dessas informações, conclui-se necessariamente que:"
+        ),
+        "alternativas": {
+            "A": "Todo servidor público é estudante de Direito.",
+            "B": "Nenhum estudante de Direito é servidor público.",
+            "C": "Algum estudante de Direito é servidor público.",
+            "D": "Todo estudante de Direito é escrivão.",
+            "E": "Todo servidor público é escrivão.",
+        },
+        "correta": "C",
+        "artigo_literal": "Se existe ao menos um estudante de Direito que é escrivão, e TODO escrivão está dentro do conjunto dos servidores públicos, então esse estudante também é servidor público.",
+        "pegadinha": "Na Vunesp, nunca inverta 'Todo A é B' para 'Todo B é A'!",
+    },
 )
 
 
