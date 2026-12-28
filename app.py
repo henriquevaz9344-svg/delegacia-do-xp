@@ -13,6 +13,7 @@ import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
 
+import banco_questoes as bq
 import database as db
 import mascote
 import supabase_client as sb
@@ -24,6 +25,8 @@ if not hasattr(db, "EDITAL_PCSP_TOPICOS"):
     db = importlib.reload(db)
 if not hasattr(mascote, "render_som_alerta_html"):
     mascote = importlib.reload(mascote)
+if not hasattr(bq, "QUESTOES_LEI_SECA"):
+    bq = importlib.reload(bq)
 
 render_inspetor_caramelo_html = mascote.render_inspetor_caramelo_html
 render_som_alerta_html = mascote.render_som_alerta_html
@@ -1514,6 +1517,132 @@ def render_questoes(cloud: dict[str, Any] | None = None) -> None:
         st.caption("Nenhum erro anotado com este filtro. Anote suas pegadinhas da Vunesp acima!")
 
 
+def render_simulado_lei_seca(cloud: dict[str, Any] | None = None) -> None:
+    """Aba de Simulado interativo de Lei Seca no estilo Vunesp com correção e envio ao Caderno de Erros."""
+    st.subheader(f"⚖️ Banco de Questões — Lei Seca Estilo Vunesp ({len(bq.QUESTOES_LEI_SECA)} questões)")
+    st.caption(
+        "Questões inéditas cobrando **apenas literalidade da lei**, prazos, exceções e pegadinhas clássicas da banca Vunesp para PC-SP. "
+        "Ao finalizar, seus acertos somam **XP, Moedas e dano no Chefão** automaticamente!"
+    )
+
+    materias_disp = ["Todas (Simulado Misto Vunesp)", *bq.listar_materias_com_questoes()]
+    c_f1, c_f2, c_f3 = st.columns([1.6, 0.9, 1.0], vertical_alignment="bottom")
+    with c_f1:
+        mat_sim = st.selectbox("Filtrar matéria", options=materias_disp, key="sim_lei_materia")
+    with c_f2:
+        qtd_sim = st.selectbox("Nº de questões", options=[5, 10, 15, 20, 33], index=1, key="sim_lei_qtd")
+    with c_f3:
+        if st.button("🎲 Gerar Novo Simulado", type="primary", width="stretch", key="btn_gerar_simulado"):
+            st.session_state["sim_questoes"] = bq.gerar_simulado(materia=mat_sim, quantidade=int(qtd_sim))
+            st.session_state["sim_corrigido"] = False
+            st.session_state["sim_salvo"] = False
+            st.session_state["sim_erros_salvos"] = set()
+            for k in [k for k in list(st.session_state.keys()) if k.startswith("sim_resp_")]:
+                st.session_state.pop(k, None)
+            st.rerun()
+
+    if "sim_questoes" not in st.session_state:
+        st.session_state["sim_questoes"] = bq.gerar_simulado(materia=mat_sim, quantidade=int(qtd_sim))
+        st.session_state["sim_corrigido"] = False
+        st.session_state["sim_salvo"] = False
+        st.session_state["sim_erros_salvos"] = set()
+
+    questoes = st.session_state["sim_questoes"]
+    corrigido = bool(st.session_state.get("sim_corrigido", False))
+
+    if not questoes:
+        st.info("Nenhuma questão encontrada para este filtro.")
+        return
+
+    st.markdown(f"**Simulado ativo:** {len(questoes)} questão(ões) de Lei Seca")
+    st.divider()
+
+    acertos_por_mat: dict[str, list[int]] = {}
+    total_acertos = 0
+
+    for idx, q in enumerate(questoes, start=1):
+        qid = q["id"]
+        st.markdown(
+            f"**Questão {idx}/{len(questoes)}** • `{q['materia']}` • *{q['diploma']} — {q['tema']}*"
+        )
+        st.markdown(q["enunciado"])
+
+        opcoes = [f"{letra}) {texto}" for letra, texto in q["alternativas"].items()]
+        escolha = st.radio(
+            f"Alternativas da questão {idx}",
+            options=opcoes,
+            index=None,
+            key=f"sim_resp_{qid}",
+            label_visibility="collapsed",
+            disabled=corrigido,
+        )
+        letra_marcada = escolha.split(")", 1)[0] if escolha else None
+
+        if corrigido:
+            acertou = letra_marcada == q["correta"]
+            tot_m, ac_m = acertos_por_mat.get(q["materia"], [0, 0])
+            acertos_por_mat[q["materia"]] = [tot_m + 1, ac_m + (1 if acertou else 0)]
+            if acertou:
+                total_acertos += 1
+                st.success(f"✅ **Acertou!** Gabarito: **{q['correta']}**")
+            else:
+                marc_txt = letra_marcada or "Em branco"
+                st.error(f"❌ **Errou** (você marcou: {marc_txt}) — Gabarito oficial: **{q['correta']}**")
+
+            st.info(f"📜 **Lei Seca:** {q['artigo_literal']}\n\n🎯 **Pegadinha Vunesp:** {q['pegadinha']}")
+
+            if not acertou:
+                erros_salvos = st.session_state.get("sim_erros_salvos", set())
+                if qid in erros_salvos:
+                    st.caption("📓 Já enviado ao seu Caderno de Erros!")
+                else:
+                    if st.button(
+                        "📓 Mandar para o Caderno de Erros",
+                        key=f"btn_err_sim_{qid}",
+                    ):
+                        db.registrar_erro_estudo(
+                            materia=q["materia"],
+                            erro_pegadinha=f"[Lei Seca] {q['tema']}: {q['enunciado'][:110]}...",
+                            correcao=f"{q['artigo_literal']} | {q['pegadinha']}",
+                            topico=q["diploma"],
+                            cloud=cloud,
+                        )
+                        erros_salvos.add(qid)
+                        st.session_state["sim_erros_salvos"] = erros_salvos
+                        st.toast("Enviado para o Caderno de Erros!", icon="📓")
+                        st.rerun()
+
+        st.markdown("---")
+
+    if not corrigido:
+        if st.button("✅ Corrigir Simulado e Resgatar XP", type="primary", width="stretch", key="btn_corrigir_sim"):
+            st.session_state["sim_corrigido"] = True
+            st.rerun()
+    else:
+        perc_sim = round((total_acertos / len(questoes)) * 100.0, 1)
+        xp_sim = len(questoes) * 2 + total_acertos * 3
+        st.success(
+            f"🏁 **Resultado do Simulado:** {total_acertos}/{len(questoes)} acertos (**{perc_sim:.1f}%**) • "
+            f"Potencial: **+{xp_sim} XP**"
+        )
+        if not st.session_state.get("sim_salvo", False):
+            if st.button(
+                "💾 Salvar Resultado no Histórico e Somar XP",
+                type="primary",
+                width="stretch",
+                key="btn_salvar_sim_db",
+            ):
+                for mat_k, (tot_k, ac_k) in acertos_por_mat.items():
+                    db.registrar_questoes(materia=mat_k, total_feitas=tot_k, acertos=ac_k, cloud=cloud)
+                st.session_state["sim_salvo"] = True
+                st.session_state["celebrar_xp"] = (
+                    f"⚖️ Simulado salvo! {total_acertos}/{len(questoes)} ({perc_sim:.1f}%) • +{xp_sim} XP!"
+                )
+                st.rerun()
+        else:
+            st.caption("✅ Este simulado já foi contabilizado no seu XP, gráficos e Chefão da Semana!")
+
+
 def render_edital(cloud: dict[str, Any] | None = None) -> None:
     edital = db.obter_progresso_edital(cloud=cloud)
     st.subheader(
@@ -1733,11 +1862,12 @@ def main() -> None:
 
     render_game_hud(gamificacao, cloud=cloud)
 
-    tab_dash, tab_foco, tab_questoes, tab_edital, tab_conquistas = st.tabs(
+    tab_dash, tab_foco, tab_questoes, tab_simulado, tab_edital, tab_conquistas = st.tabs(
         [
             "📊 Dashboard & Chefe",
             "⏱️ Foco (Timer)",
             "📝 Questões & Erros",
+            "⚖️ Simulado Lei Seca",
             "📋 Edital PC-SP",
             "🏆 Loja 3D & Conquistas",
         ]
@@ -1751,6 +1881,9 @@ def main() -> None:
 
     with tab_questoes:
         render_questoes(cloud=cloud)
+
+    with tab_simulado:
+        render_simulado_lei_seca(cloud=cloud)
 
     with tab_edital:
         render_edital(cloud=cloud)
