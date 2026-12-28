@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+import json
 from pathlib import Path
 import sqlite3
 from typing import Any
@@ -13,6 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "estudos.db"
 
 META_DIARIA_MINUTOS = 240
+MAX_ESCUDOS_OFENSIVA = 3
 
 MATERIAS_PCSP: tuple[str, ...] = (
     "Língua Portuguesa",
@@ -54,6 +56,58 @@ PATENTES_PCSP: tuple[tuple[int, int, str, str], ...] = (
     (7, 8000, "Delegado Titular", "⭐"),
 )
 
+# Catálogo da Lojinha 3D & Itens Táticos
+ITENS_LOJA: tuple[dict[str, Any], ...] = (
+    {
+        "id": "oculos_taticos",
+        "nome": "Óculos Escuros Táticos",
+        "icone": "🕶️",
+        "preco": 80,
+        "tipo": "acessorio",
+        "descricao": "Lentes escuras espelhadas em 3D no Inspetor Caramelo.",
+    },
+    {
+        "id": "caneca_cafe",
+        "nome": "Caneca Café & Edital",
+        "icone": "☕",
+        "preco": 100,
+        "tipo": "acessorio",
+        "descricao": "Caneca 3D fumegante para plantões de madrugada.",
+    },
+    {
+        "id": "escudo_ofensiva",
+        "nome": "Escudo de Ofensiva",
+        "icone": "🛡️",
+        "preco": 120,
+        "tipo": "escudo",
+        "descricao": "Protege 1 dia de imprevisto sem quebrar sua ofensiva (máx. 3).",
+    },
+    {
+        "id": "colete_pcsp",
+        "nome": "Colete Balístico PC-SP",
+        "icone": "🦺",
+        "preco": 150,
+        "tipo": "acessorio",
+        "descricao": "Colete tático blindado 3D com faixa dourada no torso.",
+    },
+    {
+        "id": "aura_dourada",
+        "nome": "Aura Dourada Lendária",
+        "icone": "✨",
+        "preco": 220,
+        "tipo": "acessorio",
+        "descricao": "Anéis dourados 3D giratórios + partículas ao redor do mascote.",
+    },
+)
+
+ITENS_LOJA_MAP: dict[str, dict[str, Any]] = {item["id"]: item for item in ITENS_LOJA}
+
+ETAPAS_REVISAO: tuple[tuple[str, int], ...] = (
+    ("24h", 1),
+    ("7d", 7),
+    ("30d", 30),
+)
+
 TIPOS_SESSAO: tuple[str, ...] = ("Normal", "Modo Resgate")
 
 MOTIVOS_FALHA: tuple[str, ...] = (
@@ -71,6 +125,19 @@ def _connect(db_path: Path | str | None = None) -> sqlite3.Connection:
     conn = sqlite3.connect(str(target))
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def _parse_json_list(val: Any) -> list[str]:
+    if isinstance(val, list):
+        return [str(x) for x in val]
+    if isinstance(val, str) and val.strip():
+        try:
+            parsed = json.loads(val)
+            if isinstance(parsed, list):
+                return [str(x) for x in parsed]
+        except ValueError:
+            pass
+    return []
 
 
 def init_db(
@@ -107,11 +174,47 @@ def init_db(
                 observacao TEXT DEFAULT ''
             );
 
+            CREATE TABLE IF NOT EXISTS revisoes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                materia TEXT NOT NULL,
+                topico TEXT NOT NULL DEFAULT '',
+                data_origem TEXT NOT NULL,
+                data_revisao TEXT NOT NULL,
+                etapa TEXT NOT NULL CHECK(etapa IN ('24h', '7d', '30d')),
+                concluida INTEGER NOT NULL DEFAULT 0 CHECK(concluida IN (0, 1))
+            );
+
+            CREATE TABLE IF NOT EXISTS caderno_erros (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                data TEXT NOT NULL,
+                materia TEXT NOT NULL,
+                topico TEXT NOT NULL DEFAULT '',
+                erro_pegadinha TEXT NOT NULL,
+                correcao TEXT NOT NULL DEFAULT '',
+                revisado INTEGER NOT NULL DEFAULT 0 CHECK(revisado IN (0, 1))
+            );
+
+            CREATE TABLE IF NOT EXISTS perfil_jogador (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                moedas_gastas INTEGER NOT NULL DEFAULT 0 CHECK(moedas_gastas >= 0),
+                escudos_ofensiva INTEGER NOT NULL DEFAULT 0 CHECK(escudos_ofensiva >= 0),
+                itens_comprados TEXT NOT NULL DEFAULT '[]',
+                itens_equipados TEXT NOT NULL DEFAULT '[]',
+                escudos_usados_datas TEXT NOT NULL DEFAULT '[]'
+            );
+
             CREATE INDEX IF NOT EXISTS idx_sessoes_data ON sessoes(data);
             CREATE INDEX IF NOT EXISTS idx_questoes_materia ON questoes(materia);
             CREATE INDEX IF NOT EXISTS idx_falhas_data ON motivos_falha(data);
+            CREATE INDEX IF NOT EXISTS idx_revisoes_data ON revisoes(data_revisao);
+            CREATE INDEX IF NOT EXISTS idx_erros_materia ON caderno_erros(materia);
             """
         )
+
+
+# =============================================================================
+# SESSÕES, QUESTÕES E FALHAS (CRUD COMPLETO + EDIÇÃO/EXCLUSÃO)
+# =============================================================================
 
 
 def registrar_sessao(
@@ -162,6 +265,27 @@ def registrar_sessao(
         return int(cur.lastrowid)
 
 
+def excluir_sessao(
+    sessao_id: int,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> bool:
+    """Remove uma sessão específica pelo ID."""
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "DELETE",
+            "sessoes",
+            params=[("id", f"eq.{int(sessao_id)}")],
+            prefer="return=representation",
+        )
+        return bool(rows)
+
+    with _connect(db_path) as conn:
+        cur = conn.execute("DELETE FROM sessoes WHERE id = ?", (int(sessao_id),))
+        return cur.rowcount > 0
+
+
 def registrar_questoes(
     materia: str,
     total_feitas: int,
@@ -207,6 +331,73 @@ def registrar_questoes(
         return int(cur.lastrowid)
 
 
+def atualizar_questoes(
+    questao_id: int,
+    materia: str,
+    total_feitas: int,
+    acertos: int,
+    data: str,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> bool:
+    """Atualiza um bloco de questões existente com validação."""
+    materia_limpa = (materia or "").strip()
+    if not materia_limpa:
+        raise ValueError("A matéria é obrigatória.")
+    if not isinstance(total_feitas, int) or total_feitas <= 0:
+        raise ValueError("O total de questões feitas deve ser maior que zero.")
+    if not isinstance(acertos, int) or acertos < 0 or acertos > total_feitas:
+        raise ValueError("Os acertos devem estar entre 0 e o total de questões feitas.")
+
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "PATCH",
+            "questoes",
+            params=[("id", f"eq.{int(questao_id)}")],
+            body={
+                "data": data,
+                "materia": materia_limpa,
+                "total_feitas": total_feitas,
+                "acertos": acertos,
+            },
+            prefer="return=representation",
+        )
+        return bool(rows)
+
+    with _connect(db_path) as conn:
+        cur = conn.execute(
+            """
+            UPDATE questoes
+            SET data = ?, materia = ?, total_feitas = ?, acertos = ?
+            WHERE id = ?
+            """,
+            (data, materia_limpa, total_feitas, acertos, int(questao_id)),
+        )
+        return cur.rowcount > 0
+
+
+def excluir_questoes(
+    questao_id: int,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> bool:
+    """Remove um bloco de questões específico pelo ID."""
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "DELETE",
+            "questoes",
+            params=[("id", f"eq.{int(questao_id)}")],
+            prefer="return=representation",
+        )
+        return bool(rows)
+
+    with _connect(db_path) as conn:
+        cur = conn.execute("DELETE FROM questoes WHERE id = ?", (int(questao_id),))
+        return cur.rowcount > 0
+
+
 def registrar_falha(
     motivo: str,
     observacao: str = "",
@@ -246,6 +437,541 @@ def registrar_falha(
         return int(cur.lastrowid)
 
 
+def excluir_falha(
+    falha_id: int,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> bool:
+    """Remove um registro de falha específico pelo ID."""
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "DELETE",
+            "motivos_falha",
+            params=[("id", f"eq.{int(falha_id)}")],
+            prefer="return=representation",
+        )
+        return bool(rows)
+
+    with _connect(db_path) as conn:
+        cur = conn.execute("DELETE FROM motivos_falha WHERE id = ?", (int(falha_id),))
+        return cur.rowcount > 0
+
+
+# =============================================================================
+# REVISÃO ESPAÇADA AUTOMÁTICA (24h / 7d / 30d)
+# =============================================================================
+
+
+def agendar_revisoes_sessao(
+    materia: str,
+    topico: str = "",
+    data_origem: str | None = None,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> list[int]:
+    """Cria automaticamente revisões para +1 dia (24h), +7 dias e +30 dias."""
+    materia_limpa = (materia or "").strip()
+    if not materia_limpa:
+        raise ValueError("A matéria é obrigatória para agendar revisões.")
+
+    origem = date.fromisoformat(data_origem) if data_origem else date.today()
+    origem_iso = origem.isoformat()
+    topico_limpo = (topico or "").strip()
+
+    registros = [
+        {
+            "materia": materia_limpa,
+            "topico": topico_limpo,
+            "data_origem": origem_iso,
+            "data_revisao": (origem + timedelta(days=dias)).isoformat(),
+            "etapa": etapa,
+            "concluida": False,
+        }
+        for etapa, dias in ETAPAS_REVISAO
+    ]
+
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "POST",
+            "revisoes",
+            body=registros,
+            prefer="return=representation",
+        )
+        return [int(r["id"]) for r in (rows or [])]
+
+    ids: list[int] = []
+    with _connect(db_path) as conn:
+        for reg in registros:
+            cur = conn.execute(
+                """
+                INSERT INTO revisoes (materia, topico, data_origem, data_revisao, etapa, concluida)
+                VALUES (?, ?, ?, ?, ?, 0)
+                """,
+                (
+                    reg["materia"],
+                    reg["topico"],
+                    reg["data_origem"],
+                    reg["data_revisao"],
+                    reg["etapa"],
+                ),
+            )
+            ids.append(int(cur.lastrowid))
+    return ids
+
+
+def listar_revisoes(
+    hoje: date | None = None,
+    apenas_pendentes: bool = True,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Lista revisões espaçadas classificadas em atrasada, hoje, futura ou concluida."""
+    ref_iso = (hoje or date.today()).isoformat()
+
+    if cloud is not None:
+        params: list[tuple[str, str]] = [
+            ("select", "id,materia,topico,data_origem,data_revisao,etapa,concluida"),
+            ("order", "data_revisao.asc,id.asc"),
+        ]
+        if apenas_pendentes:
+            params.append(("concluida", "eq.false"))
+        raw_rows = sb.rest_request(cloud, "GET", "revisoes", params=params) or []
+    else:
+        with _connect(db_path) as conn:
+            sql = """
+                SELECT id, materia, topico, data_origem, data_revisao, etapa, concluida
+                FROM revisoes
+            """
+            if apenas_pendentes:
+                sql += " WHERE concluida = 0"
+            sql += " ORDER BY data_revisao ASC, id ASC"
+            raw_rows = [dict(r) for r in conn.execute(sql).fetchall()]
+
+    resultado: list[dict[str, Any]] = []
+    for r in raw_rows:
+        concluida = bool(r["concluida"])
+        data_rev = str(r["data_revisao"])[:10]
+        if concluida:
+            status = "concluida"
+        elif data_rev < ref_iso:
+            status = "atrasada"
+        elif data_rev == ref_iso:
+            status = "hoje"
+        else:
+            status = "futura"
+        resultado.append(
+            {
+                "id": int(r["id"]),
+                "materia": r["materia"],
+                "topico": r.get("topico") or "",
+                "data_origem": str(r["data_origem"])[:10],
+                "data_revisao": data_rev,
+                "etapa": r["etapa"],
+                "concluida": concluida,
+                "status": status,
+            }
+        )
+    return resultado
+
+
+def concluir_revisao(
+    revisao_id: int,
+    concluida: bool = True,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> bool:
+    """Marca uma revisão espaçada como concluída (ou pendente)."""
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "PATCH",
+            "revisoes",
+            params=[("id", f"eq.{int(revisao_id)}")],
+            body={"concluida": bool(concluida)},
+            prefer="return=representation",
+        )
+        return bool(rows)
+
+    with _connect(db_path) as conn:
+        cur = conn.execute(
+            "UPDATE revisoes SET concluida = ? WHERE id = ?",
+            (1 if concluida else 0, int(revisao_id)),
+        )
+        return cur.rowcount > 0
+
+
+def excluir_revisao(
+    revisao_id: int,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> bool:
+    """Exclui uma revisão específica."""
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "DELETE",
+            "revisoes",
+            params=[("id", f"eq.{int(revisao_id)}")],
+            prefer="return=representation",
+        )
+        return bool(rows)
+
+    with _connect(db_path) as conn:
+        cur = conn.execute("DELETE FROM revisoes WHERE id = ?", (int(revisao_id),))
+        return cur.rowcount > 0
+
+
+# =============================================================================
+# CADERNO DE ERROS DE BOLSO (VUNESP / PC-SP)
+# =============================================================================
+
+
+def registrar_erro_estudo(
+    materia: str,
+    erro_pegadinha: str,
+    correcao: str = "",
+    topico: str = "",
+    data: str | None = None,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> int:
+    """Adiciona uma anotação rápida no Caderno de Erros."""
+    materia_limpa = (materia or "").strip()
+    erro_limpo = (erro_pegadinha or "").strip()
+    if not materia_limpa:
+        raise ValueError("A matéria é obrigatória.")
+    if not erro_limpo:
+        raise ValueError("Descreva o erro ou pegadinha encontrada.")
+
+    data_iso = data or date.today().isoformat()
+    topico_limpo = (topico or "").strip()
+    correcao_limpa = (correcao or "").strip()
+
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "POST",
+            "caderno_erros",
+            body={
+                "data": data_iso,
+                "materia": materia_limpa,
+                "topico": topico_limpo,
+                "erro_pegadinha": erro_limpo,
+                "correcao": correcao_limpa,
+                "revisado": False,
+            },
+            prefer="return=representation",
+        )
+        return int(rows[0]["id"]) if rows else 0
+
+    with _connect(db_path) as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO caderno_erros (data, materia, topico, erro_pegadinha, correcao, revisado)
+            VALUES (?, ?, ?, ?, ?, 0)
+            """,
+            (data_iso, materia_limpa, topico_limpo, erro_limpo, correcao_limpa),
+        )
+        return int(cur.lastrowid)
+
+
+def listar_erros_estudo(
+    materia: str | None = None,
+    apenas_nao_revisados: bool = False,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Lista anotações do Caderno de Erros com filtros opcionais."""
+    if cloud is not None:
+        params: list[tuple[str, str]] = [
+            ("select", "id,data,materia,topico,erro_pegadinha,correcao,revisado"),
+            ("order", "revisado.asc,data.desc,id.desc"),
+        ]
+        if materia and materia != "Todas":
+            params.append(("materia", f"eq.{materia}"))
+        if apenas_nao_revisados:
+            params.append(("revisado", "eq.false"))
+        raw_rows = sb.rest_request(cloud, "GET", "caderno_erros", params=params) or []
+    else:
+        clauses: list[str] = []
+        args: list[Any] = []
+        if materia and materia != "Todas":
+            clauses.append("materia = ?")
+            args.append(materia)
+        if apenas_nao_revisados:
+            clauses.append("revisado = 0")
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        with _connect(db_path) as conn:
+            raw_rows = [
+                dict(r)
+                for r in conn.execute(
+                    f"""
+                    SELECT id, data, materia, topico, erro_pegadinha, correcao, revisado
+                    FROM caderno_erros
+                    {where}
+                    ORDER BY revisado ASC, data DESC, id DESC
+                    """,
+                    args,
+                ).fetchall()
+            ]
+
+    return [
+        {
+            "id": int(r["id"]),
+            "data": str(r["data"])[:10],
+            "materia": r["materia"],
+            "topico": r.get("topico") or "",
+            "erro_pegadinha": r["erro_pegadinha"],
+            "correcao": r.get("correcao") or "",
+            "revisado": bool(r["revisado"]),
+        }
+        for r in raw_rows
+    ]
+
+
+def marcar_erro_revisado(
+    erro_id: int,
+    revisado: bool = True,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> bool:
+    """Marca um item do Caderno de Erros como dominado/revisado."""
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "PATCH",
+            "caderno_erros",
+            params=[("id", f"eq.{int(erro_id)}")],
+            body={"revisado": bool(revisado)},
+            prefer="return=representation",
+        )
+        return bool(rows)
+
+    with _connect(db_path) as conn:
+        cur = conn.execute(
+            "UPDATE caderno_erros SET revisado = ? WHERE id = ?",
+            (1 if revisado else 0, int(erro_id)),
+        )
+        return cur.rowcount > 0
+
+
+def excluir_erro_estudo(
+    erro_id: int,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> bool:
+    """Exclui uma anotação do Caderno de Erros."""
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "DELETE",
+            "caderno_erros",
+            params=[("id", f"eq.{int(erro_id)}")],
+            prefer="return=representation",
+        )
+        return bool(rows)
+
+    with _connect(db_path) as conn:
+        cur = conn.execute("DELETE FROM caderno_erros WHERE id = ?", (int(erro_id),))
+        return cur.rowcount > 0
+
+
+# =============================================================================
+# PERFIL GAMIFICADO, MOEDAS TÁTICAS, LOJINHA 3D E ESCUDOS DE OFENSIVA
+# =============================================================================
+
+
+def _perfil_padrao() -> dict[str, Any]:
+    return {
+        "moedas_gastas": 0,
+        "escudos_ofensiva": 0,
+        "itens_comprados": [],
+        "itens_equipados": [],
+        "escudos_usados_datas": [],
+    }
+
+
+def obter_perfil_jogador(
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Carrega inventário da lojinha 3D, moedas gastas e escudos de ofensiva."""
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "GET",
+            "perfil_jogador",
+            params=[
+                ("select", "moedas_gastas,escudos_ofensiva,itens_comprados,itens_equipados,escudos_usados_datas"),
+                ("limit", "1"),
+            ],
+        )
+        if not rows:
+            return _perfil_padrao()
+        row = rows[0]
+        return {
+            "moedas_gastas": int(row.get("moedas_gastas") or 0),
+            "escudos_ofensiva": int(row.get("escudos_ofensiva") or 0),
+            "itens_comprados": _parse_json_list(row.get("itens_comprados")),
+            "itens_equipados": _parse_json_list(row.get("itens_equipados")),
+            "escudos_usados_datas": _parse_json_list(row.get("escudos_usados_datas")),
+        }
+
+    with _connect(db_path) as conn:
+        has_tbl = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='perfil_jogador'"
+        ).fetchone()
+        if not has_tbl:
+            return _perfil_padrao()
+        row = conn.execute(
+            """
+            SELECT moedas_gastas, escudos_ofensiva, itens_comprados, itens_equipados, escudos_usados_datas
+            FROM perfil_jogador
+            WHERE id = 1
+            """
+        ).fetchone()
+        if not row:
+            return _perfil_padrao()
+        return {
+            "moedas_gastas": int(row["moedas_gastas"]),
+            "escudos_ofensiva": int(row["escudos_ofensiva"]),
+            "itens_comprados": _parse_json_list(row["itens_comprados"]),
+            "itens_equipados": _parse_json_list(row["itens_equipados"]),
+            "escudos_usados_datas": _parse_json_list(row["escudos_usados_datas"]),
+        }
+
+
+def _salvar_perfil_jogador(
+    perfil: dict[str, Any],
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> None:
+    if cloud is not None:
+        body: dict[str, Any] = {
+            "moedas_gastas": int(perfil["moedas_gastas"]),
+            "escudos_ofensiva": int(perfil["escudos_ofensiva"]),
+            "itens_comprados": list(perfil["itens_comprados"]),
+            "itens_equipados": list(perfil["itens_equipados"]),
+            "escudos_usados_datas": list(perfil["escudos_usados_datas"]),
+        }
+        if cloud.get("user_id"):
+            body["user_id"] = cloud["user_id"]
+        sb.rest_request(
+            cloud,
+            "POST",
+            "perfil_jogador",
+            params=[("on_conflict", "user_id")],
+            body=body,
+            prefer="resolution=merge-duplicates,return=representation",
+        )
+        return
+
+    with _connect(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO perfil_jogador (
+                id, moedas_gastas, escudos_ofensiva, itens_comprados, itens_equipados, escudos_usados_datas
+            )
+            VALUES (1, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                moedas_gastas = excluded.moedas_gastas,
+                escudos_ofensiva = excluded.escudos_ofensiva,
+                itens_comprados = excluded.itens_comprados,
+                itens_equipados = excluded.itens_equipados,
+                escudos_usados_datas = excluded.escudos_usados_datas
+            """,
+            (
+                int(perfil["moedas_gastas"]),
+                int(perfil["escudos_ofensiva"]),
+                json.dumps(list(perfil["itens_comprados"])),
+                json.dumps(list(perfil["itens_equipados"])),
+                json.dumps(list(perfil["escudos_usados_datas"])),
+            ),
+        )
+
+
+def comprar_item_loja(
+    item_id: str,
+    hoje: date | None = None,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Compra um acessório 3D ou Escudo de Ofensiva usando Moedas Táticas."""
+    item = ITENS_LOJA_MAP.get(item_id)
+    if not item:
+        raise ValueError(f"Item de loja desconhecido: {item_id!r}.")
+
+    gam = obter_gamificacao(hoje=hoje, db_path=db_path, cloud=cloud)
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
+
+    if gam["moedas_saldo"] < item["preco"]:
+        faltam = item["preco"] - gam["moedas_saldo"]
+        raise ValueError(f"Saldo insuficiente! Faltam {faltam} Moedas Táticas.")
+
+    if item["tipo"] == "escudo":
+        if perfil["escudos_ofensiva"] >= MAX_ESCUDOS_OFENSIVA:
+            raise ValueError(f"Você já atingiu o limite máximo de {MAX_ESCUDOS_OFENSIVA} escudos no inventário.")
+        perfil["escudos_ofensiva"] += 1
+    else:
+        if item_id in perfil["itens_comprados"]:
+            raise ValueError("Você já possui este acessório 3D.")
+        perfil["itens_comprados"].append(item_id)
+        if item_id not in perfil["itens_equipados"]:
+            perfil["itens_equipados"].append(item_id)
+
+    perfil["moedas_gastas"] += int(item["preco"])
+    _salvar_perfil_jogador(perfil, db_path=db_path, cloud=cloud)
+    return perfil
+
+
+def alternar_equipar_item(
+    item_id: str,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> list[str]:
+    """Equipa ou desequipa um acessório 3D já comprado pelo usuário."""
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
+    if item_id not in perfil["itens_comprados"]:
+        raise ValueError("Compre este item antes de equipar.")
+
+    if item_id in perfil["itens_equipados"]:
+        perfil["itens_equipados"] = [x for x in perfil["itens_equipados"] if x != item_id]
+    else:
+        perfil["itens_equipados"].append(item_id)
+
+    _salvar_perfil_jogador(perfil, db_path=db_path, cloud=cloud)
+    return perfil["itens_equipados"]
+
+
+def usar_escudo_ofensiva(
+    data_proteger: str | None = None,
+    hoje: date | None = None,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Consome 1 Escudo de Ofensiva para proteger um dia perdido (padrão: ontem)."""
+    ref = hoje or date.today()
+    alvo_iso = data_proteger or (ref - timedelta(days=1)).isoformat()
+
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
+    if perfil["escudos_ofensiva"] <= 0:
+        raise ValueError("Você não tem Escudos de Ofensiva disponíveis. Compre na Lojinha 3D!")
+    if alvo_iso in perfil["escudos_usados_datas"]:
+        raise ValueError("Esta data já está protegida por um escudo.")
+
+    perfil["escudos_ofensiva"] -= 1
+    perfil["escudos_usados_datas"].append(alvo_iso)
+    _salvar_perfil_jogador(perfil, db_path=db_path, cloud=cloud)
+    return perfil
+
+
+# =============================================================================
+# CONSULTAS, MÉTRICAS, RECOMENDAÇÕES E GAMIFICAÇÃO
+# =============================================================================
+
+
 def obter_minutos_dia(
     data: str | None = None,
     db_path: Path | str | None = None,
@@ -279,18 +1005,23 @@ def obter_minutos_dia(
     return int(row["total"])
 
 
-def _calcular_streak_de_dias(dias_com_estudo: set[str], ref: date) -> int:
-    if not dias_com_estudo:
+def _calcular_streak_de_dias(
+    dias_com_estudo: set[str],
+    ref: date,
+    dias_protegidos: set[str] | None = None,
+) -> int:
+    dias_validos = set(dias_com_estudo) | set(dias_protegidos or ())
+    if not dias_validos:
         return 0
-    if ref.isoformat() in dias_com_estudo:
+    if ref.isoformat() in dias_validos:
         cursor = ref
-    elif (ref - timedelta(days=1)).isoformat() in dias_com_estudo:
+    elif (ref - timedelta(days=1)).isoformat() in dias_validos:
         cursor = ref - timedelta(days=1)
     else:
         return 0
 
     streak = 0
-    while cursor.isoformat() in dias_com_estudo:
+    while cursor.isoformat() in dias_validos:
         streak += 1
         cursor -= timedelta(days=1)
     return streak
@@ -301,13 +1032,14 @@ def calcular_streak(
     db_path: Path | str | None = None,
     cloud: dict[str, Any] | None = None,
 ) -> int:
-    """Calcula a ofensiva (Streak) pela Regra 1 (Zero Dias Zerados).
+    """Calcula a ofensiva (Streak) pela Regra 1 (Zero Dias Zerados + Escudos).
 
-    Qualquer sessão concluída no dia (Normal ou Modo Resgate) protege o streak.
-    Se hoje ainda não houver sessão concluída, mas ontem houve, o streak permanece
-    ativo até o fim do dia para incentivar a manutenção da corrente.
+    Qualquer sessão concluída no dia (Normal ou Modo Resgate) ou dia protegido
+    por Escudo de Ofensiva mantém a corrente viva.
     """
     ref = hoje or date.today()
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
+    dias_escudo = set(perfil["escudos_usados_datas"])
 
     if cloud is not None:
         rows = sb.rest_request(
@@ -317,7 +1049,7 @@ def calcular_streak(
             params=[("select", "data"), ("concluida", "eq.true")],
         )
         dias_com_estudo = {str(r["data"])[:10] for r in (rows or [])}
-        return _calcular_streak_de_dias(dias_com_estudo, ref)
+        return _calcular_streak_de_dias(dias_com_estudo, ref, dias_protegidos=dias_escudo)
 
     with _connect(db_path) as conn:
         rows = conn.execute(
@@ -329,7 +1061,7 @@ def calcular_streak(
         ).fetchall()
 
     dias_com_estudo = {row["data"] for row in rows}
-    return _calcular_streak_de_dias(dias_com_estudo, ref)
+    return _calcular_streak_de_dias(dias_com_estudo, ref, dias_protegidos=dias_escudo)
 
 
 def obter_resumo_semanal(
@@ -581,13 +1313,7 @@ def obter_recomendacoes_foco(
     db_path: Path | str | None = None,
     cloud: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Calcula índice de prioridade (0-100) e recomendação prática por matéria da PC-SP.
-
-    Combina três fatores:
-      1. Desempenho em questões (déficit frente ao alvo de 85% + alerta abaixo de 65%)
-      2. Negligência nos últimos 7 dias (minutos concluídos e tempo sem estudo)
-      3. Peso estratégico no edital PC-SP (Investigador / Escrivão)
-    """
+    """Calcula índice de prioridade (0-100) e recomendação prática por matéria da PC-SP."""
     ref = hoje or date.today()
     inicio_7d = (ref - timedelta(days=6)).isoformat()
     fim_7d = ref.isoformat()
@@ -672,7 +1398,6 @@ def obter_recomendacoes_foco(
         total_q, acertos_q = questoes_map.get(materia, (0, 0))
         taxa_acerto = round((acertos_q / total_q) * 100.0, 1) if total_q > 0 else None
 
-        # 1. Déficit em questões (0 a 55 pts)
         if taxa_acerto is None:
             comp_questoes = 25.0
         else:
@@ -680,7 +1405,6 @@ def obter_recomendacoes_foco(
             if taxa_acerto < 65.0:
                 comp_questoes = min(55.0, comp_questoes + 15.0)
 
-        # 2. Negligência nos últimos 7 dias (0 a 30 pts)
         if minutos_7d == 0:
             comp_negligencia = 30.0
         elif minutos_7d < 50:
@@ -690,9 +1414,7 @@ def obter_recomendacoes_foco(
         else:
             comp_negligencia = 0.0
 
-        # 3. Peso no edital PC-SP (5 a 15 pts)
         comp_peso = float(peso * 5)
-
         score = round(min(100.0, comp_questoes + comp_negligencia + comp_peso), 1)
 
         if score >= 65.0:
@@ -702,7 +1424,6 @@ def obter_recomendacoes_foco(
         else:
             nivel = "🟢 Manutenção"
 
-        # Ação prática personalizada
         if taxa_acerto is not None and taxa_acerto < 65.0 and minutos_7d == 0:
             motivo = (
                 f"Acerto crítico ({taxa_acerto:.1f}%) e 0 min nos últimos 7 dias — "
@@ -770,9 +1491,13 @@ def obter_gamificacao(
     db_path: Path | str | None = None,
     cloud: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Calcula XP, Patente PC-SP, Medalhas, Missões Diárias e humor do mascote."""
+    """Calcula XP, Moedas Táticas, Patente PC-SP, Medalhas, Escudos e humor do mascote."""
     ref = hoje or date.today()
     hoje_iso = ref.isoformat()
+    ontem_iso = (ref - timedelta(days=1)).isoformat()
+    anteontem_iso = (ref - timedelta(days=2)).isoformat()
+
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
 
     if cloud is not None:
         sessoes_rows = [
@@ -811,13 +1536,14 @@ def obter_gamificacao(
                 or []
             )
         ]
-        falhas_rows = sb.rest_request(
+        falhas_rows = sb.rest_request(cloud, "GET", "motivos_falha", params=[("select", "id")])
+        total_falhas = len(falhas_rows or [])
+        revisoes_rows = sb.rest_request(
             cloud,
             "GET",
-            "motivos_falha",
-            params=[("select", "id")],
-        )
-        total_falhas = len(falhas_rows or [])
+            "revisoes",
+            params=[("select", "data_revisao,concluida")],
+        ) or []
     else:
         with _connect(db_path) as conn:
             sessoes_rows = [
@@ -842,6 +1568,17 @@ def obter_gamificacao(
             total_falhas = int(
                 conn.execute("SELECT COUNT(*) AS c FROM motivos_falha").fetchone()["c"]
             )
+            has_rev = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='revisoes'"
+            ).fetchone()
+            revisoes_rows = (
+                [
+                    dict(r)
+                    for r in conn.execute("SELECT data_revisao, concluida FROM revisoes").fetchall()
+                ]
+                if has_rev
+                else []
+            )
 
     minutos_normal = sum(
         int(r["duracao_minutos"]) for r in sessoes_rows if r["tipo_sessao"] == "Normal"
@@ -862,13 +1599,34 @@ def obter_gamificacao(
     total_acertos = sum(int(r["acertos"]) for r in questoes_rows)
     questoes_hoje = sum(int(r["total_feitas"]) for r in questoes_rows if r["data"] == hoje_iso)
 
-    streak = _calcular_streak_de_dias(set(minutos_por_dia.keys()), ref)
+    revisoes_concluidas = sum(1 for r in revisoes_rows if bool(r["concluida"]))
+    revisoes_hoje_pendentes = sum(
+        1
+        for r in revisoes_rows
+        if (not bool(r["concluida"])) and str(r["data_revisao"])[:10] <= hoje_iso
+    )
 
-    # Fórmula de XP
+    dias_estudo = set(minutos_por_dia.keys())
+    dias_escudo = set(perfil["escudos_usados_datas"])
+    dias_validos = dias_estudo | dias_escudo
+    streak = _calcular_streak_de_dias(dias_estudo, ref, dias_protegidos=dias_escudo)
+
+    # Detecta se ontem ficou descoberto mas anteontem tinha ofensiva ativa (elegível para Escudo!)
+    pode_salvar_ontem = (
+        perfil["escudos_ofensiva"] > 0
+        and (ontem_iso not in dias_validos)
+        and (anteontem_iso in dias_validos)
+    )
+
+    # Fórmula de XP e Moedas Táticas
     xp_sessoes = int(round(minutos_normal * 2 + minutos_resgate * 1.5))
     xp_questoes = total_questoes * 2 + total_acertos * 3
     xp_streak = streak * 25
-    xp_total = xp_sessoes + xp_questoes + xp_streak
+    xp_revisoes = revisoes_concluidas * 25
+    xp_total = xp_sessoes + xp_questoes + xp_streak + xp_revisoes
+
+    moedas_ganhas = (xp_total // 5) + (revisoes_concluidas * 15)
+    moedas_saldo = max(0, moedas_ganhas - int(perfil["moedas_gastas"]))
 
     # Determinar patente atual e próxima patente
     patente_atual = PATENTES_PCSP[0]
@@ -891,7 +1649,6 @@ def obter_gamificacao(
         progresso_nivel = 1.0
         xp_faltante = 0
 
-    # Verificar Sniper Vunesp (>=80% com >=20 questões em alguma matéria)
     desempenho = _agregar_desempenho_questoes(questoes_rows)
     sniper_80 = any(d["total_feitas"] >= 20 and d["taxa_acerto"] >= 80.0 for d in desempenho)
 
@@ -1008,8 +1765,19 @@ def obter_gamificacao(
             "Quebra a inércia AGORA com 20 minutinhos no Modo Resgate que eu te dou +30 XP!"
         )
 
+    if revisoes_hoje_pendentes > 0 and humor_mascote != "feliz":
+        fala_mascote += f" (PS: você tem {revisoes_hoje_pendentes} revisão(ões) espaçada(s) esperando hoje!)"
+
     return {
         "xp_total": xp_total,
+        "moedas_ganhas": moedas_ganhas,
+        "moedas_saldo": moedas_saldo,
+        "escudos_ofensiva": int(perfil["escudos_ofensiva"]),
+        "itens_comprados": list(perfil["itens_comprados"]),
+        "itens_equipados": list(perfil["itens_equipados"]),
+        "pode_salvar_ontem": pode_salvar_ontem,
+        "revisoes_concluidas": revisoes_concluidas,
+        "revisoes_hoje_pendentes": revisoes_hoje_pendentes,
         "nivel": nivel,
         "patente": nome_patente,
         "icone_patente": icone_patente,
@@ -1033,10 +1801,10 @@ def limpar_todos_dados(
     db_path: Path | str | None = None,
     cloud: dict[str, Any] | None = None,
 ) -> dict[str, int]:
-    """Remove todos os registros das tabelas sessoes, questoes e motivos_falha."""
+    """Remove todos os registros de estudos, revisões, erros e perfil gamificado."""
     if cloud is not None:
         removidos: dict[str, int] = {}
-        for tabela in ("sessoes", "questoes", "motivos_falha"):
+        for tabela in ("sessoes", "questoes", "motivos_falha", "revisoes", "caderno_erros"):
             apagados = sb.rest_request(
                 cloud,
                 "DELETE",
@@ -1045,6 +1813,13 @@ def limpar_todos_dados(
                 prefer="return=representation",
             )
             removidos[tabela] = len(apagados or [])
+        sb.rest_request(
+            cloud,
+            "DELETE",
+            "perfil_jogador",
+            params=[("moedas_gastas", "gte.0")],
+            prefer="return=representation",
+        )
         return removidos
 
     with _connect(db_path) as conn:
@@ -1053,11 +1828,24 @@ def limpar_todos_dados(
             "questoes": conn.execute("DELETE FROM questoes").rowcount,
             "motivos_falha": conn.execute("DELETE FROM motivos_falha").rowcount,
         }
+        for tabela_extra in ("revisoes", "caderno_erros"):
+            has_t = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                (tabela_extra,),
+            ).fetchone()
+            if has_t:
+                removidos[tabela_extra] = conn.execute(f"DELETE FROM {tabela_extra}").rowcount
+        has_perf = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='perfil_jogador'"
+        ).fetchone()
+        if has_perf:
+            conn.execute("DELETE FROM perfil_jogador")
         has_seq = conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='sqlite_sequence'"
         ).fetchone()
         if has_seq:
             conn.execute(
-                "DELETE FROM sqlite_sequence WHERE name IN ('sessoes', 'questoes', 'motivos_falha')"
+                "DELETE FROM sqlite_sequence WHERE name IN "
+                "('sessoes', 'questoes', 'motivos_falha', 'revisoes', 'caderno_erros')"
             )
     return removidos
