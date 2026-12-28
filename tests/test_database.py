@@ -210,7 +210,13 @@ def test_limpar_todos_dados_zera_tabelas_e_metricas(tmp_db):
     db.registrar_falha("Cansaço", "Teste", data=ref.isoformat(), db_path=tmp_db)
 
     removidos = db.limpar_todos_dados(db_path=tmp_db)
-    assert removidos == {"sessoes": 1, "questoes": 1, "motivos_falha": 1}
+    assert removidos == {
+        "sessoes": 1,
+        "questoes": 1,
+        "motivos_falha": 1,
+        "revisoes": 0,
+        "caderno_erros": 0,
+    }
 
     assert db.obter_minutos_dia(data=ref.isoformat(), db_path=tmp_db) == 0
     assert db.calcular_streak(hoje=ref, db_path=tmp_db) == 0
