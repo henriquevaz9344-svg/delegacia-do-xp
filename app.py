@@ -495,6 +495,27 @@ def _render_tela_login_nuvem(sb_url: str, sb_key: str, allowed_email: str) -> No
                         except sb.SupabaseError as exc:
                             st.error(str(exc))
 
+            with st.expander("❓ Esqueci minha senha"):
+                with st.form("form_recover_supabase"):
+                    email_rec = st.text_input(
+                        "Digite o e-mail cadastrado",
+                        placeholder="seuemail@exemplo.com",
+                        key="recover_email_in",
+                    )
+                    if st.form_submit_button("Enviar link de redefinição", width="stretch"):
+                        email_norm = email_rec.strip().lower()
+                        if allowed_email and email_norm != allowed_email:
+                            st.error("Este e-mail não está autorizado neste aplicativo.")
+                        else:
+                            try:
+                                sb.recover_password(sb_url, sb_key, email_norm)
+                                st.success(
+                                    "Se o e-mail estiver cadastrado, enviamos um link de redefinição. "
+                                    "Confira sua caixa de entrada e o spam."
+                                )
+                            except sb.SupabaseError as exc:
+                                st.error(str(exc))
+
         with tab_criar:
             st.caption("Crie sua conta gratuita uma única vez (senha com pelo menos 6 caracteres).")
             with st.form("form_signup_supabase"):
@@ -648,6 +669,16 @@ def render_game_hud(g: dict, cloud: dict[str, Any] | None = None) -> None:
             if g["xp_faltante"] > 0
             else "Patente Máxima Alcançada! ⭐"
         )
+        dias_prova = g.get("dias_para_prova")
+        prova_pill = ""
+        if dias_prova is not None:
+            if dias_prova > 0:
+                prova_pill = f'<span class="game-pill pill-rank">⏳ Prova em {dias_prova} {"dia" if dias_prova == 1 else "dias"}</span>'
+            elif dias_prova == 0:
+                prova_pill = '<span class="game-pill pill-xp">🎯 Hoje é o dia da prova!</span>'
+            else:
+                prova_pill = f'<span class="game-pill">📅 Prova há {abs(dias_prova)}d</span>'
+
         st.markdown(
             f"""
             <div class="hud-banner">
@@ -659,6 +690,7 @@ def render_game_hud(g: dict, cloud: dict[str, Any] | None = None) -> None:
                     <span class="game-pill pill-streak">🔥 {g['streak']} {'dia' if g['streak'] == 1 else 'dias'}</span>
                     <span class="game-pill pill-shield">🛡️ {g['escudos_ofensiva']} {'escudo' if g['escudos_ofensiva'] == 1 else 'escudos'}</span>
                     <span class="game-pill pill-medal">🏅 {g['medalhas_desbloqueadas']}/{g['total_medalhas']}</span>
+                    {prova_pill}
                 </div>
                 <div class="xp-track">
                     <div class="xp-fill" style="width: {max(pct_xp, 3)}%;"></div>
@@ -707,7 +739,8 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
     total_questoes = sum(item["total_feitas"] for item in desempenho)
     total_acertos = sum(item["acertos"] for item in desempenho)
     taxa_geral = round((total_acertos / total_questoes) * 100.0, 1) if total_questoes else 0.0
-    perc_meta = round((minutos_hoje / db.META_DIARIA_MINUTOS) * 100.0, 1)
+    meta_hoje = int(g.get("meta_hoje", db.META_DIARIA_MINUTOS))
+    perc_meta = round((minutos_hoje / meta_hoje) * 100.0, 1) if meta_hoje > 0 else 0.0
 
     # Chefão da Semana (Operação Vunesp)
     boss_cls = "boss-defeated" if chefe["derrotado"] else ""
@@ -814,7 +847,7 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
     c1, c2, c3, c4 = st.columns(4)
     c1.metric(
         "Progresso Hoje",
-        f"{minutos_hoje} / {db.META_DIARIA_MINUTOS} min",
+        f"{minutos_hoje} / {meta_hoje} min",
         f"{perc_meta:.0f}% da meta",
     )
     c2.metric(
@@ -834,9 +867,44 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
     )
 
     st.progress(
-        min(minutos_hoje / db.META_DIARIA_MINUTOS, 1.0),
-        text=f"Meta diária ({db.META_DIARIA_MINUTOS} min / 4h): {minutos_hoje} min concluídos ({perc_meta:.1f}%)",
+        min(minutos_hoje / float(meta_hoje), 1.0),
+        text=f"Meta de hoje ({meta_hoje} min): {minutos_hoje} min concluídos ({perc_meta:.1f}%)",
     )
+
+    with st.expander("⚙️ Configurar Meta Flexível (Dia Útil / Fim de Semana) & Data da Prova"):
+        with st.form("form_config_metas"):
+            cm1, cm2, cm3, cm4 = st.columns([1, 1, 1.1, 0.9], vertical_alignment="bottom")
+            with cm1:
+                m_sem = st.number_input(
+                    "Meta Seg–Sex (min)",
+                    min_value=20,
+                    max_value=720,
+                    value=int(g.get("meta_semana_min", 240)),
+                    step=10,
+                )
+            with cm2:
+                m_fds = st.number_input(
+                    "Meta Sáb–Dom (min)",
+                    min_value=20,
+                    max_value=720,
+                    value=int(g.get("meta_fim_semana_min", 240)),
+                    step=10,
+                )
+            with cm3:
+                dt_atual = date.fromisoformat(g["data_prova"]) if g.get("data_prova") else date.today()
+                dt_prova_in = st.date_input("Data prevista da prova", value=dt_atual)
+            with cm4:
+                usar_dt = st.checkbox("Ativar contagem", value=bool(g.get("data_prova")))
+
+            if st.form_submit_button("💾 Salvar Metas e Prova", type="primary"):
+                db.salvar_config_metas(
+                    meta_semana_min=int(m_sem),
+                    meta_fim_semana_min=int(m_fds),
+                    data_prova=dt_prova_in.isoformat() if usar_dt else None,
+                    cloud=cloud,
+                )
+                st.toast("Metas e contagem regressiva atualizadas!", icon="⚙️")
+                st.rerun()
 
     st.divider()
     col_esq, col_dir = st.columns([1.25, 1])
@@ -845,7 +913,7 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
         st.subheader("Consistência nos Últimos 7 Dias")
         df_sem = pd.DataFrame(resumo_semanal)
         cores = [
-            "#22C55E" if m >= db.META_DIARIA_MINUTOS else ("#38BDF8" if m > 0 else "#334155")
+            "#22C55E" if m >= meta_hoje else ("#38BDF8" if m > 0 else "#334155")
             for m in df_sem["minutos"]
         ]
         fig_sem = go.Figure()
@@ -860,13 +928,13 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
             )
         )
         fig_sem.add_hline(
-            y=db.META_DIARIA_MINUTOS,
+            y=meta_hoje,
             line_dash="dash",
             line_color="#F59E0B",
-            annotation_text=f"Meta ({db.META_DIARIA_MINUTOS} min)",
+            annotation_text=f"Meta hoje ({meta_hoje} min)",
             annotation_position="top left",
         )
-        max_y = max(db.META_DIARIA_MINUTOS + 40, int(df_sem["minutos"].max()) + 40)
+        max_y = max(meta_hoje + 40, int(df_sem["minutos"].max()) + 40)
         fig_sem.update_layout(
             template="plotly_dark",
             paper_bgcolor="rgba(0,0,0,0)",
@@ -1479,6 +1547,24 @@ def render_questoes(cloud: dict[str, Any] | None = None) -> None:
 
     erros = db.listar_erros_estudo(materia=filtro_mat, apenas_nao_revisados=so_abertos, cloud=cloud)
     if erros:
+        cd1, cd2, _ = st.columns([0.28, 0.28, 0.44])
+        with cd1:
+            st.download_button(
+                "📥 Baixar CSV (Excel)",
+                data=db.exportar_caderno_erros_csv(erros),
+                file_name="caderno_erros_pcsp.csv",
+                mime="text/csv",
+                width="stretch",
+            )
+        with cd2:
+            st.download_button(
+                "🖨️ Baixar Resumo (.md)",
+                data=db.exportar_caderno_erros_markdown(erros),
+                file_name="caderno_erros_pcsp.md",
+                mime="text/markdown",
+                width="stretch",
+            )
+        st.markdown("")
         for err in erros[:25]:
             cls_e = "err-done" if err["revisado"] else "err-open"
             badge_e = "✅ DOMINADO" if err["revisado"] else "📌 REVISAR"
@@ -1519,9 +1605,9 @@ def render_questoes(cloud: dict[str, Any] | None = None) -> None:
 
 def render_simulado_lei_seca(cloud: dict[str, Any] | None = None) -> None:
     """Aba de Simulado interativo de Lei Seca no estilo Vunesp com correção e envio ao Caderno de Erros."""
-    st.subheader(f"⚖️ Banco de Questões — Lei Seca Estilo Vunesp ({len(bq.QUESTOES_LEI_SECA)} questões)")
+    st.subheader(f"⚖️ Banco de Questões Estilo Vunesp ({len(bq.QUESTOES_LEI_SECA)} questões)")
     st.caption(
-        "Questões inéditas cobrando **apenas literalidade da lei**, prazos, exceções e pegadinhas clássicas da banca Vunesp para PC-SP. "
+        "Lei Seca pura + Português, Informática e RLM no padrão da banca Vunesp para PC-SP. "
         "Ao finalizar, seus acertos somam **XP, Moedas e dano no Chefão** automaticamente!"
     )
 
@@ -1530,7 +1616,12 @@ def render_simulado_lei_seca(cloud: dict[str, Any] | None = None) -> None:
     with c_f1:
         mat_sim = st.selectbox("Filtrar matéria", options=materias_disp, key="sim_lei_materia")
     with c_f2:
-        qtd_sim = st.selectbox("Nº de questões", options=[5, 10, 15, 20, 33], index=1, key="sim_lei_qtd")
+        qtd_sim = st.selectbox(
+            "Nº de questões",
+            options=[5, 10, 15, 20, 30, len(bq.QUESTOES_LEI_SECA)],
+            index=1,
+            key="sim_lei_qtd",
+        )
     with c_f3:
         if st.button("🎲 Gerar Novo Simulado", type="primary", width="stretch", key="btn_gerar_simulado"):
             st.session_state["sim_questoes"] = bq.gerar_simulado(materia=mat_sim, quantidade=int(qtd_sim))
