@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+import csv
+import io
 import json
 from pathlib import Path
 import sqlite3
@@ -313,7 +315,10 @@ def init_db(
                 itens_comprados TEXT NOT NULL DEFAULT '[]',
                 itens_equipados TEXT NOT NULL DEFAULT '[]',
                 escudos_usados_datas TEXT NOT NULL DEFAULT '[]',
-                edital_concluidos TEXT NOT NULL DEFAULT '[]'
+                edital_concluidos TEXT NOT NULL DEFAULT '[]',
+                meta_semana_min INTEGER NOT NULL DEFAULT 240,
+                meta_fim_semana_min INTEGER NOT NULL DEFAULT 240,
+                data_prova TEXT DEFAULT NULL
             );
 
             CREATE INDEX IF NOT EXISTS idx_sessoes_data ON sessoes(data);
@@ -323,7 +328,7 @@ def init_db(
             CREATE INDEX IF NOT EXISTS idx_erros_materia ON caderno_erros(materia);
             """
         )
-        # Migração segura de bancos SQLite antigos que não têm a coluna edital_concluidos
+        # Migração segura de bancos SQLite antigos
         cols = {
             r["name"]
             for r in conn.execute("PRAGMA table_info(perfil_jogador)").fetchall()
@@ -331,6 +336,18 @@ def init_db(
         if "edital_concluidos" not in cols:
             conn.execute(
                 "ALTER TABLE perfil_jogador ADD COLUMN edital_concluidos TEXT NOT NULL DEFAULT '[]'"
+            )
+        if "meta_semana_min" not in cols:
+            conn.execute(
+                "ALTER TABLE perfil_jogador ADD COLUMN meta_semana_min INTEGER NOT NULL DEFAULT 240"
+            )
+        if "meta_fim_semana_min" not in cols:
+            conn.execute(
+                "ALTER TABLE perfil_jogador ADD COLUMN meta_fim_semana_min INTEGER NOT NULL DEFAULT 240"
+            )
+        if "data_prova" not in cols:
+            conn.execute(
+                "ALTER TABLE perfil_jogador ADD COLUMN data_prova TEXT DEFAULT NULL"
             )
 
 
@@ -1009,6 +1026,9 @@ def _perfil_padrao() -> dict[str, Any]:
         "itens_equipados": [],
         "escudos_usados_datas": [],
         "edital_concluidos": [],
+        "meta_semana_min": META_DIARIA_MINUTOS,
+        "meta_fim_semana_min": META_DIARIA_MINUTOS,
+        "data_prova": None,
     }
 
 
@@ -1016,7 +1036,7 @@ def obter_perfil_jogador(
     db_path: Path | str | None = None,
     cloud: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Carrega inventário da lojinha 3D, moedas gastas, escudos e tópicos do edital."""
+    """Carrega inventário da lojinha 3D, metas flexíveis, data da prova e tópicos do edital."""
     if cloud is not None:
         rows = sb.rest_request(
             cloud,
@@ -1025,7 +1045,8 @@ def obter_perfil_jogador(
             params=[
                 (
                     "select",
-                    "moedas_gastas,escudos_ofensiva,itens_comprados,itens_equipados,escudos_usados_datas,edital_concluidos",
+                    "moedas_gastas,escudos_ofensiva,itens_comprados,itens_equipados,"
+                    "escudos_usados_datas,edital_concluidos,meta_semana_min,meta_fim_semana_min,data_prova",
                 ),
                 ("limit", "1"),
             ],
@@ -1033,6 +1054,7 @@ def obter_perfil_jogador(
         if not rows:
             return _perfil_padrao()
         row = rows[0]
+        dp = row.get("data_prova")
         return {
             "moedas_gastas": int(row.get("moedas_gastas") or 0),
             "escudos_ofensiva": int(row.get("escudos_ofensiva") or 0),
@@ -1040,6 +1062,9 @@ def obter_perfil_jogador(
             "itens_equipados": _parse_json_list(row.get("itens_equipados")),
             "escudos_usados_datas": _parse_json_list(row.get("escudos_usados_datas")),
             "edital_concluidos": _parse_json_list(row.get("edital_concluidos")),
+            "meta_semana_min": int(row.get("meta_semana_min") or META_DIARIA_MINUTOS),
+            "meta_fim_semana_min": int(row.get("meta_fim_semana_min") or META_DIARIA_MINUTOS),
+            "data_prova": str(dp)[:10] if dp else None,
         }
 
     with _connect(db_path) as conn:
@@ -1053,16 +1078,20 @@ def obter_perfil_jogador(
             for r in conn.execute("PRAGMA table_info(perfil_jogador)").fetchall()
         }
         col_edital = "edital_concluidos" if "edital_concluidos" in cols else "'[]' AS edital_concluidos"
+        col_ms = "meta_semana_min" if "meta_semana_min" in cols else f"{META_DIARIA_MINUTOS} AS meta_semana_min"
+        col_mf = "meta_fim_semana_min" if "meta_fim_semana_min" in cols else f"{META_DIARIA_MINUTOS} AS meta_fim_semana_min"
+        col_dp = "data_prova" if "data_prova" in cols else "NULL AS data_prova"
         row = conn.execute(
             f"""
             SELECT moedas_gastas, escudos_ofensiva, itens_comprados, itens_equipados,
-                   escudos_usados_datas, {col_edital}
+                   escudos_usados_datas, {col_edital}, {col_ms}, {col_mf}, {col_dp}
             FROM perfil_jogador
             WHERE id = 1
             """
         ).fetchone()
         if not row:
             return _perfil_padrao()
+        dp = row["data_prova"]
         return {
             "moedas_gastas": int(row["moedas_gastas"]),
             "escudos_ofensiva": int(row["escudos_ofensiva"]),
@@ -1070,6 +1099,9 @@ def obter_perfil_jogador(
             "itens_equipados": _parse_json_list(row["itens_equipados"]),
             "escudos_usados_datas": _parse_json_list(row["escudos_usados_datas"]),
             "edital_concluidos": _parse_json_list(row["edital_concluidos"]),
+            "meta_semana_min": int(row["meta_semana_min"] or META_DIARIA_MINUTOS),
+            "meta_fim_semana_min": int(row["meta_fim_semana_min"] or META_DIARIA_MINUTOS),
+            "data_prova": str(dp)[:10] if dp else None,
         }
 
 
@@ -1086,6 +1118,9 @@ def _salvar_perfil_jogador(
             "itens_equipados": list(perfil["itens_equipados"]),
             "escudos_usados_datas": list(perfil["escudos_usados_datas"]),
             "edital_concluidos": list(perfil.get("edital_concluidos", [])),
+            "meta_semana_min": int(perfil.get("meta_semana_min") or META_DIARIA_MINUTOS),
+            "meta_fim_semana_min": int(perfil.get("meta_fim_semana_min") or META_DIARIA_MINUTOS),
+            "data_prova": perfil.get("data_prova"),
         }
         if cloud.get("user_id"):
             body["user_id"] = cloud["user_id"]
@@ -1108,20 +1143,36 @@ def _salvar_perfil_jogador(
             conn.execute(
                 "ALTER TABLE perfil_jogador ADD COLUMN edital_concluidos TEXT NOT NULL DEFAULT '[]'"
             )
+        if "meta_semana_min" not in cols:
+            conn.execute(
+                "ALTER TABLE perfil_jogador ADD COLUMN meta_semana_min INTEGER NOT NULL DEFAULT 240"
+            )
+        if "meta_fim_semana_min" not in cols:
+            conn.execute(
+                "ALTER TABLE perfil_jogador ADD COLUMN meta_fim_semana_min INTEGER NOT NULL DEFAULT 240"
+            )
+        if "data_prova" not in cols:
+            conn.execute(
+                "ALTER TABLE perfil_jogador ADD COLUMN data_prova TEXT DEFAULT NULL"
+            )
         conn.execute(
             """
             INSERT INTO perfil_jogador (
                 id, moedas_gastas, escudos_ofensiva, itens_comprados,
-                itens_equipados, escudos_usados_datas, edital_concluidos
+                itens_equipados, escudos_usados_datas, edital_concluidos,
+                meta_semana_min, meta_fim_semana_min, data_prova
             )
-            VALUES (1, ?, ?, ?, ?, ?, ?)
+            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 moedas_gastas = excluded.moedas_gastas,
                 escudos_ofensiva = excluded.escudos_ofensiva,
                 itens_comprados = excluded.itens_comprados,
                 itens_equipados = excluded.itens_equipados,
                 escudos_usados_datas = excluded.escudos_usados_datas,
-                edital_concluidos = excluded.edital_concluidos
+                edital_concluidos = excluded.edital_concluidos,
+                meta_semana_min = excluded.meta_semana_min,
+                meta_fim_semana_min = excluded.meta_fim_semana_min,
+                data_prova = excluded.data_prova
             """,
             (
                 int(perfil["moedas_gastas"]),
@@ -1130,8 +1181,79 @@ def _salvar_perfil_jogador(
                 json.dumps(list(perfil["itens_equipados"])),
                 json.dumps(list(perfil["escudos_usados_datas"])),
                 json.dumps(list(perfil.get("edital_concluidos", []))),
+                int(perfil.get("meta_semana_min") or META_DIARIA_MINUTOS),
+                int(perfil.get("meta_fim_semana_min") or META_DIARIA_MINUTOS),
+                perfil.get("data_prova"),
             ),
         )
+
+
+def obter_meta_para_data(dia: date, perfil: dict[str, Any] | None = None) -> int:
+    """Retorna a meta diária em minutos conforme dia útil (seg-sex) ou fim de semana (sab-dom)."""
+    p = perfil or _perfil_padrao()
+    if dia.weekday() >= 5:
+        return int(p.get("meta_fim_semana_min") or META_DIARIA_MINUTOS)
+    return int(p.get("meta_semana_min") or META_DIARIA_MINUTOS)
+
+
+def salvar_config_metas(
+    meta_semana_min: int,
+    meta_fim_semana_min: int,
+    data_prova: str | None = None,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Salva metas flexíveis (dia útil / fim de semana) e data prevista da prova."""
+    if not (20 <= int(meta_semana_min) <= 720):
+        raise ValueError("A meta de dias úteis deve estar entre 20 e 720 minutos.")
+    if not (20 <= int(meta_fim_semana_min) <= 720):
+        raise ValueError("A meta de fim de semana deve estar entre 20 e 720 minutos.")
+
+    dp_limpa: str | None = None
+    if data_prova and str(data_prova).strip():
+        date.fromisoformat(str(data_prova).strip()[:10])
+        dp_limpa = str(data_prova).strip()[:10]
+
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
+    perfil["meta_semana_min"] = int(meta_semana_min)
+    perfil["meta_fim_semana_min"] = int(meta_fim_semana_min)
+    perfil["data_prova"] = dp_limpa
+    _salvar_perfil_jogador(perfil, db_path=db_path, cloud=cloud)
+    return perfil
+
+
+def exportar_caderno_erros_csv(erros: list[dict[str, Any]]) -> str:
+    """Gera conteúdo CSV (UTF-8 com BOM para Excel) das anotações do Caderno de Erros."""
+    buf = io.StringIO()
+    writer = csv.writer(buf, delimiter=";")
+    writer.writerow(["Data", "Matéria", "Tópico/Artigo", "Erro/Pegadinha", "Bizu/Correção", "Dominado"])
+    for e in erros:
+        writer.writerow([
+            e["data"],
+            e["materia"],
+            e.get("topico", ""),
+            e["erro_pegadinha"],
+            e.get("correcao", ""),
+            "Sim" if e.get("revisado") else "Não",
+        ])
+    return "\ufeff" + buf.getvalue()
+
+
+def exportar_caderno_erros_markdown(erros: list[dict[str, Any]]) -> str:
+    """Gera resumo limpo em Markdown/TXT pronto para revisão rápida ou impressão."""
+    linhas = ["# 📓 Caderno de Erros PC-SP (Pegadinhas Vunesp)", ""]
+    if not erros:
+        linhas.append("Nenhum erro registrado.")
+        return "\n".join(linhas)
+    for idx, e in enumerate(erros, start=1):
+        status = "✅ DOMINADO" if e.get("revisado") else "📌 REVISAR"
+        top = f" — {e['topico']}" if e.get("topico") else ""
+        linhas.append(f"## {idx}. [{status}] {e['materia']}{top} ({e['data']})")
+        linhas.append(f"- **Erro/Pegadinha:** {e['erro_pegadinha']}")
+        if e.get("correcao"):
+            linhas.append(f"- **Bizu / Lei Seca:** {e['correcao']}")
+        linhas.append("")
+    return "\n".join(linhas)
 
 
 def alternar_topico_edital(
@@ -1447,15 +1569,16 @@ def obter_mapa_calor(
             dia_iso = dia_atual.isoformat()
             mins = minutos_por_dia.get(dia_iso, 0)
             protegido = dia_iso in dias_escudo
+            meta_dia = obter_meta_para_data(dia_atual, perfil)
 
             if dia_atual > ref:
                 nivel = 0
                 txt = f"{DIAS_SEMANA_PT[dia_sem]} {dia_atual.strftime('%d/%m/%Y')}<br>Dia futuro"
-            elif mins >= META_DIARIA_MINUTOS:
+            elif mins >= meta_dia:
                 nivel = 5
                 dias_estudados += 1
                 dias_meta += 1
-                txt = f"<b>{DIAS_SEMANA_PT[dia_sem]} {dia_atual.strftime('%d/%m/%Y')}</b><br>👑 {mins} min (Meta batida!)"
+                txt = f"<b>{DIAS_SEMANA_PT[dia_sem]} {dia_atual.strftime('%d/%m/%Y')}</b><br>👑 {mins} min (Meta de {meta_dia} min batida!)"
             elif mins >= 150:
                 nivel = 4
                 dias_estudados += 1
@@ -1928,7 +2051,14 @@ def obter_gamificacao(
     for r in sessoes_rows:
         minutos_por_dia[r["data"]] = minutos_por_dia.get(r["data"], 0) + int(r["duracao_minutos"])
     minutos_hoje = minutos_por_dia.get(hoje_iso, 0)
-    bateu_meta_algum_dia = any(m >= META_DIARIA_MINUTOS for m in minutos_por_dia.values())
+    meta_hoje = obter_meta_para_data(ref, perfil)
+    bateu_meta_algum_dia = any(
+        m >= obter_meta_para_data(date.fromisoformat(d), perfil)
+        for d, m in minutos_por_dia.items()
+    )
+
+    data_prova = perfil.get("data_prova")
+    dias_para_prova = (date.fromisoformat(data_prova) - ref).days if data_prova else None
 
     total_questoes = sum(int(r["total_feitas"]) for r in questoes_rows)
     total_acertos = sum(int(r["acertos"]) for r in questoes_rows)
@@ -2034,7 +2164,7 @@ def obter_gamificacao(
             "id": "meta_240",
             "icone": "👑",
             "titulo": "Dia de Aprovação",
-            "descricao": "Bater 240 min concluídos em um dia",
+            "descricao": "Bater a meta diária concluída em um dia",
             "desbloqueada": bateu_meta_algum_dia,
         },
         {
@@ -2086,11 +2216,11 @@ def obter_gamificacao(
         },
         {
             "id": "meta_hoje",
-            "titulo": "Meta Titular (4h)",
-            "meta_txt": f"Atingir {META_DIARIA_MINUTOS} min hoje ({min(minutos_hoje, META_DIARIA_MINUTOS)}/{META_DIARIA_MINUTOS})",
-            "progresso": min(1.0, minutos_hoje / float(META_DIARIA_MINUTOS)),
-            "concluida": minutos_hoje >= META_DIARIA_MINUTOS,
-            "recompensa": "+480 XP",
+            "titulo": f"Meta do Dia ({meta_hoje} min)",
+            "meta_txt": f"Atingir {meta_hoje} min hoje ({min(minutos_hoje, meta_hoje)}/{meta_hoje})",
+            "progresso": min(1.0, minutos_hoje / float(meta_hoje)),
+            "concluida": minutos_hoje >= meta_hoje,
+            "recompensa": f"+{meta_hoje * 2} XP",
         },
     ]
 
@@ -2098,18 +2228,18 @@ def obter_gamificacao(
     recs = _calcular_recomendacoes_de_dados(ref, sessoes_rows, questoes_rows)
     top_critica = recs[0] if recs else None
 
-    if minutos_hoje >= META_DIARIA_MINUTOS:
+    if minutos_hoje >= meta_hoje:
         humor_mascote = "feliz"
         fala_mascote = (
-            f"Aí sim, {nome_patente}! {minutos_hoje} min fechados hoje — padrão de aprovação na PC-SP! "
+            f"Aí sim, {nome_patente}! {minutos_hoje} min fechados hoje — meta de {meta_hoje} min cumprida no padrão PC-SP! "
             "Sua ofensiva está blindada e o distintivo cada vez mais perto!"
         )
     elif minutos_hoje > 0:
-        faltam = META_DIARIA_MINUTOS - minutos_hoje
+        faltam = meta_hoje - minutos_hoje
         humor_mascote = "foco"
         fala_mascote = (
             f"Boa, {nome_patente}! Já garantimos {minutos_hoje} min hoje e a ofensiva tá viva. "
-            f"Faltam {faltam} min pra meta titular"
+            f"Faltam {faltam} min pra meta de hoje ({meta_hoje} min)"
         )
         if not chefe_semanal["derrotado"]:
             fala_mascote += f" e {chefe_semanal['hp_restante']} HP para derrubar o {chefe_semanal['nome']}!"
@@ -2159,6 +2289,11 @@ def obter_gamificacao(
         "progresso_nivel": progresso_nivel,
         "streak": streak,
         "minutos_hoje": minutos_hoje,
+        "meta_hoje": meta_hoje,
+        "meta_semana_min": int(perfil.get("meta_semana_min") or META_DIARIA_MINUTOS),
+        "meta_fim_semana_min": int(perfil.get("meta_fim_semana_min") or META_DIARIA_MINUTOS),
+        "data_prova": data_prova,
+        "dias_para_prova": dias_para_prova,
         "questoes_hoje": questoes_hoje,
         "medalhas": medalhas,
         "medalhas_desbloqueadas": sum(1 for m in medalhas if m["desbloqueada"]),
