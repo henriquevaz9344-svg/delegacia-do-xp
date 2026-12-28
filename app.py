@@ -18,7 +18,9 @@ import mascote
 import supabase_client as sb
 
 # Auto-cura de cache de módulos no hot-reload do Streamlit Cloud
-if not hasattr(db, "ITENS_LOJA"):
+if not hasattr(sb, "invalidar_cache"):
+    sb = importlib.reload(sb)
+if not hasattr(db, "EDITAL_PCSP_TOPICOS"):
     db = importlib.reload(db)
 if not hasattr(mascote, "render_som_alerta_html"):
     mascote = importlib.reload(mascote)
@@ -234,6 +236,64 @@ CUSTOM_CSS = """
     .shop-equipped {
         border-color: rgba(250, 204, 21, 0.7);
         background: linear-gradient(145deg, rgba(250, 204, 21, 0.14), #131A2A);
+    }
+
+    /* Card do Chefão Semanal */
+    .boss-card {
+        background: linear-gradient(135deg, #1A1025 0%, #1E142D 55%, #131A2A 100%);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        border-radius: 16px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.1rem;
+        animation: popIn 0.35s ease-out;
+    }
+    .boss-defeated {
+        border-color: rgba(250, 204, 21, 0.75);
+        background: linear-gradient(135deg, #17251A 0%, #1F291A 55%, #131A2A 100%);
+    }
+    .boss-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .boss-title {
+        font-size: 1.12rem;
+        font-weight: 800;
+        color: #F8FAFC;
+    }
+    .boss-quote {
+        font-size: 0.84rem;
+        color: #CBD5E1;
+        font-style: italic;
+        margin: 0.25rem 0 0.6rem 0;
+    }
+    .hp-track {
+        width: 100%;
+        height: 14px;
+        background: #0B1220;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid #334155;
+    }
+    .hp-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #EF4444 0%, #F97316 60%, #FACC15 100%);
+        transition: width 0.5s ease;
+    }
+    .hp-fill-dead {
+        background: linear-gradient(90deg, #22C55E 0%, #4ADE80 50%, #FACC15 100%);
+    }
+    .boss-meta {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: #94A3B8;
+        margin-top: 0.4rem;
     }
 
     .medal-card {
@@ -638,11 +698,51 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
     recomendacoes = db.obter_recomendacoes_foco(hoje=hoje, cloud=cloud)
     falhas = db.listar_falhas_recentes(limite=10, cloud=cloud)
     revisoes = db.listar_revisoes(hoje=hoje, apenas_pendentes=True, cloud=cloud)
+    calor = db.obter_mapa_calor(hoje=hoje, semanas=12, cloud=cloud)
+    chefe = g["chefe_semanal"]
 
     total_questoes = sum(item["total_feitas"] for item in desempenho)
     total_acertos = sum(item["acertos"] for item in desempenho)
     taxa_geral = round((total_acertos / total_questoes) * 100.0, 1) if total_questoes else 0.0
     perc_meta = round((minutos_hoje / db.META_DIARIA_MINUTOS) * 100.0, 1)
+
+    # Chefão da Semana (Operação Vunesp)
+    boss_cls = "boss-defeated" if chefe["derrotado"] else ""
+    hp_pct_restante = round((chefe["hp_restante"] / float(chefe["hp_total"])) * 100.0, 1)
+    if chefe["derrotado"]:
+        barra_width = 100
+        barra_cls = "hp-fill hp-fill-dead"
+        status_chefe = "🏆 DERROTADO! (+250 XP • +80 🪙 creditados)"
+        dias_txt = f"Semana {chefe['semana_label']} conquistada!"
+    else:
+        barra_width = max(4, int(round(hp_pct_restante)))
+        barra_cls = "hp-fill"
+        status_chefe = f"❤️ {chefe['hp_restante']} / {chefe['hp_total']} HP restantes"
+        dias_txt = (
+            "Último dia (hoje)!"
+            if chefe["dias_restantes"] == 0
+            else f"Faltam {chefe['dias_restantes']} dia(s) até domingo"
+        )
+
+    st.markdown(
+        f"""
+        <div class="boss-card {boss_cls}">
+            <div class="boss-head">
+                <div class="boss-title">{chefe['icone']} Chefão da Semana: {chefe['nome']}</div>
+                <span class="game-pill {'pill-medal' if chefe['derrotado'] else 'pill-streak'}">{status_chefe}</span>
+            </div>
+            <div class="boss-quote">"{chefe['frase']}"</div>
+            <div class="hp-track">
+                <div class="{barra_cls}" style="width: {barra_width}%;"></div>
+            </div>
+            <div class="boss-meta">
+                <span>⚔️ Dano semanal: <strong>{chefe['dano_total']} HP</strong> (Estudo {chefe['dano_estudo']} • Questões {chefe['dano_questoes']} • Revisões {chefe['dano_revisoes']})</span>
+                <span>📅 {chefe['semana_label']} • {dias_txt}</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     # Missões Diárias
     st.subheader("🗺️ Missões Diárias")
@@ -818,6 +918,47 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
             st.plotly_chart(fig_mat, width="stretch")
         else:
             st.info("Nenhuma questão lançada ainda. Use a aba **Questões & Erros** para medir seu percentual por disciplina.")
+
+    st.divider()
+    st.subheader("🟩 Mapa de Calor de Constância (Últimas 12 Semanas)")
+    st.caption(
+        f"Últimos 84 dias: **{calor['dias_estudados']} dia(s) estudados** • "
+        f"**{calor['dias_meta_batida']} dia(s) com meta 4h batida** • "
+        f"**{calor['dias_escudo']} dia(s) salvos por Escudo (azul)**."
+    )
+    escala_calor = [
+        [0.0, "#161B22"],
+        [0.2, "#0EA5E9"],  # Escudo de Ofensiva
+        [0.4, "#0E4429"],  # 1-59 min
+        [0.6, "#006D32"],  # 60-149 min
+        [0.8, "#26A641"],  # 150-239 min
+        [1.0, "#39D353"],  # 240+ min (Meta!)
+    ]
+    fig_calor = go.Figure(
+        data=go.Heatmap(
+            z=calor["z"],
+            x=calor["x_labels"],
+            y=calor["y_labels"],
+            text=calor["hover"],
+            hoverinfo="text",
+            colorscale=escala_calor,
+            zmin=0,
+            zmax=5,
+            showscale=False,
+            xgap=4,
+            ygap=4,
+        )
+    )
+    fig_calor.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        height=230,
+        margin=dict(l=10, r=10, t=10, b=20),
+        yaxis=dict(autorange="reversed", showgrid=False, zeroline=False),
+        xaxis=dict(title="Semana (segunda-feira)", showgrid=False, zeroline=False),
+    )
+    st.plotly_chart(fig_calor, width="stretch")
 
     st.divider()
     st.subheader("🎯 Onde Focar Mais Hoje — Recomendações do Inspetor")
@@ -1373,6 +1514,42 @@ def render_questoes(cloud: dict[str, Any] | None = None) -> None:
         st.caption("Nenhum erro anotado com este filtro. Anote suas pegadinhas da Vunesp acima!")
 
 
+def render_edital(cloud: dict[str, Any] | None = None) -> None:
+    edital = db.obter_progresso_edital(cloud=cloud)
+    st.subheader(
+        f"📋 Edital Verticalizado PC-SP — {edital['concluidos_qtd']}/{edital['total_topicos']} tópicos ({edital['percentual']:.1f}%)"
+    )
+    st.caption(
+        "Marque cada tópico oficial de Investigador & Escrivão (Vunesp) conforme dominar. "
+        "Cada tópico concluído rende **+10 XP** na sua patente!"
+    )
+    st.progress(
+        min(1.0, edital["percentual"] / 100.0),
+        text=f"Cobertura total do edital PC-SP: {edital['percentual']:.1f}% ({edital['concluidos_qtd']} de {edital['total_topicos']} tópicos)",
+    )
+
+    st.markdown("")
+    for idx_m, bloco in enumerate(edital["por_materia"]):
+        mat = bloco["materia"]
+        perc = bloco["percentual"]
+        icone_status = "✅" if perc >= 100.0 else ("🔥" if perc > 0 else "📘")
+        titulo_exp = f"{icone_status} {mat} — {bloco['concluidos']}/{bloco['total']} ({perc:.0f}%)"
+        with st.expander(titulo_exp, expanded=(idx_m == 0)):
+            st.progress(min(1.0, perc / 100.0))
+            for top in bloco["topicos"]:
+                chk_key = f"edital_chk_{top['id']}"
+                novo_estado = st.checkbox(
+                    top["titulo"],
+                    value=top["concluido"],
+                    key=chk_key,
+                )
+                if novo_estado != top["concluido"]:
+                    db.alternar_topico_edital(top["id"], concluido=novo_estado, cloud=cloud)
+                    if novo_estado:
+                        st.toast(f"📋 +10 XP! Tópico dominado em {mat}!", icon="✅")
+                    st.rerun()
+
+
 def render_conquistas(g: dict, cloud: dict[str, Any] | None = None) -> None:
     # === LOJINHA 3D DO INSPETOR CARAMELO & ESCUDOS ===
     st.subheader(f"🛒 Lojinha 3D do Inspetor Caramelo — Saldo: 🪙 {g['moedas_saldo']} Moedas Táticas")
@@ -1520,19 +1697,28 @@ def main() -> None:
         st.toast(st.session_state["aviso_limpeza"], icon="🗑️")
         st.session_state["aviso_limpeza"] = None
         st.session_state["confirmar_limpeza_dados"] = False
+        for k in [k for k in list(st.session_state.keys()) if k.startswith("edital_chk_")]:
+            st.session_state.pop(k, None)
 
     if cloud is not None:
-        c_info, c_sair = st.columns([0.84, 0.16], vertical_alignment="center")
+        c_info, c_sync, c_sair = st.columns([0.70, 0.16, 0.14], vertical_alignment="center")
         with c_info:
             st.markdown(
-                f'<div class="cloud-bar"><span>☁️ <strong>Sincronizado na nuvem</strong> • '
+                f'<div class="cloud-bar"><span>☁️ <strong>Modo Turbo na Nuvem</strong> • '
                 f'{cloud.get("user_email", "")}</span><span>📱 Celular + PC</span></div>',
                 unsafe_allow_html=True,
             )
+        with c_sync:
+            if st.button("🔄 Sincronizar", width="stretch", key="btn_sync_nuvem"):
+                sb.invalidar_cache(cloud)
+                st.toast("Dados atualizados da nuvem!", icon="☁️")
+                st.rerun()
         with c_sair:
             if st.button("🚪 Sair", width="stretch", key="btn_logout_nuvem"):
                 sb.sign_out(cloud)
                 st.session_state.pop("cloud_session", None)
+                for k in [k for k in list(st.session_state.keys()) if k.startswith("edital_chk_")]:
+                    st.session_state.pop(k, None)
                 st.rerun()
 
     try:
@@ -1547,11 +1733,12 @@ def main() -> None:
 
     render_game_hud(gamificacao, cloud=cloud)
 
-    tab_dash, tab_foco, tab_questoes, tab_conquistas = st.tabs(
+    tab_dash, tab_foco, tab_questoes, tab_edital, tab_conquistas = st.tabs(
         [
-            "📊 Dashboard & Revisões",
+            "📊 Dashboard & Chefe",
             "⏱️ Foco (Timer)",
             "📝 Questões & Erros",
+            "📋 Edital PC-SP",
             "🏆 Loja 3D & Conquistas",
         ]
     )
@@ -1564,6 +1751,9 @@ def main() -> None:
 
     with tab_questoes:
         render_questoes(cloud=cloud)
+
+    with tab_edital:
+        render_edital(cloud=cloud)
 
     with tab_conquistas:
         render_conquistas(gamificacao, cloud=cloud)
