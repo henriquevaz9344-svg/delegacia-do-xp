@@ -213,6 +213,23 @@ def sign_out(session: dict[str, Any]) -> None:
         pass
 
 
+def recover_password(url: str, api_key: str, email: str) -> None:
+    """Envia e-mail de redefinição de senha via Supabase Auth."""
+    email_norm = (email or "").strip().lower()
+    if not email_norm or "@" not in email_norm:
+        raise SupabaseError("Digite um endereço de e-mail válido.")
+
+    endpoint = f"{_base_url(url)}/auth/v1/recover"
+    headers = {
+        "apikey": api_key,
+        "Content-Type": "application/json",
+    }
+    try:
+        _http_json("POST", endpoint, headers=headers, body={"email": email_norm})
+    except SupabaseError as exc:
+        raise SupabaseError(_traduzir_erro_auth(str(exc)), status_code=exc.status_code) from exc
+
+
 def rest_request(
     session: dict[str, Any],
     method: str,
