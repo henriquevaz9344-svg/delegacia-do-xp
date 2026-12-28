@@ -1,4 +1,4 @@
-"""Aplicativo web local gamificado de foco e consistência nos estudos para PC-SP."""
+"""Aplicativo web gamificado de foco, revisões e consistência nos estudos para PC-SP."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import database as db
-from mascote import render_inspetor_caramelo_html
+from mascote import render_inspetor_caramelo_html, render_som_alerta_html
 import supabase_client as sb
 
 st.set_page_config(
@@ -31,27 +31,6 @@ CUSTOM_CSS = """
         max-width: 1200px;
     }
 
-    /* Animações do Mascote e HUD */
-    @keyframes floatMascot {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-6px); }
-    }
-    @keyframes blinkEyes {
-        0%, 92%, 100% { transform: scaleY(1); }
-        96% { transform: scaleY(0.12); }
-    }
-    @keyframes sparkleSpin {
-        0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.65; transform: scale(1.08); }
-    }
-    @keyframes alertPulse {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.13); }
-    }
-    @keyframes loupeMove {
-        0%, 100% { transform: rotate(0deg); }
-        50% { transform: rotate(-6deg); }
-    }
     @keyframes shimmerBar {
         0% { background-position: -200% 0; }
         100% { background-position: 200% 0; }
@@ -60,33 +39,13 @@ CUSTOM_CSS = """
         0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.25); border-color: #22C55E; }
         50% { box-shadow: 0 0 24px 2px rgba(34, 197, 94, 0.45); border-color: #4ADE80; }
     }
+    @keyframes breakGlow {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.22); border-color: #38BDF8; }
+        50% { box-shadow: 0 0 22px 2px rgba(56, 189, 248, 0.42); border-color: #7DD3FC; }
+    }
     @keyframes popIn {
         from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: translateY(0); }
-    }
-
-    .caramelo-wrap {
-        animation: floatMascot 3.2s ease-in-out infinite;
-    }
-    .caramelo-eyes {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: blinkEyes 4.5s infinite;
-    }
-    .caramelo-sparkle {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: sparkleSpin 1.8s ease-in-out infinite;
-    }
-    .caramelo-alert-badge {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: alertPulse 1.3s ease-in-out infinite;
-    }
-    .caramelo-loupe {
-        transform-box: fill-box;
-        transform-origin: 120px 115px;
-        animation: loupeMove 2.8s ease-in-out infinite;
     }
 
     /* HUD Principal Gamificado */
@@ -128,24 +87,26 @@ CUSTOM_CSS = """
     .pill-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.55rem;
+        gap: 0.5rem;
         margin-top: 0.75rem;
     }
     .game-pill {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        padding: 0.3rem 0.75rem;
+        padding: 0.28rem 0.72rem;
         border-radius: 999px;
-        font-size: 0.84rem;
+        font-size: 0.82rem;
         font-weight: 700;
         border: 1px solid #2D3D5A;
         background: rgba(15, 23, 42, 0.85);
         color: #F8FAFC;
     }
     .pill-xp { border-color: rgba(250, 204, 21, 0.45); color: #FDE047; }
+    .pill-coin { border-color: rgba(245, 158, 11, 0.55); color: #FBBF24; }
     .pill-streak { border-color: rgba(249, 115, 22, 0.5); color: #FB923C; }
-    .pill-rank { border-color: rgba(56, 189, 248, 0.45); color: #7DD3FC; }
+    .pill-shield { border-color: rgba(56, 189, 248, 0.5); color: #38BDF8; }
+    .pill-rank { border-color: rgba(125, 211, 252, 0.45); color: #7DD3FC; }
     .pill-medal { border-color: rgba(34, 197, 94, 0.45); color: #4ADE80; }
 
     .xp-track {
@@ -173,7 +134,7 @@ CUSTOM_CSS = """
         justify-content: space-between;
     }
 
-    /* Cards de Missões, Recomendações e Medalhas */
+    /* Cards */
     .quest-card {
         background: #131A2A;
         border: 1px solid #1E293B;
@@ -239,6 +200,32 @@ CUSTOM_CSS = """
         line-height: 1.35;
     }
 
+    .rev-card, .err-card {
+        background: #131A2A;
+        border: 1px solid #1E293B;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.45rem;
+    }
+    .rev-late { border-left: 4px solid #EF4444; }
+    .rev-today { border-left: 4px solid #F59E0B; }
+    .err-done { opacity: 0.62; border-left: 4px solid #22C55E; }
+    .err-open { border-left: 4px solid #38BDF8; }
+
+    .shop-card {
+        background: #131A2A;
+        border: 1px solid #24324B;
+        border-radius: 14px;
+        padding: 0.95rem 0.9rem;
+        text-align: center;
+        min-height: 170px;
+        margin-bottom: 0.5rem;
+    }
+    .shop-equipped {
+        border-color: rgba(250, 204, 21, 0.7);
+        background: linear-gradient(145deg, rgba(250, 204, 21, 0.14), #131A2A);
+    }
+
     .medal-card {
         background: #131A2A;
         border: 1px solid #1E293B;
@@ -269,6 +256,7 @@ CUSTOM_CSS = """
         font-weight: 700;
     }
     .tag-ok { background: rgba(34, 197, 94, 0.2); color: #4ADE80; }
+    .tag-gold { background: rgba(250, 204, 21, 0.22); color: #FDE047; }
     .tag-lock { background: rgba(148, 163, 184, 0.15); color: #94A3B8; }
 
     /* Timer Card */
@@ -280,9 +268,8 @@ CUSTOM_CSS = """
         text-align: center;
         margin: 0.75rem 0 1.25rem 0;
     }
-    .timer-running {
-        animation: timerGlow 2.4s ease-in-out infinite;
-    }
+    .timer-running { animation: timerGlow 2.4s ease-in-out infinite; }
+    .timer-break-running { animation: breakGlow 2.4s ease-in-out infinite; }
     .timer-badge {
         display: inline-block;
         padding: 0.25rem 0.75rem;
@@ -302,6 +289,11 @@ CUSTOM_CSS = """
         background-color: rgba(245, 158, 11, 0.15);
         color: #FBBF24;
         border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .badge-pausa {
+        background-color: rgba(56, 189, 248, 0.16);
+        color: #7DD3FC;
+        border: 1px solid rgba(56, 189, 248, 0.4);
     }
     .timer-digits {
         font-family: 'Consolas', 'Courier New', monospace;
@@ -401,7 +393,7 @@ def _render_tela_login_nuvem(sb_url: str, sb_key: str, allowed_email: str) -> No
                 <div class="login-box">
                     <div class="hero-title">🛡️ Delegacia do XP — Operação PC-SP</div>
                     <p style="color:#CBD5E1; margin:0.55rem 0 0 0; font-size:0.93rem;">
-                        Entre na sua conta para sincronizar seu <strong>XP, ofensiva, sessões e questões</strong>
+                        Entre na sua conta para sincronizar seu <strong>XP, ofensiva, revisões, caderno de erros e loja 3D</strong>
                         entre o celular, casa e trabalho com proteção por senha.
                     </p>
                 </div>
@@ -465,15 +457,22 @@ def _render_tela_login_nuvem(sb_url: str, sb_key: str, allowed_email: str) -> No
 def _init_timer_state() -> None:
     defaults = {
         "timer_status": "idle",  # idle | running | paused | finished
+        "timer_modo": "estudo",  # estudo | pausa
         "timer_total_seconds": 50 * 60,
         "timer_remaining_seconds": 50 * 60,
         "timer_end_mono": None,
         "timer_materia": db.MATERIAS_PCSP[0],
+        "timer_topico": "",
         "timer_duracao_min": 50,
         "timer_tipo": "Normal",
+        "timer_pausa_min": 10,
+        "timer_som_ativo": True,
+        "timer_agendar_revisao": True,
         "timer_saved": False,
         "mostrar_form_falha": False,
         "celebrar_xp": None,
+        "tocar_som_tipo": None,
+        "som_nonce": 0,
     }
     for key, val in defaults.items():
         if key not in st.session_state:
@@ -491,11 +490,24 @@ def _xp_sessao(duracao_min: int, tipo_sessao: str) -> int:
     return int(round(duracao_min * mult))
 
 
+def _disparar_som(tipo: str) -> None:
+    if st.session_state.get("timer_som_ativo", True):
+        st.session_state["som_nonce"] = int(st.session_state.get("som_nonce", 0)) + 1
+        st.session_state["tocar_som_tipo"] = tipo
+
+
 def _salvar_sessao_atual_uma_vez(cloud: dict[str, Any] | None = None) -> None:
+    if st.session_state["timer_modo"] == "pausa":
+        if not st.session_state["timer_saved"]:
+            st.session_state["timer_saved"] = True
+            _disparar_som("pausa")
+        return
+
     if not st.session_state["timer_saved"]:
         dur = int(st.session_state["timer_duracao_min"])
         tipo = st.session_state["timer_tipo"]
         mat = st.session_state["timer_materia"]
+        topico = str(st.session_state.get("timer_topico", "")).strip()
         db.registrar_sessao(
             materia=mat,
             duracao_minutos=dur,
@@ -503,37 +515,57 @@ def _salvar_sessao_atual_uma_vez(cloud: dict[str, Any] | None = None) -> None:
             concluida=True,
             cloud=cloud,
         )
+        rev_msg = ""
+        if st.session_state.get("timer_agendar_revisao", True):
+            db.agendar_revisoes_sessao(materia=mat, topico=topico, cloud=cloud)
+            rev_msg = " • Revisões 24h/7d/30d agendadas!"
+
         st.session_state["timer_saved"] = True
         st.session_state["celebrar_xp"] = (
-            f"+{_xp_sessao(dur, tipo)} XP! Sessão de {mat} ({dur} min • {tipo}) concluída!"
+            f"+{_xp_sessao(dur, tipo)} XP! Sessão de {mat} ({dur} min • {tipo}) concluída!{rev_msg}"
         )
+        _disparar_som("conclusao")
 
 
-def _resetar_timer(duracao_min: int | None = None) -> None:
+def _resetar_timer(duracao_min: int | None = None, modo: str = "estudo") -> None:
     minutos = duracao_min if duracao_min is not None else st.session_state["timer_duracao_min"]
+    st.session_state["timer_modo"] = modo
     st.session_state["timer_status"] = "idle"
-    st.session_state["timer_duracao_min"] = minutos
+    if modo == "estudo":
+        st.session_state["timer_duracao_min"] = minutos
+    else:
+        st.session_state["timer_pausa_min"] = minutos
     st.session_state["timer_total_seconds"] = minutos * 60
     st.session_state["timer_remaining_seconds"] = minutos * 60
     st.session_state["timer_end_mono"] = None
     st.session_state["timer_saved"] = False
 
 
-def render_game_hud(g: dict) -> None:
-    """Renderiza o cabeçalho estilo jogo com o Inspetor Caramelo animado e barra de XP."""
-    humor = "foco" if st.session_state.get("timer_status") == "running" else g["humor_mascote"]
-    fala = (
-        f"Silêncio na delegacia! Bloco de {st.session_state['timer_materia']} rodando — "
-        "mantém o foco que esse XP já é nosso!"
-        if st.session_state.get("timer_status") == "running"
-        else g["fala_mascote"]
-    )
+def render_game_hud(g: dict, cloud: dict[str, Any] | None = None) -> None:
+    """Renderiza o cabeçalho estilo jogo com o Inspetor Caramelo 3D (com acessórios) e barra de XP."""
+    em_foco = st.session_state.get("timer_status") == "running" and st.session_state.get("timer_modo") == "estudo"
+    em_pausa = st.session_state.get("timer_status") == "running" and st.session_state.get("timer_modo") == "pausa"
+    humor = "foco" if em_foco else ("feliz" if em_pausa else g["humor_mascote"])
+    if em_foco:
+        fala = (
+            f"Silêncio na delegacia! Bloco de {st.session_state['timer_materia']} rodando — "
+            "mantém o foco que esse XP já é nosso!"
+        )
+    elif em_pausa:
+        fala = "Pausa tática em andamento! Respira, toma uma água e já voltamos pro próximo bloco."
+    else:
+        fala = g["fala_mascote"]
+
     pct_xp = int(round(g["progresso_nivel"] * 100))
 
     col_mascote, col_hud = st.columns([0.23, 0.77], vertical_alignment="center")
     with col_mascote:
         components.html(
-            render_inspetor_caramelo_html(humor=humor, tamanho=176),
+            render_inspetor_caramelo_html(
+                humor=humor,
+                tamanho=176,
+                acessorios=g.get("itens_equipados", []),
+            ),
             height=188,
         )
 
@@ -550,8 +582,10 @@ def render_game_hud(g: dict) -> None:
                 <div class="pill-row">
                     <span class="game-pill pill-rank">{g['icone_patente']} Nível {g['nivel']} • {g['patente']}</span>
                     <span class="game-pill pill-xp">⚡ {g['xp_total']:,} XP</span>
-                    <span class="game-pill pill-streak">🔥 {g['streak']} {'dia' if g['streak'] == 1 else 'dias'} de ofensiva</span>
-                    <span class="game-pill pill-medal">🏅 {g['medalhas_desbloqueadas']}/{g['total_medalhas']} medalhas</span>
+                    <span class="game-pill pill-coin">🪙 {g['moedas_saldo']} moedas</span>
+                    <span class="game-pill pill-streak">🔥 {g['streak']} {'dia' if g['streak'] == 1 else 'dias'}</span>
+                    <span class="game-pill pill-shield">🛡️ {g['escudos_ofensiva']} {'escudo' if g['escudos_ofensiva'] == 1 else 'escudos'}</span>
+                    <span class="game-pill pill-medal">🏅 {g['medalhas_desbloqueadas']}/{g['total_medalhas']}</span>
                 </div>
                 <div class="xp-track">
                     <div class="xp-fill" style="width: {max(pct_xp, 3)}%;"></div>
@@ -569,6 +603,21 @@ def render_game_hud(g: dict) -> None:
             unsafe_allow_html=True,
         )
 
+    if g.get("pode_salvar_ontem"):
+        c_warn, c_btn = st.columns([0.72, 0.28], vertical_alignment="center")
+        with c_warn:
+            st.warning(
+                "🛡️ **Sua ofensiva quase quebrou ontem!** Você tem **Escudo de Ofensiva** disponível para proteger o dia de ontem e manter sua sequência viva."
+            )
+        with c_btn:
+            if st.button("🛡️ Usar Escudo para Ontem", type="primary", width="stretch", key="btn_usar_escudo_ontem"):
+                try:
+                    db.usar_escudo_ofensiva(cloud=cloud)
+                    st.session_state["celebrar_xp"] = "🛡️ Escudo ativado! Sua ofensiva de ontem foi salva!"
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))
+
 
 def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
     hoje = date.today()
@@ -577,7 +626,8 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
     desempenho = db.obter_desempenho_materias(cloud=cloud)
     resumo_semanal = db.obter_resumo_semanal(hoje=hoje, cloud=cloud)
     recomendacoes = db.obter_recomendacoes_foco(hoje=hoje, cloud=cloud)
-    falhas = db.listar_falhas_recentes(limite=6, cloud=cloud)
+    falhas = db.listar_falhas_recentes(limite=10, cloud=cloud)
+    revisoes = db.listar_revisoes(hoje=hoje, apenas_pendentes=True, cloud=cloud)
 
     total_questoes = sum(item["total_feitas"] for item in desempenho)
     total_acertos = sum(item["acertos"] for item in desempenho)
@@ -605,6 +655,48 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
             )
             st.progress(missao["progresso"])
 
+    # Painel de Revisões Espaçadas (24h / 7d / 30d)
+    rev_devidas = [r for r in revisoes if r["status"] in ("atrasada", "hoje")]
+    rev_futuras = [r for r in revisoes if r["status"] == "futura"]
+
+    st.markdown("")
+    st.subheader(f"🧠 Revisões de Hoje (Espaçadas 24h / 7d / 30d) — {len(rev_devidas)} pendente(s)")
+    if rev_devidas:
+        for rev in rev_devidas[:8]:
+            cls_rev = "rev-late" if rev["status"] == "atrasada" else "rev-today"
+            tag_status = "🔴 ATRASADA" if rev["status"] == "atrasada" else "🟡 HOJE"
+            topico_txt = f" — <em>{rev['topico']}</em>" if rev["topico"] else ""
+            c_info, c_ok, c_del = st.columns([0.70, 0.22, 0.08], vertical_alignment="center")
+            with c_info:
+                st.markdown(
+                    f"""
+                    <div class="rev-card {cls_rev}">
+                        <strong>{tag_status} • [{rev['etapa']}] {rev['materia']}</strong>{topico_txt}
+                        <div style="font-size:0.78rem; color:#94A3B8; margin-top:2px;">
+                            Estudado em {rev['data_origem']} • Revisão prevista: {rev['data_revisao']}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            with c_ok:
+                if st.button("✅ Concluir (+25 XP)", key=f"rev_ok_{rev['id']}", width="stretch"):
+                    db.concluir_revisao(rev["id"], True, cloud=cloud)
+                    st.session_state["celebrar_xp"] = f"🧠 Revisão [{rev['etapa']}] de {rev['materia']} concluída! +25 XP e +15 🪙!"
+                    st.rerun()
+            with c_del:
+                if st.button("🗑️", key=f"rev_del_{rev['id']}", width="stretch"):
+                    db.excluir_revisao(rev["id"], cloud=cloud)
+                    st.rerun()
+    else:
+        st.caption("Nenhuma revisão vencendo hoje! Ao concluir sessões no Timer, as revisões de 24h, 7d e 30d aparecem aqui automaticamente.")
+
+    if rev_futuras:
+        with st.expander(f"📅 Ver próximas revisões agendadas ({len(rev_futuras)})"):
+            df_fut = pd.DataFrame(rev_futuras)[["data_revisao", "etapa", "materia", "topico"]]
+            df_fut.columns = ["Data Revisão", "Etapa", "Matéria", "Tópico"]
+            st.dataframe(df_fut, width="stretch", hide_index=True)
+
     st.markdown("")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric(
@@ -615,7 +707,7 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
     c2.metric(
         "Streak (Ofensiva)",
         f"🔥 {streak} {'dia' if streak == 1 else 'dias'}",
-        "Zero Dias Zerados",
+        f"🛡️ {g['escudos_ofensiva']} escudo(s)",
     )
     c3.metric(
         "Taxa de Acerto Geral",
@@ -623,9 +715,9 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
         f"{total_acertos}/{total_questoes} acertos" if total_questoes else "Sem questões",
     )
     c4.metric(
-        "Falhas Registradas",
-        f"{len(falhas)}",
-        "Radar comportamental",
+        "Revisões Concluídas",
+        f"{g['revisoes_concluidas']}",
+        f"{len(falhas)} falha(s) no radar",
     )
 
     st.progress(
@@ -715,7 +807,7 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
             )
             st.plotly_chart(fig_mat, width="stretch")
         else:
-            st.info("Nenhuma questão lançada ainda. Use a aba **Questões & Matérias** para medir seu percentual por disciplina.")
+            st.info("Nenhuma questão lançada ainda. Use a aba **Questões & Erros** para medir seu percentual por disciplina.")
 
     st.divider()
     st.subheader("🎯 Onde Focar Mais Hoje — Recomendações do Inspetor")
@@ -805,12 +897,23 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
         df_falhas.columns = ["Data", "Motivo", "Observação"]
         st.dataframe(df_falhas, width="stretch", hide_index=True)
 
+        with st.expander("🗑️ Excluir uma falha registrada"):
+            op_falhas = {
+                f"#{f['id']} • {f['data']} — {f['motivo']} ({f['observacao'] or 'sem obs.'})": f["id"]
+                for f in falhas
+            }
+            sel_f = st.selectbox("Selecione a falha", options=list(op_falhas.keys()), key="sel_del_falha")
+            if st.button("Excluir falha selecionada", key="btn_del_falha"):
+                db.excluir_falha(op_falhas[sel_f], cloud=cloud)
+                st.toast("Registro de falha removido!", icon="🗑️")
+                st.rerun()
+
 
 def render_foco(cloud: dict[str, Any] | None = None) -> None:
     _init_timer_state()
     ativo = st.session_state["timer_status"] in ("running", "paused")
 
-    st.subheader("⏱️ Missão de Foco — Ganhe XP e Proteja sua Ofensiva")
+    st.subheader("⏱️ Missão de Foco — Timer, Som & Pausa Guiada")
     col_m, col_t = st.columns([1.4, 1])
 
     with col_m:
@@ -818,6 +921,12 @@ def render_foco(cloud: dict[str, Any] | None = None) -> None:
             "Matéria do Edital PC-SP",
             options=list(db.MATERIAS_PCSP),
             index=list(db.MATERIAS_PCSP).index(st.session_state["timer_materia"]),
+            disabled=ativo,
+        )
+        topico_sel = st.text_input(
+            "Assunto / Tópico estudado (opcional — vai para a Revisão Espaçada)",
+            value=st.session_state.get("timer_topico", ""),
+            placeholder="Ex.: Inquérito Policial, Crimes contra o Patrimônio, Crase...",
             disabled=ativo,
         )
 
@@ -839,20 +948,36 @@ def render_foco(cloud: dict[str, Any] | None = None) -> None:
             horizontal=False,
             disabled=ativo,
         )
+        c_cfg1, c_cfg2 = st.columns(2)
+        with c_cfg1:
+            st.session_state["timer_som_ativo"] = st.checkbox(
+                "🔔 Som ao terminar",
+                value=bool(st.session_state.get("timer_som_ativo", True)),
+            )
+        with c_cfg2:
+            st.session_state["timer_agendar_revisao"] = st.checkbox(
+                "🧠 Revisão 24h/7d/30d",
+                value=bool(st.session_state.get("timer_agendar_revisao", True)),
+            )
 
     duracao_sel, tipo_sel = opcoes_bloco[bloco_sel]
     if not ativo:
         st.session_state["timer_materia"] = materia_sel
+        st.session_state["timer_topico"] = topico_sel
         if (
-            duracao_sel != st.session_state["timer_duracao_min"]
-            or tipo_sel != st.session_state["timer_tipo"]
+            st.session_state["timer_modo"] == "estudo"
+            and (
+                duracao_sel != st.session_state["timer_duracao_min"]
+                or tipo_sel != st.session_state["timer_tipo"]
+            )
         ):
             st.session_state["timer_tipo"] = tipo_sel
-            _resetar_timer(duracao_sel)
+            _resetar_timer(duracao_sel, modo="estudo")
 
     @st.fragment(run_every=1)
     def _timer_display() -> None:
         status = st.session_state["timer_status"]
+        modo = st.session_state["timer_modo"]
         total_sec = st.session_state["timer_total_seconds"]
 
         if status == "running" and st.session_state["timer_end_mono"] is not None:
@@ -871,25 +996,38 @@ def render_foco(cloud: dict[str, Any] | None = None) -> None:
 
         progresso = 1.0 - (restante / total_sec) if total_sec > 0 else 1.0
         progresso = min(max(progresso, 0.0), 1.0)
-        badge_cls = "badge-normal" if st.session_state["timer_tipo"] == "Normal" else "badge-resgate"
-        running_cls = "timer-running" if status == "running" else ""
-        xp_recompensa = _xp_sessao(st.session_state["timer_duracao_min"], st.session_state["timer_tipo"])
-        status_label = {
-            "idle": "Pronto para iniciar a missão",
-            "running": "Em andamento — Inspetor Caramelo está de olho!",
-            "paused": "Pausado — retome assim que puder",
-            "finished": f"Missão cumprida! +{xp_recompensa} XP creditados!",
-        }[status]
+
+        if modo == "pausa":
+            badge_cls = "badge-pausa"
+            running_cls = "timer-break-running" if status == "running" else ""
+            badge_txt = f"☕ PAUSA GUIADA • {st.session_state['timer_pausa_min']} min"
+            titulo_meta = "Descanso Estratégico (longe das redes sociais!)"
+            status_label = {
+                "idle": "Pronto para descansar",
+                "running": "Descanse os olhos, beba água e alongue-se",
+                "paused": "Pausa interrompida",
+                "finished": "Pausa encerrada! Hora de voltar para a missão!",
+            }[status]
+        else:
+            badge_cls = "badge-normal" if st.session_state["timer_tipo"] == "Normal" else "badge-resgate"
+            running_cls = "timer-running" if status == "running" else ""
+            xp_recompensa = _xp_sessao(st.session_state["timer_duracao_min"], st.session_state["timer_tipo"])
+            badge_txt = f"{st.session_state['timer_tipo']} • {st.session_state['timer_duracao_min']} min • +{xp_recompensa} XP"
+            titulo_meta = st.session_state["timer_materia"]
+            status_label = {
+                "idle": "Pronto para iniciar a missão",
+                "running": "Em andamento — Inspetor Caramelo está de olho!",
+                "paused": "Pausado — retome assim que puder",
+                "finished": f"Missão cumprida! +{xp_recompensa} XP creditados!",
+            }[status]
 
         st.markdown(
             f"""
             <div class="timer-card {running_cls}">
-                <div class="timer-badge {badge_cls}">
-                    {st.session_state['timer_tipo']} • {st.session_state['timer_duracao_min']} min • +{xp_recompensa} XP
-                </div>
+                <div class="timer-badge {badge_cls}">{badge_txt}</div>
                 <div class="timer-digits">{_formatar_mm_ss(restante)}</div>
                 <div class="timer-meta">
-                    <strong>{st.session_state['timer_materia']}</strong> — {status_label}
+                    <strong>{titulo_meta}</strong> — {status_label}
                 </div>
             </div>
             """,
@@ -897,21 +1035,31 @@ def render_foco(cloud: dict[str, Any] | None = None) -> None:
         )
         st.progress(progresso)
 
-        if status == "finished":
+        if st.session_state.get("tocar_som_tipo"):
+            tipo_som = st.session_state["tocar_som_tipo"]
+            nonce = st.session_state.get("som_nonce", 1)
+            components.html(render_som_alerta_html(tipo=tipo_som, nonce=nonce), height=0)
+            st.session_state["tocar_som_tipo"] = None
+
+        if status == "finished" and modo == "estudo":
+            xp_recompensa = _xp_sessao(st.session_state["timer_duracao_min"], st.session_state["timer_tipo"])
             st.success(
-                f"🎉 Missão concluída e salva no banco: **{st.session_state['timer_materia']}** "
+                f"🎉 Missão concluída e salva: **{st.session_state['timer_materia']}** "
                 f"({st.session_state['timer_duracao_min']} min • {st.session_state['timer_tipo']} • **+{xp_recompensa} XP**)."
             )
+        elif status == "finished" and modo == "pausa":
+            st.info("☕ Pausa guiada concluída! Clique em **Iniciar Missão** para o próximo bloco.")
 
     _timer_display()
 
     b1, b2, b3, b4 = st.columns(4)
     status_atual = st.session_state["timer_status"]
+    modo_atual = st.session_state["timer_modo"]
 
     with b1:
         if status_atual in ("idle", "finished"):
             if st.button("▶ Iniciar Missão", type="primary", width="stretch"):
-                _resetar_timer(duracao_sel)
+                _resetar_timer(duracao_sel, modo="estudo")
                 st.session_state["timer_tipo"] = tipo_sel
                 st.session_state["timer_status"] = "running"
                 st.session_state["timer_end_mono"] = (
@@ -935,11 +1083,8 @@ def render_foco(cloud: dict[str, Any] | None = None) -> None:
                 st.rerun()
 
     with b2:
-        if st.button(
-            "✅ Concluir e Resgatar XP",
-            width="stretch",
-            disabled=(status_atual == "finished"),
-        ):
+        lbl_concluir = "✅ Encerrar Pausa" if modo_atual == "pausa" else "✅ Concluir e Resgatar XP"
+        if st.button(lbl_concluir, width="stretch", disabled=(status_atual == "finished")):
             st.session_state["timer_remaining_seconds"] = 0
             st.session_state["timer_end_mono"] = None
             st.session_state["timer_status"] = "finished"
@@ -947,13 +1092,28 @@ def render_foco(cloud: dict[str, Any] | None = None) -> None:
             st.rerun()
 
     with b3:
-        if st.button("↺ Resetar", width="stretch"):
-            _resetar_timer(duracao_sel)
+        pausa_sugerida = 10 if st.session_state["timer_duracao_min"] >= 50 else 5
+        if st.button(f"☕ Pausa Guiada ({pausa_sugerida} min)", width="stretch"):
+            _resetar_timer(pausa_sugerida, modo="pausa")
+            st.session_state["timer_status"] = "running"
+            st.session_state["timer_end_mono"] = (
+                time.monotonic() + st.session_state["timer_remaining_seconds"]
+            )
             st.rerun()
 
     with b4:
         if st.button("⚠️ Registrar Falha / Pular", width="stretch"):
             st.session_state["mostrar_form_falha"] = not st.session_state["mostrar_form_falha"]
+
+    c_aux1, c_aux2, _ = st.columns([0.22, 0.22, 0.56])
+    with c_aux1:
+        if st.button("↺ Resetar Timer", width="stretch"):
+            _resetar_timer(duracao_sel, modo="estudo")
+            st.rerun()
+    with c_aux2:
+        if st.button("🔊 Testar Som", width="stretch"):
+            _disparar_som("conclusao")
+            st.rerun()
 
     if st.session_state["mostrar_form_falha"]:
         st.markdown("---")
@@ -976,18 +1136,29 @@ def render_foco(cloud: dict[str, Any] | None = None) -> None:
                     st.error("Selecione um motivo válido antes de registrar a falha.")
                 else:
                     db.registrar_falha(motivo=motivo, observacao=observacao, cloud=cloud)
-                    _resetar_timer(duracao_sel)
+                    _resetar_timer(duracao_sel, modo="estudo")
                     st.session_state["mostrar_form_falha"] = False
                     st.toast(f"Falha registrada ({motivo}). Tente um Modo Resgate de 20 min!", icon="🐕")
                     st.rerun()
 
     st.divider()
     st.subheader("Últimas Sessões Concluídas")
-    sessoes = db.listar_sessoes_recentes(limite=8, cloud=cloud)
+    sessoes = db.listar_sessoes_recentes(limite=12, cloud=cloud)
     if sessoes:
         df_s = pd.DataFrame(sessoes)[["data", "materia", "duracao_minutos", "tipo_sessao"]]
         df_s.columns = ["Data", "Matéria", "Duração (min)", "Tipo"]
         st.dataframe(df_s, width="stretch", hide_index=True)
+
+        with st.expander("🗑️ Excluir uma sessão lançada por engano"):
+            op_sessoes = {
+                f"#{s['id']} • {s['data']} — {s['materia']} ({s['duracao_minutos']} min • {s['tipo_sessao']})": s["id"]
+                for s in sessoes
+            }
+            sel_s = st.selectbox("Selecione a sessão", options=list(op_sessoes.keys()), key="sel_del_sessao")
+            if st.button("Excluir sessão selecionada", key="btn_del_sessao"):
+                db.excluir_sessao(op_sessoes[sel_s], cloud=cloud)
+                st.toast("Sessão excluída com sucesso!", icon="🗑️")
+                st.rerun()
     else:
         st.caption("Nenhuma sessão registrada ainda. Inicie sua primeira missão acima!")
 
@@ -1063,11 +1234,212 @@ def render_questoes(cloud: dict[str, Any] | None = None) -> None:
             ]
             df_rec.columns = ["Data", "Matéria", "Feitas", "Acertos", "Acerto (%)"]
             st.dataframe(df_rec, width="stretch", hide_index=True)
+
+            with st.expander("✏️ Editar ou Excluir um bloco de questões"):
+                mapa_q = {
+                    f"#{q['id']} • {q['data']} — {q['materia']} ({q['acertos']}/{q['total_feitas']})": q
+                    for q in recentes
+                }
+                sel_q_lbl = st.selectbox("Escolha o bloco", options=list(mapa_q.keys()), key="sel_edit_q")
+                alvo_q = mapa_q[sel_q_lbl]
+                ec1, ec2, ec3, ec4 = st.columns([1.4, 0.8, 0.8, 1])
+                with ec1:
+                    nova_mat = st.selectbox(
+                        "Matéria",
+                        options=list(db.MATERIAS_PCSP),
+                        index=list(db.MATERIAS_PCSP).index(alvo_q["materia"])
+                        if alvo_q["materia"] in db.MATERIAS_PCSP
+                        else 0,
+                        key="edit_q_mat",
+                    )
+                with ec2:
+                    novo_tot = st.number_input("Feitas", min_value=1, max_value=500, value=int(alvo_q["total_feitas"]), key="edit_q_tot")
+                with ec3:
+                    novo_ac = st.number_input("Acertos", min_value=0, max_value=500, value=int(alvo_q["acertos"]), key="edit_q_ac")
+                with ec4:
+                    nova_data = st.date_input("Data", value=date.fromisoformat(alvo_q["data"]), key="edit_q_dt")
+
+                bc1, bc2 = st.columns(2)
+                with bc1:
+                    if st.button("💾 Salvar alteração", type="primary", width="stretch", key="btn_save_edit_q"):
+                        if novo_ac > novo_tot:
+                            st.error("Acertos não podem ser maiores que feitas.")
+                        else:
+                            db.atualizar_questoes(
+                                alvo_q["id"],
+                                nova_mat,
+                                int(novo_tot),
+                                int(novo_ac),
+                                nova_data.isoformat(),
+                                cloud=cloud,
+                            )
+                            st.toast("Bloco atualizado!", icon="✅")
+                            st.rerun()
+                with bc2:
+                    if st.button("🗑️ Excluir este bloco", width="stretch", key="btn_del_edit_q"):
+                        db.excluir_questoes(alvo_q["id"], cloud=cloud)
+                        st.toast("Bloco excluído!", icon="🗑️")
+                        st.rerun()
         else:
             st.caption("Nenhum bloco registrado ainda.")
 
+    # Caderno de Erros de Bolso (Pegadinhas Vunesp)
+    st.divider()
+    st.subheader("📓 Caderno de Erros de Bolso (Pegadinhas Vunesp)")
+    st.caption("Anote em 1 frase o que te derrubou na questão para revisar rapidinho pelo celular antes da prova.")
 
-def render_conquistas(g: dict) -> None:
+    with st.form("form_caderno_erros", clear_on_submit=True):
+        fe1, fe2 = st.columns([1.2, 1.8])
+        with fe1:
+            mat_erro = st.selectbox("Matéria do erro", options=list(db.MATERIAS_PCSP), key="erro_mat_in")
+        with fe2:
+            top_erro = st.text_input("Tópico / Artigo (opcional)", placeholder="Ex.: Art. 10 CPP • Prazos do Inquérito")
+        pegadinha = st.text_input(
+            "Qual foi o erro ou pegadinha? *",
+            placeholder="Ex.: Confundi prazo de 10 dias (réu preso) com 30 dias (réu solto) no IP",
+        )
+        correcao = st.text_input(
+            "Regra certa / Bizu para não errar mais",
+            placeholder="Ex.: CPP comum: 10d preso / 30d solto. Lei de Drogas: 30d preso / 90d solto (duplicável).",
+        )
+        if st.form_submit_button("Salvar no Caderno de Erros", type="primary"):
+            if not pegadinha.strip():
+                st.error("Descreva o erro ou pegadinha antes de salvar.")
+            else:
+                db.registrar_erro_estudo(
+                    materia=mat_erro,
+                    erro_pegadinha=pegadinha,
+                    correcao=correcao,
+                    topico=top_erro,
+                    cloud=cloud,
+                )
+                st.toast("Anotado no Caderno de Erros!", icon="📓")
+                st.rerun()
+
+    cf1, cf2 = st.columns([1.2, 1])
+    with cf1:
+        filtro_mat = st.selectbox("Filtrar por matéria", options=["Todas", *db.MATERIAS_PCSP], key="filtro_erro_mat")
+    with cf2:
+        st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+        so_abertos = st.checkbox("Mostrar apenas ainda não dominados", value=False, key="filtro_erro_aberto")
+
+    erros = db.listar_erros_estudo(materia=filtro_mat, apenas_nao_revisados=so_abertos, cloud=cloud)
+    if erros:
+        for err in erros[:25]:
+            cls_e = "err-done" if err["revisado"] else "err-open"
+            badge_e = "✅ DOMINADO" if err["revisado"] else "📌 REVISAR"
+            top_e = f" • {err['topico']}" if err["topico"] else ""
+            corr_html = (
+                f"<div style='color:#86EFAC; font-size:0.86rem; margin-top:4px;'>💡 <strong>Bizu:</strong> {err['correcao']}</div>"
+                if err["correcao"]
+                else ""
+            )
+            ce1, ce2, ce3 = st.columns([0.74, 0.18, 0.08], vertical_alignment="center")
+            with ce1:
+                st.markdown(
+                    f"""
+                    <div class="err-card {cls_e}">
+                        <div style="font-size:0.76rem; color:#94A3B8; font-weight:700;">
+                            {badge_e} • {err['materia']}{top_e} ({err['data']})
+                        </div>
+                        <div style="color:#F8FAFC; font-size:0.92rem; margin-top:3px;">
+                            {err['erro_pegadinha']}
+                        </div>
+                        {corr_html}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            with ce2:
+                lbl_btn = "↩️ Reabrir" if err["revisado"] else "✅ Dominado"
+                if st.button(lbl_btn, key=f"err_tog_{err['id']}", width="stretch"):
+                    db.marcar_erro_revisado(err["id"], not err["revisado"], cloud=cloud)
+                    st.rerun()
+            with ce3:
+                if st.button("🗑️", key=f"err_del_{err['id']}", width="stretch"):
+                    db.excluir_erro_estudo(err["id"], cloud=cloud)
+                    st.rerun()
+    else:
+        st.caption("Nenhum erro anotado com este filtro. Anote suas pegadinhas da Vunesp acima!")
+
+
+def render_conquistas(g: dict, cloud: dict[str, Any] | None = None) -> None:
+    # === LOJINHA 3D DO INSPETOR CARAMELO & ESCUDOS ===
+    st.subheader(f"🛒 Lojinha 3D do Inspetor Caramelo — Saldo: 🪙 {g['moedas_saldo']} Moedas Táticas")
+    st.caption(
+        "Ganhe Moedas estudando (+1 🪙 a cada 5 XP) e concluindo Revisões Espaçadas (+15 🪙 cada). "
+        "Os acessórios equipados aparecem imediatamente no mascote 3D lá no topo!"
+    )
+
+    comprados = set(g.get("itens_comprados", []))
+    equipados = set(g.get("itens_equipados", []))
+    escudos = int(g.get("escudos_ofensiva", 0))
+
+    shop_cols = st.columns(len(db.ITENS_LOJA))
+    for idx, item in enumerate(db.ITENS_LOJA):
+        item_id = item["id"]
+        ja_tem = item_id in comprados
+        equipado = item_id in equipados
+        card_cls = "shop-equipped" if equipado else ""
+        with shop_cols[idx]:
+            status_tag = ""
+            if item["tipo"] == "escudo":
+                status_tag = f'<span class="medal-tag tag-ok">ESTOQUE: {escudos}/{db.MAX_ESCUDOS_OFENSIVA}</span>'
+            elif equipado:
+                status_tag = '<span class="medal-tag tag-gold">✅ EQUIPADO NO 3D</span>'
+            elif ja_tem:
+                status_tag = '<span class="medal-tag tag-ok">DESBLOQUEADO</span>'
+            else:
+                status_tag = f'<span class="medal-tag tag-lock">🪙 {item["preco"]} moedas</span>'
+
+            st.markdown(
+                f"""
+                <div class="shop-card {card_cls}">
+                    <div class="medal-icon">{item['icone']}</div>
+                    <div class="medal-name">{item['nome']}</div>
+                    <div class="medal-desc">{item['descricao']}</div>
+                    {status_tag}
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            if item["tipo"] == "escudo":
+                pode_comprar = g["moedas_saldo"] >= item["preco"] and escudos < db.MAX_ESCUDOS_OFENSIVA
+                if st.button(
+                    f"Comprar ({item['preco']} 🪙)",
+                    key=f"shop_buy_{item_id}",
+                    disabled=not pode_comprar,
+                    width="stretch",
+                ):
+                    try:
+                        db.comprar_item_loja(item_id, cloud=cloud)
+                        st.session_state["celebrar_xp"] = "🛡️ Escudo de Ofensiva adicionado ao seu inventário!"
+                        st.rerun()
+                    except ValueError as exc:
+                        st.error(str(exc))
+            elif ja_tem:
+                lbl_eq = "Desequipar" if equipado else "Equipar no 3D"
+                if st.button(lbl_eq, key=f"shop_eq_{item_id}", width="stretch"):
+                    db.alternar_equipar_item(item_id, cloud=cloud)
+                    st.rerun()
+            else:
+                pode_comprar = g["moedas_saldo"] >= item["preco"]
+                if st.button(
+                    f"Desbloquear ({item['preco']} 🪙)",
+                    key=f"shop_buy_{item_id}",
+                    type="primary" if pode_comprar else "secondary",
+                    disabled=not pode_comprar,
+                    width="stretch",
+                ):
+                    try:
+                        db.comprar_item_loja(item_id, cloud=cloud)
+                        st.session_state["celebrar_xp"] = f"{item['icone']} {item['nome']} equipado no Inspetor Caramelo 3D!"
+                        st.rerun()
+                    except ValueError as exc:
+                        st.error(str(exc))
+
+    st.divider()
     st.subheader(
         f"🏆 Sala de Troféus & Medalhas ({g['medalhas_desbloqueadas']}/{g['total_medalhas']} desbloqueadas)"
     )
@@ -1129,7 +1501,6 @@ def main() -> None:
     db.init_db(cloud=cloud)
     _init_timer_state()
 
-    # Celebração imediata após concluir sessão (balloons + toast)
     if st.session_state.get("celebrar_xp"):
         st.balloons()
         st.toast(st.session_state["celebrar_xp"], icon="🎉")
@@ -1164,14 +1535,14 @@ def main() -> None:
         st.error(f"Erro ao sincronizar com a nuvem: {exc}")
         return
 
-    render_game_hud(gamificacao)
+    render_game_hud(gamificacao, cloud=cloud)
 
     tab_dash, tab_foco, tab_questoes, tab_conquistas = st.tabs(
         [
-            "📊 Dashboard & Missões",
+            "📊 Dashboard & Revisões",
             "⏱️ Foco (Timer)",
-            "📝 Questões & Matérias",
-            "🏆 Conquistas & Patentes",
+            "📝 Questões & Erros",
+            "🏆 Loja 3D & Conquistas",
         ]
     )
 
@@ -1185,14 +1556,14 @@ def main() -> None:
         render_questoes(cloud=cloud)
 
     with tab_conquistas:
-        render_conquistas(gamificacao)
+        render_conquistas(gamificacao, cloud=cloud)
 
     st.divider()
     origem_dados = "na sua conta da nuvem (Supabase)" if cloud is not None else "no banco local (`estudos.db`)"
     with st.expander("⚙️ Gerenciar Dados (Zerar aplicativo)"):
         st.warning(
-            "Atenção: esta ação apaga **permanentemente** todas as sessões de estudo, "
-            f"blocos de questões, motivos de falha, XP, patentes e medalhas armazenados {origem_dados}."
+            "Atenção: esta ação apaga **permanentemente** todas as sessões, revisões, caderno de erros, "
+            f"blocos de questões, falhas, moedas, itens da loja, XP e medalhas armazenados {origem_dados}."
         )
         confirmar_limpeza = st.checkbox(
             "Confirmo que desejo limpar todos os dados e recomeçar do zero",
@@ -1205,14 +1576,12 @@ def main() -> None:
             key="btn_limpar_todos_dados",
         ):
             removidos = db.limpar_todos_dados(cloud=cloud)
-            _resetar_timer(50)
+            _resetar_timer(50, modo="estudo")
             st.session_state["timer_tipo"] = "Normal"
             st.session_state["mostrar_form_falha"] = False
             total_apagado = sum(removidos.values())
             st.session_state["aviso_limpeza"] = (
-                f"Dados zerados! {total_apagado} registro(s) removido(s) "
-                f"({removidos['sessoes']} sessões, {removidos['questoes']} blocos de questões, "
-                f"{removidos['motivos_falha']} falhas)."
+                f"Dados zerados! {total_apagado} registro(s) removido(s) e perfil reiniciado."
             )
             st.rerun()
 
