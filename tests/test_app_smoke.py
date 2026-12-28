@@ -36,9 +36,12 @@ def test_app_renderiza_sem_erros_com_dados(tmp_path, monkeypatch):
     tmp_db = tmp_path / "smoke_data.db"
     monkeypatch.setattr(db, "DB_PATH", tmp_db)
     db.init_db(db_path=tmp_db)
-    db.registrar_sessao("Direito Penal", 50, "Normal", True, db_path=tmp_db)
+    db.registrar_sessao("Direito Penal", 240, "Normal", True, db_path=tmp_db)
     db.registrar_questoes("Direito Penal", 20, 17, db_path=tmp_db)
     db.registrar_falha("Cansaço", "Turno longo", db_path=tmp_db)
+    db.agendar_revisoes_sessao("Direito Penal", "Crimes contra a vida", db_path=tmp_db)
+    db.registrar_erro_estudo("Direito Penal", "Pegadinha Vunesp", "Regra certa", db_path=tmp_db)
+    db.comprar_item_loja("oculos_taticos", db_path=tmp_db)
 
     at = AppTest.from_file("../app.py", default_timeout=15)
     at.run()
