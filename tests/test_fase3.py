@@ -76,7 +76,7 @@ def test_recover_password_chama_endpoint_auth(monkeypatch):
 
 
 def test_banco_expandido_inclui_portugues_informatica_rlm_e_lei_seca():
-    assert len(bq.QUESTOES_LEI_SECA) >= 55
+    assert len(bq.QUESTOES_LEI_SECA) == 100
     materias = set(bq.listar_materias_com_questoes())
     for esperada in (
         "Língua Portuguesa",
