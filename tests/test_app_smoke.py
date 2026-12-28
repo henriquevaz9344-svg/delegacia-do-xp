@@ -21,7 +21,7 @@ def test_app_renderiza_sem_erros_com_banco_vazio(tmp_path, monkeypatch):
     at = AppTest.from_file("../app.py", default_timeout=15)
     at.run()
     assert not at.exception
-    assert len(at.tabs) == 4
+    assert len(at.tabs) == 5
 
     # Testa fluxo completo de limpeza via checkbox + botão na UI
     at.checkbox(key="confirmar_limpeza_dados").check().run()
@@ -42,11 +42,12 @@ def test_app_renderiza_sem_erros_com_dados(tmp_path, monkeypatch):
     db.agendar_revisoes_sessao("Direito Penal", "Crimes contra a vida", db_path=tmp_db)
     db.registrar_erro_estudo("Direito Penal", "Pegadinha Vunesp", "Regra certa", db_path=tmp_db)
     db.comprar_item_loja("oculos_taticos", db_path=tmp_db)
+    db.alternar_topico_edital("dp_fato_tipico", True, db_path=tmp_db)
 
     at = AppTest.from_file("../app.py", default_timeout=15)
     at.run()
     assert not at.exception
-    assert len(at.tabs) == 4
+    assert len(at.tabs) == 5
 
     # Testa fluxo completo de limpeza via checkbox + botão na UI
     at.checkbox(key="confirmar_limpeza_dados").check().run()
