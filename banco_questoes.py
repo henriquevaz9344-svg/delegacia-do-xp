@@ -653,6 +653,474 @@ QUESTOES_LEI_SECA: tuple[dict[str, Any], ...] = (
         "artigo_literal": "Art. 7º, 7, do Pacto de San José: 'Ninguém deve ser detido por dívidas. Este princípio não limita os mandados de autoridade judiciária competente expedidos em virtude de inadimplemento de obrigação alimentar.'",
         "pegadinha": "Pegadinha clássica: a CF/88 menciona depositário infiel, mas o Pacto de San José (e a Súmula Vinculante 25 do STF) só admite prisão civil por DÍVIDA ALIMENTAR!",
     },
+    # =========================================================================
+    # MAIS LEI SECA (INTERCEPTAÇÃO, TEMPORÁRIA, CPP, CP)
+    # =========================================================================
+    {
+        "id": "le_07",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 9.296/1996 (Interceptação Telefônica) — Art. 5º",
+        "tema": "Prazo da Interceptação Telefônica",
+        "enunciado": (
+            "Nos termos do art. 5º da Lei nº 9.296/1996, a decisão judicial que autoriza a interceptação de comunicações telefônicas será fundamentada, sob pena de nulidade, indicando também a forma de execução da diligência, que não poderá exceder o prazo de:"
+        ),
+        "alternativas": {
+            "A": "10 dias, improrrogáveis.",
+            "B": "15 dias, renovável por igual tempo uma vez comprovada a indispensabilidade do meio de prova.",
+            "C": "30 dias, renovável por mais 30 dias.",
+            "D": "20 dias, renovável por igual período apenas nos crimes hediondos.",
+            "E": "5 dias, prorrogável por igual período em caso de extrema necessidade.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 5º da Lei nº 9.296/1996: 'A decisão será fundamentada, sob pena de nulidade, indicando também a forma de execução da diligência, que não poderá exceder o prazo de quinze dias, renovável por igual tempo uma vez comprovada a indispensabilidade do meio de prova.'",
+        "pegadinha": "A lei fala em 15 dias renovável por igual tempo (o STF admite sucessivas renovações enquanto indispensável).",
+    },
+    {
+        "id": "le_08",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 9.296/1996 (Interceptação Telefônica) — Art. 2º",
+        "tema": "Vedação à Interceptação Telefônica",
+        "enunciado": (
+            "Conforme dispõe expressamente o art. 2º da Lei nº 9.296/1996, NÃO será admitida a interceptação de comunicações telefônicas quando:"
+        ),
+        "alternativas": {
+            "A": "houver indícios razoáveis da autoria ou participação em infração penal punida com reclusão.",
+            "B": "o fato investigado constituir infração penal punida, no máximo, com pena de detenção.",
+            "C": "a prova não puder ser feita por outros meios disponíveis.",
+            "D": "houver requisição fundamentada do Ministério Público na fase de instrução criminal.",
+            "E": "o crime investigado for praticado em concurso de agentes.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 2º, III, da Lei nº 9.296/1996: 'Não será admitida a interceptação de comunicações telefônicas quando ocorrer qualquer das seguintes hipóteses: (...) III - o fato investigado constituir infração penal punida, no máximo, com pena de detenção.'",
+        "pegadinha": "Regra literal: crime punido com DETENÇÃO não admite interceptação telefônica, apenas RECLUSÃO.",
+    },
+    {
+        "id": "le_09",
+        "materia": "Legislação Especial",
+        "diploma": "Lei nº 7.960/1989 (Prisão Temporária) — Art. 2º",
+        "tema": "Prazo da Prisão Temporária (Regra Geral)",
+        "enunciado": (
+            "Segundo o art. 2º da Lei nº 7.960/1989, a prisão temporária será decretada pelo Juiz, em face da representação da autoridade policial ou de requerimento do Ministério Público, e terá o prazo de:"
+        ),
+        "alternativas": {
+            "A": "5 dias, prorrogável por igual período em caso de extrema e comprovada necessidade.",
+            "B": "10 dias, prorrogável por igual período.",
+            "C": "15 dias, prorrogável por mais 15 dias.",
+            "D": "30 dias, prorrogável por igual período em qualquer crime doloso.",
+            "E": "48 horas, convertida automaticamente em preventiva após esse prazo.",
+        },
+        "correta": "A",
+        "artigo_literal": "Art. 2º da Lei nº 7.960/1989: 'A prisão temporária será decretada pelo Juiz, em face da representação da autoridade policial ou de requerimento do Ministério Público, e terá o prazo de 5 (cinco) dias, prorrogável por igual período em caso de extrema e comprovada necessidade.'",
+        "pegadinha": "O Juiz NÃO pode decretar prisão temporária de ofício! Prazo geral = 5+5 dias; Hediondos = 30+30 dias.",
+    },
+    {
+        "id": "dpp_08",
+        "materia": "Direito Processual Penal",
+        "diploma": "Código de Processo Penal — Art. 158",
+        "tema": "Exame de Corpo de Delito",
+        "enunciado": (
+            "Nos termos literais do art. 158 do Código de Processo Penal, quando a infração deixar vestígios, será indispensável o exame de corpo de delito, direto ou indireto, não podendo supri-lo:"
+        ),
+        "alternativas": {
+            "A": "a prova testemunhal, em nenhuma hipótese.",
+            "B": "a confissão do acusado.",
+            "C": "a perícia indireta realizada por dois peritos.",
+            "D": "o laudo fotográfico juntado ao inquérito policial.",
+            "E": "a declaração da vítima reduzida a termo.",
+        },
+        "correta": "B",
+        "artigo_literal": "Art. 158 do CPP: 'Quando a infração deixar vestígios, será indispensável o exame de corpo de delito, direto ou indireto, não podendo supri-lo a confissão do acusado.'",
+        "pegadinha": "A confissão NUNCA supre o exame de corpo de delito; já a prova testemunhal pode suprir se os vestígios desaparecerem (art. 167 do CPP).",
+    },
+    {
+        "id": "dp_09",
+        "materia": "Direito Penal",
+        "diploma": "Código Penal — Art. 312",
+        "tema": "Peculato",
+        "enunciado": (
+            "Nos termos do art. 312, caput, do Código Penal, apropriar-se o funcionário público de dinheiro, valor ou qualquer outro bem móvel, público ou particular, de que tem a posse em razão do cargo, ou desviá-lo, em proveito próprio ou alheio, configura crime de:"
+        ),
+        "alternativas": {
+            "A": "concussão.",
+            "B": "prevaricação.",
+            "C": "peculato.",
+            "D": "emprego irregular de verbas públicas.",
+            "E": "excesso de exação.",
+        },
+        "correta": "C",
+        "artigo_literal": "Art. 312 do CP: 'Apropriar-se o funcionário público de dinheiro, valor ou qualquer outro bem móvel, público ou particular, de que tem a posse em razão do cargo, ou desviá-lo, em proveito próprio ou alheio: Pena - reclusão, de dois a doze anos, e multa.'",
+        "pegadinha": "Atenção: o bem móvel pode ser PÚBLICO ou PARTICULAR (desde que o funcionário tenha a posse em razão do cargo).",
+    },
+    {
+        "id": "dp_10",
+        "materia": "Direito Penal",
+        "diploma": "Código Penal — Art. 319",
+        "tema": "Prevaricação",
+        "enunciado": (
+            "De acordo com o art. 319 do Código Penal, retardar ou deixar de praticar, indevidamente, ato de ofício, ou praticá-lo contra disposição expressa de lei, para satisfazer interesse ou sentimento pessoal, configura:"
+        ),
+        "alternativas": {
+            "A": "corrupção passiva privilegiada.",
+            "B": "condescendência criminosa.",
+            "C": "prevaricação.",
+            "D": "advocacia administrativa.",
+            "E": "desobediência.",
+        },
+        "correta": "C",
+        "artigo_literal": "Art. 319 do CP: 'Retardar ou deixar de praticar, indevidamente, ato de ofício, ou praticá-lo contra disposição expressa de lei, para satisfazer interesse ou sentimento pessoal: Pena - detenção, de três meses a um ano, e multa.'",
+        "pegadinha": "Prevaricação = 'interesse ou sentimento PESSOAL'; Corrupção passiva privilegiada (art. 317, § 2º) = cedendo a pedido ou influência de OUTREM.",
+    },
+    # =========================================================================
+    # LÍNGUA PORTUGUESA (ESTILO VUNESP)
+    # =========================================================================
+    {
+        "id": "lp_01",
+        "materia": "Língua Portuguesa",
+        "diploma": "Gramática Vunesp — Crase",
+        "tema": "Emprego do Sinal Indicativo de Crase",
+        "enunciado": (
+            "Assinale a alternativa em que o sinal indicativo de crase está empregado CORRETAMENTE, segundo a norma-padrão cobrada pela banca Vunesp:"
+        ),
+        "alternativas": {
+            "A": "O investigador entregou o relatório à autoridade policial.",
+            "B": "Os candidatos começaram à estudar cedo para o concurso.",
+            "C": "O delegado referiu-se à todos os presentes na reunião.",
+            "D": "A equipe saiu da delegacia às pressas, dirigindo-se à uma ocorrência.",
+            "E": "Ficamos frente à frente durante o depoimento.",
+        },
+        "correta": "A",
+        "artigo_literal": "Regra de Crase: ocorre fusão da preposição 'a' (exigida por entregar) + artigo 'a' (antes de 'autoridade policial').",
+        "pegadinha": "Nunca há crase antes de verbo (B), pronome indefinido 'todos' (C), artigo indefinido 'uma' (D) ou palavras repetidas (E).",
+    },
+    {
+        "id": "lp_02",
+        "materia": "Língua Portuguesa",
+        "diploma": "Gramática Vunesp — Concordância Verbal",
+        "tema": "Verbos Impessoais (Haver e Fazer)",
+        "enunciado": (
+            "Assinale a alternativa em que a concordância verbal está em CONFORMIDADE com a norma-padrão:"
+        ),
+        "alternativas": {
+            "A": "Haviam muitas provas armazenadas no setor de perícia.",
+            "B": "Fazem dois anos que o último edital da PC-SP foi publicado.",
+            "C": "Deve haver boas razões para o arquivamento do procedimento.",
+            "D": "Existia diversos indícios relevantes nos autos do inquérito.",
+            "E": "Houveram reclamações sobre a demora no atendimento.",
+        },
+        "correta": "C",
+        "artigo_literal": "Verbo 'haver' no sentido de existir (e seus auxiliares, como 'dever haver') é impessoal e fica na 3ª pessoa do singular. 'Existir' concorda normalmente.",
+        "pegadinha": "Campeã da Vunesp: 'Deve haver' (singular) x 'Devem existir' (plural); 'Faz dois anos' (tempo decorrido = singular).",
+    },
+    {
+        "id": "lp_03",
+        "materia": "Língua Portuguesa",
+        "diploma": "Gramática Vunesp — Regência Verbal",
+        "tema": "Regência de Assistir, Visar e Obedecer",
+        "enunciado": (
+            "De acordo com a norma-padrão de regência verbal, assinale a frase CORRETA:"
+        ),
+        "alternativas": {
+            "A": "O escrivão assistiu o depoimento sem fazer interrupções.",
+            "B": "Os servidores obedecem o regulamento interno da corporação.",
+            "C": "O investigador aspira o cargo de delegado titular.",
+            "D": "Todos devem obedecer às normas estabelecidas no edital.",
+            "E": "A testemunha preferiu mais ficar em silêncio do que responder.",
+        },
+        "correta": "D",
+        "artigo_literal": "'Obedecer' e 'desobedecer' são transitivos indiretos (exigem preposição 'a': obedecer ÀS normas).",
+        "pegadinha": "Assistir (ver) = 'ao'; Aspirar (desejar) = 'a'; Preferir = 'preferir X a Y' (nunca 'mais... do que').",
+    },
+    {
+        "id": "lp_04",
+        "materia": "Língua Portuguesa",
+        "diploma": "Gramática Vunesp — Colocação Pronominal",
+        "tema": "Próclise com Palavras Atrativas",
+        "enunciado": (
+            "Assinale a alternativa em que a colocação do pronome oblíquo átono atende à norma-padrão:"
+        ),
+        "alternativas": {
+            "A": "Me entregaram o ofício antes do início do expediente.",
+            "B": "Não entregou-se o documento dentro do prazo legal.",
+            "C": "Nunca se soube quem deixou a porta aberta.",
+            "D": "Quando o réu apresentou-se, o juiz iniciou a audiência.",
+            "E": "Em tratando-se de crime hediondo, o prazo é maior.",
+        },
+        "correta": "C",
+        "artigo_literal": "Palavras negativas ('não', 'nunca') e conjunções subordinativas ('quando') atraem o pronome para antes do verbo (próclise).",
+        "pegadinha": "Não se inicia frase com pronome átono (A); 'não' (B) e 'quando' (D) exigem próclise; 'Em + se + gerúndio' exige próclise ('Em se tratando').",
+    },
+    {
+        "id": "lp_05",
+        "materia": "Língua Portuguesa",
+        "diploma": "Gramática Vunesp — Pontuação",
+        "tema": "Uso da Vírgula",
+        "enunciado": (
+            "Assinale a alternativa em que a pontuação está integralmente CORRETA:"
+        ),
+        "alternativas": {
+            "A": "O delegado de polícia, determinou a instauração do inquérito.",
+            "B": "Durante a madrugada, a equipe cumpriu o mandado judicial.",
+            "C": "O escrivão entregou, os autos ao juiz competente.",
+            "D": "Os candidatos que estudaram com constância, serão aprovados.",
+            "E": "A testemunha afirmou, que não reconheceu o suspeito.",
+        },
+        "correta": "B",
+        "artigo_literal": "Adjunto adverbial deslocado no início da oração ('Durante a madrugada,') deve ser separado por vírgula.",
+        "pegadinha": "A Vunesp adora separar sujeito do verbo (A, D) ou verbo do complemento (C, E) com uma vírgula proibida.",
+    },
+    {
+        "id": "lp_06",
+        "materia": "Língua Portuguesa",
+        "diploma": "Gramática Vunesp — Voz Passiva",
+        "tema": "Transposição de Voz Ativa para Passiva",
+        "enunciado": (
+            "Transpondo-se a frase 'O perito analisou os vestígios' para a voz passiva analítica, obtém-se corretamente:"
+        ),
+        "alternativas": {
+            "A": "Os vestígios eram analisados pelo perito.",
+            "B": "Os vestígios foram analisados pelo perito.",
+            "C": "Os vestígios tinham sido analisados pelo perito.",
+            "D": "Os vestígios serão analisados pelo perito.",
+            "E": "Os vestígios seriam analisados pelo perito.",
+        },
+        "correta": "B",
+        "artigo_literal": "Na transposição para a voz passiva, o verbo auxiliar 'ser' mantém exatamente o mesmo tempo e modo do verbo principal ('analisou' = pretérito perfeito -> 'foram analisados').",
+        "pegadinha": "Confira sempre o tempo verbal: analisou (pret. perfeito) -> foram analisados (e nunca 'eram').",
+    },
+    # =========================================================================
+    # INFORMÁTICA (ESTILO VUNESP)
+    # =========================================================================
+    {
+        "id": "inf_01",
+        "materia": "Informática",
+        "diploma": "Windows 10/11 & Navegadores — Atalhos",
+        "tema": "Atalhos Clássicos da Vunesp",
+        "enunciado": (
+            "No Microsoft Windows 10/11 (Explorador de Arquivos) e nos navegadores Google Chrome / Edge, o atalho de teclado padrão para abrir o Histórico de navegação no navegador é:"
+        ),
+        "alternativas": {
+            "A": "Ctrl + J",
+            "B": "Ctrl + H",
+            "C": "Ctrl + D",
+            "D": "Ctrl + T",
+            "E": "Ctrl + Shift + N",
+        },
+        "correta": "B",
+        "artigo_literal": "Chrome/Edge: Ctrl+H (Histórico), Ctrl+J (Downloads), Ctrl+D (Favoritos), Ctrl+T (Nova guia), Ctrl+Shift+N (Janela anônima no Chrome).",
+        "pegadinha": "Não confunda com o Word em português: no Word BR, Ctrl+H substitui texto (Localizar e Substituir).",
+    },
+    {
+        "id": "inf_02",
+        "materia": "Informática",
+        "diploma": "Microsoft Excel — Fórmulas",
+        "tema": "Função SE e CONT.SE",
+        "enunciado": (
+            "Em uma planilha do Microsoft Excel (em português), a célula A1 contém 15, A2 contém 25 e A3 contém 10. Qual será o resultado da fórmula =SE(SOMA(A1:A3)>=50;\"Aprovado\";\"Revisar\")?"
+        ),
+        "alternativas": {
+            "A": "Revisar",
+            "B": "Aprovado",
+            "C": "50",
+            "D": "#NOME?",
+            "E": "VERDADEIRO",
+        },
+        "correta": "B",
+        "artigo_literal": "SOMA(A1:A3) = 15 + 25 + 10 = 50. Como 50 >= 50 é VERDADEIRO, a função SE retorna o segundo argumento: 'Aprovado'.",
+        "pegadinha": "A Vunesp testa bastante sinais de >= vs > (se fosse >50 daria 'Revisar').",
+    },
+    {
+        "id": "inf_03",
+        "materia": "Informática",
+        "diploma": "Segurança da Informação — Malwares",
+        "tema": "Ransomware vs. Phishing vs. Trojan",
+        "enunciado": (
+            "Um tipo de código malicioso que torna inacessíveis os dados armazenados em um equipamento, geralmente usando criptografia, e que exige pagamento de resgate para restabelecer o acesso ao usuário é denominado:"
+        ),
+        "alternativas": {
+            "A": "Keylogger.",
+            "B": "Adware.",
+            "C": "Ransomware.",
+            "D": "Spyware.",
+            "E": "Rootkit.",
+        },
+        "correta": "C",
+        "artigo_literal": "Definição oficial (CERT.br): Ransomware é o malware que criptografa dados/sistemas e exige resgate (ransom) pela chave de descriptografia.",
+        "pegadinha": "Keylogger captura teclas digitadas; Trojan (Cavalo de Troia) entra disfarçado de programa legítimo.",
+    },
+    {
+        "id": "inf_04",
+        "materia": "Informática",
+        "diploma": "Redes e E-mail — Protocolos",
+        "tema": "Protocolos de Envio e Recebimento de E-mail",
+        "enunciado": (
+            "No funcionamento padrão do correio eletrônico, o protocolo utilizado especificamente para o ENVIO (saída) de mensagens de e-mail entre cliente e servidor é o:"
+        ),
+        "alternativas": {
+            "A": "IMAP.",
+            "B": "POP3.",
+            "C": "SMTP.",
+            "D": "HTTP.",
+            "E": "FTP.",
+        },
+        "correta": "C",
+        "artigo_literal": "SMTP (Simple Mail Transfer Protocol) = envio de e-mails ('Sua Mensagem Tá Partindo'). POP3 e IMAP = recebimento.",
+        "pegadinha": "IMAP sincroniza e mantém mensagens no servidor; POP3 por padrão baixa para o dispositivo e apaga do servidor.",
+    },
+    {
+        "id": "inf_05",
+        "materia": "Informática",
+        "diploma": "Microsoft Word — Atalhos (PT-BR)",
+        "tema": "Atalhos de Edição no Word em Português",
+        "enunciado": (
+            "No Microsoft Word (versão em português), os atalhos de teclado utilizados respectivamente para APLICAR NEGRITO, SALVAR o documento e DESFAZER a última ação são:"
+        ),
+        "alternativas": {
+            "A": "Ctrl+B, Ctrl+S e Ctrl+Z.",
+            "B": "Ctrl+N, Ctrl+B e Ctrl+Z.",
+            "C": "Ctrl+N, Ctrl+S e Ctrl+Y.",
+            "D": "Ctrl+I, Ctrl+B e Ctrl+X.",
+            "E": "Ctrl+N, Ctrl+B e Ctrl+R.",
+        },
+        "correta": "B",
+        "artigo_literal": "No Word em português: Ctrl+N (Negrito), Ctrl+B (Salvar — 'B' de Bota pra salvar), Ctrl+Z (Desfazer), Ctrl+O (Novo documento).",
+        "pegadinha": "Pegadinha clássica da Vunesp: em português, Ctrl+S é SUBLINHADO (não Salvar!), e Ctrl+N é NEGRITO (não Novo!).",
+    },
+    {
+        "id": "inf_06",
+        "materia": "Informática",
+        "diploma": "Segurança da Informação — Phishing e Firewall",
+        "tema": "Engenharia Social (Phishing)",
+        "enunciado": (
+            "A técnica de fraude eletrônica que utiliza mensagens falsas (por e-mail, SMS ou aplicativos) imitando instituições legítimas para enganar a vítima e capturar senhas ou dados bancários é chamada de:"
+        ),
+        "alternativas": {
+            "A": "Firewall.",
+            "B": "Phishing.",
+            "C": "Backup diferencial.",
+            "D": "Cookie de sessão.",
+            "E": "Worm.",
+        },
+        "correta": "B",
+        "artigo_literal": "Phishing = 'pescar' dados confidenciais por meio de páginas ou mensagens falsas (engenharia social).",
+        "pegadinha": "Worm é um programa que se propaga automaticamente pela rede explorando vulnerabilidades, sem precisar de arquivo hospedeiro.",
+    },
+    # =========================================================================
+    # RACIOCÍNIO LÓGICO (ESTILO VUNESP)
+    # =========================================================================
+    {
+        "id": "rlm_01",
+        "materia": "Raciocínio Lógico (RLM)",
+        "diploma": "Lógica Proposicional — Negação",
+        "tema": "Negação da Condicional (Se... então...)",
+        "enunciado": (
+            "Uma negação lógica para a proposição 'Se o candidato estuda lei seca, então ele acerta mais questões' é:"
+        ),
+        "alternativas": {
+            "A": "Se o candidato não estuda lei seca, então ele não acerta mais questões.",
+            "B": "O candidato não estuda lei seca e não acerta mais questões.",
+            "C": "O candidato estuda lei seca e não acerta mais questões.",
+            "D": "Se o candidato acerta mais questões, então ele estuda lei seca.",
+            "E": "O candidato não estuda lei seca ou acerta mais questões.",
+        },
+        "correta": "C",
+        "artigo_literal": "Negação de (P -> Q): mantém a primeira E nega a segunda (P ^ ~Q). Mnemônico: MANÉ (MAntém e NEga).",
+        "pegadinha": "A negação do 'Se... então' NUNCA é outro 'Se... então'! Ela vira uma conjunção ('e').",
+    },
+    {
+        "id": "rlm_02",
+        "materia": "Raciocínio Lógico (RLM)",
+        "diploma": "Lógica Proposicional — Equivalência",
+        "tema": "Equivalência Contrapositiva",
+        "enunciado": (
+            "Uma afirmação logicamente EQUIVALENTE a 'Se chover hoje, então não haverá patrulhamento a pé' é:"
+        ),
+        "alternativas": {
+            "A": "Se não chover hoje, então haverá patrulhamento a pé.",
+            "B": "Se houver patrulhamento a pé, então não choveu hoje.",
+            "C": "Chove hoje e há patrulhamento a pé.",
+            "D": "Se não houver patrulhamento a pé, então choveu hoje.",
+            "E": "Não chove hoje e não há patrulhamento a pé.",
+        },
+        "correta": "B",
+        "artigo_literal": "Equivalência contrapositiva de (P -> Q): (~Q -> ~P). Inverte a ordem e nega as duas partes.",
+        "pegadinha": "Atenção à negação de '~Q' ('não haverá'): negar duas vezes vira afirmação ('haverá patrulhamento a pé').",
+    },
+    {
+        "id": "rlm_03",
+        "materia": "Raciocínio Lógico (RLM)",
+        "diploma": "Lógica Proposicional — Leis de De Morgan",
+        "tema": "Negação da Conjunção (E)",
+        "enunciado": (
+            "A negação lógica da proposição 'Pedro é investigador e Maria é escrivã' é:"
+        ),
+        "alternativas": {
+            "A": "Pedro não é investigador e Maria não é escrivã.",
+            "B": "Pedro não é investigador ou Maria não é escrivã.",
+            "C": "Se Pedro não é investigador, então Maria não é escrivã.",
+            "D": "Pedro é escrivão e Maria é investigadora.",
+            "E": "Ou Pedro é investigador ou Maria é escrivã.",
+        },
+        "correta": "B",
+        "artigo_literal": "Lei de De Morgan: ~(P ^ Q) <=> (~P v ~Q). Nega as duas partes e troca 'E' por 'OU'.",
+        "pegadinha": "A maioria erra mantendo o 'e' (alternativa A).",
+    },
+    {
+        "id": "rlm_04",
+        "materia": "Raciocínio Lógico (RLM)",
+        "diploma": "Lógica de Primeira Ordem — Quantificadores",
+        "tema": "Negação de 'Todo'",
+        "enunciado": (
+            "A negação lógica da afirmação 'Todo policial civil é pontual' é:"
+        ),
+        "alternativas": {
+            "A": "Nenhum policial civil é pontual.",
+            "B": "Todo policial civil não é pontual.",
+            "C": "Existe pelo menos um policial civil que não é pontual.",
+            "D": "Algum policial civil é pontual.",
+            "E": "Quem é pontual não é policial civil.",
+        },
+        "correta": "C",
+        "artigo_literal": "Negação de 'Todo A é B': 'Existe pelo menos um A que não é B' (ou 'Algum A não é B' / 'Pelo menos um A não é B').",
+        "pegadinha": "NUNCA negue 'Todo' usando 'Nenhum'!",
+    },
+    {
+        "id": "rlm_05",
+        "materia": "Raciocínio Lógico (RLM)",
+        "diploma": "Lógica de Primeira Ordem — Quantificadores",
+        "tema": "Negação de 'Algum'",
+        "enunciado": (
+            "A negação lógica da proposição 'Algum processo está arquivado' é:"
+        ),
+        "alternativas": {
+            "A": "Algum processo não está arquivado.",
+            "B": "Todo processo está arquivado.",
+            "C": "Nenhum processo está arquivado.",
+            "D": "Pelo menos um processo está arquivado.",
+            "E": "Nem todo processo está arquivado.",
+        },
+        "correta": "C",
+        "artigo_literal": "Negação de 'Algum A é B': 'Nenhum A é B' (ou 'Todo A não é B').",
+        "pegadinha": "Cuidado: negar 'Algum está' não é 'Algum não está' (ambas podem ser verdadeiras ao mesmo tempo!).",
+    },
+    {
+        "id": "rlm_06",
+        "materia": "Raciocínio Lógico (RLM)",
+        "diploma": "Sequências Lógicas Vunesp",
+        "tema": "Padrões Numéricos",
+        "enunciado": (
+            "Considere a sequência numérica: 3, 7, 15, 31, 63, ... Mantendo-se o mesmo padrão lógico de formação, o próximo termo dessa sequência é:"
+        ),
+        "alternativas": {
+            "A": "95",
+            "B": "125",
+            "C": "127",
+            "D": "129",
+            "E": "131",
+        },
+        "correta": "C",
+        "artigo_literal": "Regra: cada termo é o dobro do anterior somado com 1 (3×2+1=7, 7×2+1=15, 15×2+1=31, 31×2+1=63, 63×2+1=127). Também equivale a somar +4, +8, +16, +32, +64.",
+        "pegadinha": "Sempre confira as diferenças entre termos consecutivos (4, 8, 16, 32...) — resolve 80% das sequências da Vunesp.",
+    },
 )
 
 
@@ -660,12 +1128,15 @@ def listar_materias_com_questoes() -> list[str]:
     """Retorna as matérias disponíveis no banco de questões na ordem do edital."""
     presentes = {q["materia"] for q in QUESTOES_LEI_SECA}
     ordem = [
+        "Língua Portuguesa",
         "Direito Penal",
         "Direito Processual Penal",
         "Legislação Especial",
         "Direito Constitucional",
         "Direito Administrativo",
         "Direitos Humanos",
+        "Informática",
+        "Raciocínio Lógico (RLM)",
     ]
     return [m for m in ordem if m in presentes]
 
