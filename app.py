@@ -417,6 +417,12 @@ CUSTOM_CSS = """
 """
 
 
+def _render_html(html_str: str) -> None:
+    """Renderiza HTML limpo sem indentação nem linhas vazias para evitar blocos de código Markdown."""
+    limpo = "\n".join(line.strip() for line in html_str.splitlines() if line.strip())
+    st.markdown(limpo, unsafe_allow_html=True)
+
+
 def _obter_config_supabase() -> tuple[str, str, str] | None:
     """Lê URL e chave publicável do Supabase via st.secrets ou variáveis de ambiente."""
     if os.environ.get("DELEGACIA_FORCE_LOCAL") == "1":
@@ -461,7 +467,7 @@ def _render_tela_login_nuvem(sb_url: str, sb_key: str, allowed_email: str) -> No
                 height=172,
             )
         with c_txt:
-            st.markdown(
+            _render_html(
                 """
                 <div class="login-box">
                     <div class="hero-title">🛡️ Delegacia do XP — Operação PC-SP</div>
@@ -470,8 +476,7 @@ def _render_tela_login_nuvem(sb_url: str, sb_key: str, allowed_email: str) -> No
                         entre o celular, casa e trabalho com proteção por senha.
                     </p>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
 
         tab_entrar, tab_criar = st.tabs(["🔑 Entrar", "🆕 Primeiro Acesso (Criar Conta)"])
@@ -679,7 +684,7 @@ def render_game_hud(g: dict, cloud: dict[str, Any] | None = None) -> None:
             else:
                 prova_pill = f'<span class="game-pill">📅 Prova há {abs(dias_prova)}d</span>'
 
-        st.markdown(
+        _render_html(
             f"""
             <div class="hud-banner">
                 <div class="hero-title">🛡️ Delegacia do XP — Operação PC-SP</div>
@@ -704,8 +709,7 @@ def render_game_hud(g: dict, cloud: dict[str, Any] | None = None) -> None:
                     {fala}
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
     if g.get("pode_salvar_ontem"):
@@ -1576,7 +1580,7 @@ def render_questoes(cloud: dict[str, Any] | None = None) -> None:
             )
             ce1, ce2, ce3 = st.columns([0.74, 0.18, 0.08], vertical_alignment="center")
             with ce1:
-                st.markdown(
+                _render_html(
                     f"""
                     <div class="err-card {cls_e}">
                         <div style="font-size:0.76rem; color:#94A3B8; font-weight:700;">
@@ -1587,8 +1591,7 @@ def render_questoes(cloud: dict[str, Any] | None = None) -> None:
                         </div>
                         {corr_html}
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
             with ce2:
                 lbl_btn = "↩️ Reabrir" if err["revisado"] else "✅ Dominado"
