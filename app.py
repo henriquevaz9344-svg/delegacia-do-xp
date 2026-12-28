@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+import importlib
 import os
 import time
 from typing import Any
@@ -13,8 +14,17 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import database as db
-from mascote import render_inspetor_caramelo_html, render_som_alerta_html
+import mascote
 import supabase_client as sb
+
+# Auto-cura de cache de módulos no hot-reload do Streamlit Cloud
+if not hasattr(db, "ITENS_LOJA"):
+    db = importlib.reload(db)
+if not hasattr(mascote, "render_som_alerta_html"):
+    mascote = importlib.reload(mascote)
+
+render_inspetor_caramelo_html = mascote.render_inspetor_caramelo_html
+render_som_alerta_html = mascote.render_som_alerta_html
 
 st.set_page_config(
     page_title="Delegacia do XP | Operação PC-SP",
