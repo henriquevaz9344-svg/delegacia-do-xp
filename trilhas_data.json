@@ -1,0 +1,2279 @@
+[
+  {
+    "numero": 0,
+    "titulo": "Trilha 00 — Base Inicial",
+    "tarefas": [
+      {
+        "tarefa": 1,
+        "trilha": 0,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Aplicação da Lei Penal”, tópicos “Classificação das Normas Penais - Teoria”, “Lei Penal do Tempo - Teoria” e “Lei Penal do Espaço - Teoria”."
+      },
+      {
+        "tarefa": 2,
+        "trilha": 0,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Ortografia e Acentuação”, do tópico “Noções Iniciais de Ortografia” ao tópico “Acentos Diferenciais - Teoria”, inclusive."
+      },
+      {
+        "tarefa": 3,
+        "trilha": 0,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo teórico do capítulo “Apresentação do curso. Dos princípios da Administração Pública.” – Parte 1 de 2: Estude os tópicos “Noções Introdutórias” e “Princípios Expressos”, que abrangem as noções gerais e os princípios expressos na CF/88."
+      },
+      {
+        "tarefa": 4,
+        "trilha": 0,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Estruturas Lógicas”, tópicos “Introdução às Proposições - Teoria” e “Proposições Simples - Teoria” — da seção “Introdução às proposições” até a seção \"Descompasso entre a língua portuguesa e a linguagem proposicional\", inclusive; e resolução de 2 questões do banco “Introdução às proposições - VUNESP - Questões Comentadas”."
+      },
+      {
+        "tarefa": 5,
+        "trilha": 0,
+        "disciplina": "Legislação Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei nº 3.688 (1941) - Contravenções Penais” – Lei nº 3.688/41 (Contravenções Penais): tópicos “Introdução” a “Contravenções referentes à Administração Pública” e “Art. 47 LCP”."
+      },
+      {
+        "tarefa": 6,
+        "trilha": 0,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Aplicação da Lei Penal”, tópicos “Lei Penal em Relação às Pessoas - Teoria” a “Lugar do Crime - Teoria”; e resolução de 10 questões do banco “Questões Comentadas - Aplicação da Lei Penal - Vunesp”."
+      },
+      {
+        "tarefa": 7,
+        "trilha": 0,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Ortografia e Acentuação”, do tópico “Emprego do Hífen - Teoria” ao tópico “Expressões Problemáticas - Teoria”, até o final da parte teórica; e resolução de 10 questões do tópico “Questões comentadas - Ortografia - VUNESP”."
+      },
+      {
+        "tarefa": 8,
+        "trilha": 0,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Apresentação do curso. Dos princípios da Administração Pública.”; e resolução de questões."
+      },
+      {
+        "tarefa": 9,
+        "trilha": 0,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Estruturas Lógicas”, tópico “Proposições Compostas - Teoria”, integral — da seção “Proposições compostas” até a seção \"Bicondicional (p↔q)\", inclusive; e resolução de 5 questões do banco “Proposições compostas - VUNESP - Questões Comentadas”."
+      },
+      {
+        "tarefa": 10,
+        "trilha": 0,
+        "disciplina": "Legislação Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 3.688 (1941) - Contravenções Penais”; e resolução de questões."
+      }
+    ]
+  },
+  {
+    "numero": 1,
+    "titulo": "Trilha 01",
+    "tarefas": [
+      {
+        "tarefa": 11,
+        "trilha": 1,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Aplicação da Lei Penal”; e resolução das 42 questões do banco “Questões Comentadas - Aplicação da Lei Penal - FGV”."
+      },
+      {
+        "tarefa": 12,
+        "trilha": 1,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Ortografia e Acentuação”; e resolução das questões restantes do tópico “Questões comentadas - Ortografia - VUNESP”."
+      },
+      {
+        "tarefa": 13,
+        "trilha": 1,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Apresentação do curso. Dos princípios da Administração Pública.”; e resolução de questões."
+      },
+      {
+        "tarefa": 14,
+        "trilha": 1,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Estruturas Lógicas”; e resolução de questões."
+      },
+      {
+        "tarefa": 15,
+        "trilha": 1,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei nº 8.072/90 (Crimes Hediondos) – capítulo “Lei nº 8.072 (1990) - Crimes Hediondos”, tópicos “Disposições Gerais - Teoria” a “Jurisprudência - Teoria”."
+      },
+      {
+        "tarefa": 16,
+        "trilha": 1,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Teoria Geral da Constituição”, toda a teoria: tópicos “Sentidos de Constituição”, “Constituição - Estrutura e Elementos”, “Aplicabilidade das Normas Constitucionais” e “Hierarquia das Normas”."
+      },
+      {
+        "tarefa": 17,
+        "trilha": 1,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do Conceito de crime e do Fato típico no capítulo “3 - Fato Típico - Multi”: tópicos “Conceito de Crime. Crime e Contravenção - Teoria” e “Fato Típico e seus Elementos - Teoria”, até a seção “Classificação dos tipos penais”, inclusive."
+      },
+      {
+        "tarefa": 18,
+        "trilha": 1,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Classes I”, tópicos “Noções Iniciais de Classes de Palavras I” a “Expressões com Substantivo e Adjetivo - Teoria”, inclusive."
+      },
+      {
+        "tarefa": 19,
+        "trilha": 1,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 8.072 (1990) - Crimes Hediondos” e resolução de questões."
+      },
+      {
+        "tarefa": 20,
+        "trilha": 1,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Poderes da Administração Pública”: Estude o tópico “Poderes Vinculado, Discricionário, Hierárquico, Disciplinar e Regulamentar”, que inclui a introdução aos poderes administrativos."
+      },
+      {
+        "tarefa": 21,
+        "trilha": 1,
+        "disciplina": "RLM",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Estruturas Lógicas” e resolução de 23 questões dos bancos de Questões Comentadas do capítulo “Estruturas Lógicas”."
+      },
+      {
+        "tarefa": 22,
+        "trilha": 1,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Teoria Geral da Constituição”; e resolução de questões."
+      },
+      {
+        "tarefa": 23,
+        "trilha": 1,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei nº 8.072 (1990) - Crimes Hediondos”; e resolução de questões."
+      }
+    ]
+  },
+  {
+    "numero": 2,
+    "titulo": "Trilha 02",
+    "tarefas": [
+      {
+        "tarefa": 24,
+        "trilha": 2,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “3 - Fato Típico - Multi”, a partir da seção “Classificação dos crimes” (no tópico “Fato Típico e seus Elementos - Teoria”), passando pelos tópicos “Crime Doloso e Crime Culposo. Preterdolo - Teoria” e “Consumação e Tentativa - Teoria”, até a seção “Crime impossível”, inclusive."
+      },
+      {
+        "tarefa": 25,
+        "trilha": 2,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Classes I”, do tópico “Advérbio - Teoria” ao tópico “Palavras Especiais - Teoria”, até o fim da teoria."
+      },
+      {
+        "tarefa": 26,
+        "trilha": 2,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Poderes da Administração Pública”: Estude os tópicos “Poder de Polícia”, “Uso e Abuso de Poder (Excesso de Poder e Desvio de Poder)” e “Deveres Administrativos”."
+      },
+      {
+        "tarefa": 27,
+        "trilha": 2,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Equivalências Lógicas”; e resolução de questões."
+      },
+      {
+        "tarefa": 28,
+        "trilha": 2,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 8.072 (1990) - Crimes Hediondos” e resolução de questões."
+      },
+      {
+        "tarefa": 29,
+        "trilha": 2,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Revisão",
+        "conteudo": "Estudo dos capítulo “Princípios Fundamentais”, tópico “Princípios Fundamentais (Art. 1º - Art. 4º)”, e 3 (Teoria Geral dos Direitos Fundamentais), tópicos “Gerações dos Direitos Fundamentais” a “Resumo - Teoria Geral dos Direitos Fundamentais”."
+      },
+      {
+        "tarefa": 30,
+        "trilha": 2,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “3 - Fato Típico - Multi”, tópico “Consumação e Tentativa - Teoria”, a partir da seção “Crime impossível” até o final da parte teórica (incluindo Desistência voluntária e arrependimento eficaz, e Arrependimento posterior)."
+      },
+      {
+        "tarefa": 31,
+        "trilha": 2,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Classes I” – Substantivo, Adjetivo, Advérbio, Artigo, Numeral e Interjeição; e resolução de 3 questões do bloco “Questões Comentadas - Substantivo - Vunesp”, 5 questões do bloco “Questões Comentadas - Adjetivo - Vunesp”, 11 questões do bloco “Questões Comentadas - Advérbio - Vunesp”, 1 questão do bloco “Questões Comentadas - Numeral - Vunesp” e 1 questão do bloco “Questões Comentadas - Expressões com Substantivo e Adjetivo - Vunesp” do capítulo “Classes I”."
+      },
+      {
+        "tarefa": 32,
+        "trilha": 2,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Poderes da Administração Pública”; e resolução de 30 questões dos tópicos “Questões Comentadas - Poderes da Administração Pública - FCC” e “Questões Comentadas - Poderes da Administração Pública - Vunesp (FCC)”."
+      },
+      {
+        "tarefa": 33,
+        "trilha": 2,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Equivalências Lógicas”, tópico"
+      },
+      {
+        "tarefa": 34,
+        "trilha": 2,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei nº 9.296/96 (Interceptação Telefônica) – capítulo “Lei nº 9.296 (1996) - Interceptação Telefônica”, tópicos “Lei nº 9.296 (1996) - Interceptação Telefônica - Introdução - Teoria” e “Lei nº 9.296 (1996) - Interceptação Telefônica - Dispositivos legais - Teoria”; e resolução de 10 questões do banco “Questões Comentadas - Lei nº 9.296 (1996) - Interceptação Telefônica - Multibancas”."
+      },
+      {
+        "tarefa": 35,
+        "trilha": 2,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Exercícios",
+        "conteudo": "Revisão dos capítulos “Princípios Fundamentais” e “Teoria Geral dos Direitos Fundamentais”, e resolução de 19 questões: as 12 questões do banco “Questões Comentadas - Princípios Fundamentais (Art. 1º - Art. 4º) - Vunesp” (capítulo “Princípios Fundamentais”) e as 7 questões do banco “Questões Comentadas - Teoria Geral dos Direitos Fundamentais - Vunesp” (capítulo “Teoria Geral dos Direitos Fundamentais”)."
+      },
+      {
+        "tarefa": 36,
+        "trilha": 2,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da teoria do capítulo “Classes de Palavras II - Conectivos”, tópicos “Noções Iniciais de Conectivos”, “Conjunções” e “Preposições”."
+      },
+      {
+        "tarefa": 37,
+        "trilha": 2,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “3 - Fato Típico - Multi”; e resolução de 40 questões: 20 questões do banco “Questões Comentadas - Fato Típico - FCC” e 20 questões do banco “Questões Comentadas - Ilicitude - Multibancas”."
+      },
+      {
+        "tarefa": 38,
+        "trilha": 2,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo teórico do capítulo “Ato administrativo: conceito, requisitos, atributos, classificação,” – Parte 1 de 2: Atos Administrativos – Estude o tópico “Noções Introdutórias. Atributos dos Atos Administrativos. Elementos de Formação dos Atos Administrativos”, parando antes de Elementos de Formação, e, no tópico “Classificação dos Atos Administrativos. Mérito, discricionariedade e vinculação”, a parte inicial sobre Classificação dos Atos Administrativos."
+      },
+      {
+        "tarefa": 39,
+        "trilha": 2,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 9.296 (1996) - Interceptação Telefônica” e resolução das questões restantes do banco “Questões Comentadas - Lei nº 9.296 (1996) - Interceptação Telefônica - Multibancas”."
+      }
+    ]
+  },
+  {
+    "numero": 3,
+    "titulo": "Trilha 03",
+    "tarefas": [
+      {
+        "tarefa": 40,
+        "trilha": 3,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Culpabilidade e do Erro: capítulo “Culpabilidade - Multi”, tópico “Culpabilidade - Introdução.Elementos - Teoria”, e capítulo “6. Erro”, tópicos “Erro de tipo e Erro de proibição - Teoria” a “Erro acidental - Teoria”."
+      },
+      {
+        "tarefa": 41,
+        "trilha": 3,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Classes de Palavras II - Conectivos” (Preposição e Conjunção); e resolução de 8 questões do bloco “Questões Comentadas - Preposição - Multibancas” e 32 questões do bloco “Questões Comentadas - Conjunção - Multibancas”, do capítulo “Classes de Palavras II - Conectivos”."
+      },
+      {
+        "tarefa": 42,
+        "trilha": 3,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo teórico do capítulo “Ato administrativo: conceito, requisitos, atributos, classificação,” (Parte 2 de 2): Elementos ou Requisitos de Validade, Atos Discricionários e Vinculados e Mérito Administrativo. Estude, no tópico “Classificação dos Atos Administrativos. Mérito, discricionariedade e vinculação”, da seção “Elementos ou Requisitos de Validade” até o final da teoria do tópico."
+      },
+      {
+        "tarefa": 43,
+        "trilha": 3,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Equivalências Lógicas”, tópico “Álgebra de Proposições - Teoria”; e resolução de 5 questões do banco “Álgebra de Proposições - Multibancas - Questões Comentadas”."
+      },
+      {
+        "tarefa": 44,
+        "trilha": 3,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Direitos e Garantias Fundamentais: Direitos e Deveres Individuais e Coletivos”, tópico “Direitos e Deveres Individuais e Coletivos (Art. 5º, I a XXXI)”, do início da teoria até o inciso X, inclusive."
+      },
+      {
+        "tarefa": 45,
+        "trilha": 3,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei nº 9.455/97 (Crimes de Tortura), capítulo “Lei nº 9.455 (1997) - Crimes de Tortura”, tópico “Lei nº 9.455 (1997) - Crimes de Tortura - Teoria”; e resolução de 10 questões do banco “Questões Comentadas - Lei nº 9.455 (1997) - Crimes de Tortura - CEBRASPE”."
+      },
+      {
+        "tarefa": 46,
+        "trilha": 3,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão dos capítulos “Culpabilidade - Multi” e “6. Erro”; e resolução de 35 questões."
+      },
+      {
+        "tarefa": 47,
+        "trilha": 3,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Classes de Palavras III - Pronomes”, tópicos “Noções Iniciais de Pronomes” e “Pronomes”; e resolução de 10 questões do bloco “Lista de Questões - Pronomes - Cebraspe” do capítulo “Classes de Palavras III - Pronomes”."
+      },
+      {
+        "tarefa": 48,
+        "trilha": 3,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Ato administrativo: conceito, requisitos, atributos, classificação,”; e resolução de 35 questões dos tópicos “Questões Comentadas - Atos administrativos - parte I"
+      },
+      {
+        "tarefa": 49,
+        "trilha": 3,
+        "disciplina": "RLM",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Equivalências Lógicas” e resolução de 30 questões do banco “Equivalências e Negações Lógicas - Multibancas - Questões Comentadas”."
+      },
+      {
+        "tarefa": 50,
+        "trilha": 3,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Direitos e Garantias Fundamentais: Direitos e Deveres Individuais e Coletivos”, tópico “Direitos e Deveres Individuais e Coletivos (Art. 5º, I a XXXI)”, do inciso XI sobre Inviolabilidade Domiciliar até o final do tópico (inciso XXXI)."
+      },
+      {
+        "tarefa": 51,
+        "trilha": 3,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 9.455 (1997) - Crimes de Tortura” e resolução das questões restantes do banco “Questões Comentadas - Lei nº 9.455 (1997) - Crimes de Tortura - CEBRASPE”."
+      },
+      {
+        "tarefa": 52,
+        "trilha": 3,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do concurso de pessoas e do concurso de crimes: capítulo “12. Concurso de Pessoas” e capítulo “13. Concurso de Crimes”, tópicos “Concursos de Crime - Introdução” a “Disposições finais”."
+      },
+      {
+        "tarefa": 53,
+        "trilha": 3,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Colocação Pronominal”, tópico “Colocação Pronominal”; e resolução de 15 questões do bloco “Questões Comentadas - Colocação Pronominal - Vunesp” do capítulo “Colocação Pronominal”."
+      },
+      {
+        "tarefa": 54,
+        "trilha": 3,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Ato administrativo: espécies e invalidação; Anulação e revogação.”, tópico “Espécies dos Atos Administrativos”."
+      },
+      {
+        "tarefa": 55,
+        "trilha": 3,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do tópico “Resumo - Direitos e Deveres Individuais e Coletivos - Parte I” e resolução de 35 questões do banco “Questões Comentadas - Direito e Deveres Individuais e Coletivos (Art. 5º, I a XXXI) - Vunesp” (tópico “Questões Comentadas - Direito e Deveres Individuais e Coletivos (Art. 5º, I a XXXI) - Vunesp”)."
+      },
+      {
+        "tarefa": 56,
+        "trilha": 3,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dos Crimes de Trânsito (Lei nº 9.503/97, CTB): capítulo “Lei nº 9.503 (1997) - Código de Trânsito Brasileiro (Crimes)”, tópicos “Lei nº 9.503 (1997) - Crimes de Trânsito - Teoria” e “Lei nº 9.503 (1997) - Crimes em Espécie - Teoria”."
+      }
+    ]
+  },
+  {
+    "numero": 4,
+    "titulo": "Trilha 04",
+    "tarefas": [
+      {
+        "tarefa": 57,
+        "trilha": 4,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão dos capítulos “12. Concurso de Pessoas” e “13. Concurso de Crimes”; e resolução de 35 questões: 20 questões do banco “Questões Comentadas - Concurso de Pessoas - Multibancas” e 15 questões do banco “Questões Comentadas - Concurso de crimes - Multibancas”."
+      },
+      {
+        "tarefa": 58,
+        "trilha": 4,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão dos capítulos “Classes de Palavras III - Pronomes” e “Colocação Pronominal”; e resolução de mais 16 questões do bloco “Lista de Questões - Pronomes - Cebraspe” (capítulo “Classes de Palavras III - Pronomes”) e das questões restantes do bloco “Questões Comentadas - Colocação Pronominal - Vunesp” (capítulo “Colocação Pronominal”)."
+      },
+      {
+        "tarefa": 59,
+        "trilha": 4,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Ato administrativo: espécies e invalidação; Anulação e revogação.”, tópico “Desfazimento e Convalidação dos Atos Administrativos”, até o final da teoria do capítulo."
+      },
+      {
+        "tarefa": 60,
+        "trilha": 4,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Diagramas Lógicos”, integral: tópicos “Introdução - Teoria”, “Proposições Quantificadas - Teoria”, “Diagramas Lógicos - Teoria” e “Validade de Argumentos - Teoria”, com os respectivos bancos de Questões Comentadas."
+      },
+      {
+        "tarefa": 61,
+        "trilha": 4,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Teoria do capítulo “Direitos e Garantias Fundamentais: Direitos e Deveres Individuais e Coletivos” – Parte 1 de 3: tópico “Direitos e Deveres Individuais e Coletivos (Art. 5º, XXXII a LXXIX)”, dos incisos XXXII ao L do art. 5º da CF/88."
+      },
+      {
+        "tarefa": 62,
+        "trilha": 4,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 9.503 (1997) - Código de Trânsito Brasileiro (Crimes)” e resolução das 34 questões do banco “Questões Comentadas - Lei nº 9.503 (1997) - Multibancas”."
+      },
+      {
+        "tarefa": 63,
+        "trilha": 4,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dos crimes contra a vida: capítulo “Crimes Contra a Pessoa”, tópico “Crimes Contra a Vida - Teoria”."
+      },
+      {
+        "tarefa": 64,
+        "trilha": 4,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Classes de Palavras IV - Verbos”, tópicos “Noções Iniciais de Verbos - Teoria” a “Transitividade Verbal - Teoria”, inclusive."
+      },
+      {
+        "tarefa": 65,
+        "trilha": 4,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Ato administrativo: espécies e invalidação; Anulação e revogação.”; e resolução de 40 questões dos tópicos “Questões Comentadas - Atos administrativos - parte II - FCC” e “Questões Comentadas - Atos administrativos - parte II - Vunesp”."
+      },
+      {
+        "tarefa": 66,
+        "trilha": 4,
+        "disciplina": "RLM",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Diagramas Lógicos” e resolução de 29 questões dos bancos “Proposições Quantificadas - Multibancas - Questões Comentadas” e “Diagramas Lógicos - Multibancas - Questões Comentadas”."
+      },
+      {
+        "tarefa": 67,
+        "trilha": 4,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Teoria do capítulo “Direitos e Garantias Fundamentais: Direitos"
+      },
+      {
+        "tarefa": 68,
+        "trilha": 4,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei de Drogas (Lei nº 11.343/2006), capítulo “Lei nº 11.343 (2006) - Tráfico Ilícito”, tópico “Lei nº 11.343 (2006) - Tráfico Ilícito e uso Indevido de Substâncias Entorpecentes - Teoria”, da seção “Disposições preliminares” até a seção “Dos crimes e das penas”, inclusive."
+      },
+      {
+        "tarefa": 69,
+        "trilha": 4,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Classes de Palavras IV - Verbos”, tópico “Classificação dos Verbos - Teoria”, até o final da parte teórica; e resolução das questões comentadas apresentadas no decorrer da teoria."
+      },
+      {
+        "tarefa": 70,
+        "trilha": 4,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Organização administrativa: da Administração Pública Direta e Indireta.”, do tópico “Administração pública (conceito)” ao tópico “Administração direta e indireta”, inclusive, passando pelos tópicos “Centralização, descentralização, concentração e desconcentração” e “Órgãos públicos”."
+      },
+      {
+        "tarefa": 71,
+        "trilha": 4,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lógica de Argumentação”, tópico “Conectivos Lógicos: Questões Clássicas - Teoria”, com os bancos de Questões Comentadas de Conectivos Lógicos (tópicos “Conectivos Lógicos: Questões Clássicas - Cebraspe - Questões Comentadas” a “Conectivos Lógicos: Questões Clássicas - Inéditas - Questões Comentadas”)."
+      },
+      {
+        "tarefa": 72,
+        "trilha": 4,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei de Drogas (Lei nº 11.343/2006), capítulo “Lei nº 11.343 (2006) - Tráfico Ilícito”, tópico “Lei nº 11.343 (2006) - Tráfico Ilícito e uso Indevido de Substâncias Entorpecentes - Teoria”, da seção “Do porte de droga para consumo pessoal” até a seção “Do financiamento ou custeio do tráfico”, inclusive."
+      }
+    ]
+  },
+  {
+    "numero": 5,
+    "titulo": "Trilha 05",
+    "tarefas": [
+      {
+        "tarefa": 73,
+        "trilha": 5,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo das Lesões Corporais e dos Crimes Contra a Honra: capítulo “Crimes Contra a Pessoa”, tópicos “Das Lesões Corporais - Teoria” a “Crimes Contra a Honra - Teoria”."
+      },
+      {
+        "tarefa": 74,
+        "trilha": 5,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Classes de Palavras IV - Verbos”; e resolução de 9 questões do bloco “Questões Comentadas - Emprego dos tempos e modos - Vunesp”, 10 questões do bloco “Questões comentadas - Modo Indicativo - Vunesp”, 4 questões do bloco “Questões comentadas - Modo Subjuntivo - Vunesp”, 4 questões do bloco “Questões comentadas - Modo Imperativo - Vunesp”, 3 questões do bloco “Questões Comentadas - Verbos Impessoais - Vunesp” e 10 questões do bloco “Questões Comentadas - Verbos Traiçoeiros - Vunesp”, do capítulo “Classes de Palavras IV - Verbos”."
+      },
+      {
+        "tarefa": 75,
+        "trilha": 5,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Organização administrativa: da Administração Pública Direta e Indireta.”, dos tópicos “Autarquias” e “Fundações públicas (fundações governamentais)”, inclusive."
+      },
+      {
+        "tarefa": 76,
+        "trilha": 5,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lógica de Argumentação”, tópico “Argumentos Dedutivos - Teoria”, com os bancos de Questões Comentadas de Lógica de Argumentação (tópicos “Argumentos Dedutivos - Cebraspe - Questões Comentadas” a “Argumentos Dedutivos - Vunesp - Questões Comentadas”)."
+      },
+      {
+        "tarefa": 77,
+        "trilha": 5,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Teoria do capítulo “Direitos e Garantias Fundamentais: Direitos e Deveres Individuais e Coletivos”, Parte 3 de 3: tópicos “Habeas Corpus” a “Ação Civil Pública” (Habeas Corpus, Habeas Data, Mandado de Segurança Individual, Mandado de Segurança Coletivo, Mandado de Injunção, Ação Popular e Ação Civil Pública), e resolução de 5 questões desses tópicos."
+      },
+      {
+        "tarefa": 78,
+        "trilha": 5,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei de Drogas (Lei nº 11.343/2006), capítulo “Lei nº 11.343 (2006) - Tráfico Ilícito”, tópico “Lei nº 11.343 (2006) - Tráfico Ilícito e uso Indevido de Substâncias Entorpecentes - Teoria”, da seção “Da colaboração como informante” até o final da teoria."
+      },
+      {
+        "tarefa": 79,
+        "trilha": 5,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dos Crimes contra a Liberdade Individual: capítulo “Crimes Contra a Pessoa”, tópico “Dos Crimes Contra a Liberdade Individual - Teoria”."
+      },
+      {
+        "tarefa": 80,
+        "trilha": 5,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Correlação Verbal e Vozes Verbais”, tópicos “Noções Iniciais de Correlação e Vozes Verbais - Teoria” a “Vozes Verbais - Teoria”, até o final da parte teórica; e resolução das questões comentadas apresentadas no decorrer da teoria."
+      },
+      {
+        "tarefa": 81,
+        "trilha": 5,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Organização administrativa: da Administração Pública Direta e Indireta.”, tópico “Empresas públicas e sociedades de economia mista”, até o final da teoria; e resolução de 8 questões do banco “Questões Comentadas - Organização Administrativa - VUNESP (FCC)”."
+      },
+      {
+        "tarefa": 82,
+        "trilha": 5,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 11.343 (2006) - Tráfico Ilícito” e resolução de 40 questões do tópico “Questões Comentadas - Lei 11.343 - Cebraspe”."
+      },
+      {
+        "tarefa": 83,
+        "trilha": 5,
+        "disciplina": "RLM",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lógica de Argumentação” e resolução de 30 questões dos bancos “Conectivos Lógicos: Questões Clássicas - Multibancas - Questões Comentadas” e “Argumentos Dedutivos - Multibancas - Questões Comentadas”."
+      },
+      {
+        "tarefa": 84,
+        "trilha": 5,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do tópico “Resumo - Direitos e Deveres Individuais e Coletivos - Parte II” e resolução de questões: 12 do tópico “Direitos e Deveres Individuais e Coletivos (Art. 5º, XXXII a LXXIX)” e as restantes dos tópicos “Habeas Corpus” a “Ação Civil Pública”."
+      },
+      {
+        "tarefa": 85,
+        "trilha": 5,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Correlação Verbal e Vozes Verbais”; e resolução de 5 questões do tópico “Correlação dos Tempos Verbais - Teoria” e 5 questões do bloco “Questões Comentadas - Vozes Verbais - Vunesp” do capítulo “Correlação Verbal e Vozes Verbais”."
+      },
+      {
+        "tarefa": 86,
+        "trilha": 5,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei nº 12.850/2013 (Colaboração Premiada): capítulo “Lei nº 12.850 (2013) - Organizações Criminosas”, tópicos “Conceitos iniciais - Teoria” e “Colaboração Premiada - Teoria”."
+      }
+    ]
+  },
+  {
+    "numero": 6,
+    "titulo": "Trilha 06",
+    "tarefas": [
+      {
+        "tarefa": 87,
+        "trilha": 6,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Direitos e Garantias Fundamentais - Direito Social”: tópico “Direitos Sociais (Art. 6º) Introdução e Aspectos Principiológicos” e tópico “Direitos Sociais dos Trabalhadores (art. 7º - art. 11)”, este último do início até a seção “Os direitos sociais individuais dos trabalhadores (art. 7º)”, inclusive."
+      },
+      {
+        "tarefa": 88,
+        "trilha": 6,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Crimes Contra a Pessoa”; e resolução de 40 questões do tópico “Questões Comentadas - Crimes Contra a Pessoa - CEBRASPE”."
+      },
+      {
+        "tarefa": 89,
+        "trilha": 6,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Sintaxe da Oração”, dos tópicos “Noções Iniciais de Sintaxe 1” a “Frase x Oração x Período”, até o fim da parte teórica."
+      },
+      {
+        "tarefa": 90,
+        "trilha": 6,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Organização administrativa: da Administração Pública Direta e Indireta.”; e resolução de 35 questões dos bancos de questões comentadas de Organização Administrativa do capítulo."
+      },
+      {
+        "tarefa": 91,
+        "trilha": 6,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de RLM; e resolução de questões."
+      },
+      {
+        "tarefa": 92,
+        "trilha": 6,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 12.850 (2013) - Organizações Criminosas” e resolução das 6 questões do banco “Questões Comentadas - Lei nº 12.850 (2013) - Organizações Criminosas - CEBRASPE”."
+      },
+      {
+        "tarefa": 93,
+        "trilha": 6,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Direitos e Garantias Fundamentais - Direito Social”: tópico “Direitos Sociais dos Trabalhadores (art. 7º - art. 11)”, a partir da seção “Os direitos sociais coletivos dos trabalhadores” (arts. 8º a 11) até o final, e tópico “Direitos dos Trabalhadores Domésticos”."
+      },
+      {
+        "tarefa": 94,
+        "trilha": 6,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Crimes Contra o Patrimônio”, tópico “Do Furto - Teoria”."
+      },
+      {
+        "tarefa": 95,
+        "trilha": 6,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Sintaxe da Oração”; e resolução de 10 questões do bloco “Questões Comentadas - Funções Sintáticas - Vunesp” do capítulo “Sintaxe da Oração”."
+      },
+      {
+        "tarefa": 96,
+        "trilha": 6,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Serviços Públicos” (Parte 1 de 4): do início da teoria, no tópico “Serviços Públicos - Noções gerais. Classificação. Concessão, Permissão e Autorização”, até a seção “Regulamentação e Controle” do tópico “Lei 8.987 de 1995 - Serviços Públicos”, inclusive."
+      },
+      {
+        "tarefa": 97,
+        "trilha": 6,
+        "disciplina": "RLM",
+        "tipo": "Revisão",
+        "conteudo": "Revisão de RLM; e resolução de questões."
+      },
+      {
+        "tarefa": 98,
+        "trilha": 6,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei nº 13.146 (2015) - Estatuto da Pessoa com Deficiência”; e resolução das 3 questões do banco “Questões Comentadas - Lei nº 13.146 (2015) - Estatuto da P.D.”."
+      },
+      {
+        "tarefa": 99,
+        "trilha": 6,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do tópico “Resumo - Direitos Sociais” e resolução das 23 questões do banco “Questões Comentadas - Direitos Sociais - VUNESP”."
+      },
+      {
+        "tarefa": 100,
+        "trilha": 6,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Crimes Contra o Patrimônio”, tópicos “Do Roubo - Teoria” e “Da Extorsão - Teoria”."
+      },
+      {
+        "tarefa": 101,
+        "trilha": 6,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Sintaxe do Período”, dos tópicos “Noções Introdutórias” a “Orações Reduzidas x Orações Desenvolvidas”, inclusive."
+      },
+      {
+        "tarefa": 102,
+        "trilha": 6,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Serviços Públicos” (Parte 2 de 4): no tópico “Lei 8.987 de 1995 - Serviços Públicos”, da seção “Concessão e Permissão de Serviço Público” até a seção “Licitação Prévia”, inclusive."
+      },
+      {
+        "tarefa": 103,
+        "trilha": 6,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Raciocínio Sequencial”; e resolução de questões."
+      },
+      {
+        "tarefa": 104,
+        "trilha": 6,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 13.146 (2015) - Estatuto da Pessoa com Deficiência” e resolução do caderno de questões do Sistema de Questões (SQ)."
+      },
+      {
+        "tarefa": 105,
+        "trilha": 6,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Direitos e Garantias Fundamentais - Nacionalidade”, tópico “Nacionalidade (Art. 12 e Art. 13)”, todo o conteúdo."
+      },
+      {
+        "tarefa": 106,
+        "trilha": 6,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Crimes Contra o Patrimônio”, do tópico “Da Usurpação - Teoria” ao tópico “Da Apropriação Indébita - Teoria”, incluindo o tópico “Do Dano - Teoria”."
+      }
+    ]
+  },
+  {
+    "numero": 7,
+    "titulo": "Trilha 07",
+    "tarefas": [
+      {
+        "tarefa": 107,
+        "trilha": 7,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Crimes Contra o Patrimônio”, tópicos “Do Estelionato - Teoria” e “Das Outras Fraudes - Teoria”."
+      },
+      {
+        "tarefa": 108,
+        "trilha": 7,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Sintaxe do Período”, do tópico “Paralelismo” ao tópico “Funções Da Palavra “COMO””, até o final da parte teórica; e resolução das questões comentadas apresentadas no decorrer da teoria."
+      },
+      {
+        "tarefa": 109,
+        "trilha": 7,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei nº 13.344/2016 (Tráfico de Pessoas): capítulo “Lei nº 13.344 (2016) - Tráfico de Pessoas”, tópico “Lei nº 13.344 (2016) - Tráfico de Pessoas - Teoria”; e resolução das 2 questões do banco “Questões Comentadas - Lei nº 13.344 (2016) - Tráfico de Pessoas - Multibancas”."
+      },
+      {
+        "tarefa": 110,
+        "trilha": 7,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Serviços Públicos” (Parte 3 de 4): no tópico “Lei 8.987 de 1995 - Serviços Públicos”, da seção “Cláusulas Essenciais dos Contratos” até a seção “Responsabilidade do Concessionário/Permissionário”, inclusive."
+      },
+      {
+        "tarefa": 111,
+        "trilha": 7,
+        "disciplina": "RLM",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Raciocínio Sequencial” e resolução de 32 questões dos bancos de Questões Comentadas do capítulo “Raciocínio Sequencial” (tópicos “Sequências Numéricas - Cebraspe - Questões Comentadas” a “Sequências Numéricas - Vunesp - Questões Comentadas”, “Sequências de Figuras - Cebraspe - Questões Comentadas” a “Sequências de Figuras - Vunesp - Questões Comentadas” e “Sequências de Letras e Palavras - Cebraspe - Questões Comentadas” a “Sequências de Letras e Palavras - Multibancas - Questões Comentadas”)."
+      },
+      {
+        "tarefa": 112,
+        "trilha": 7,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Direitos e Garantias Fundamentais - Nacionalidade”; resolução das 12 questões do tópico “Nacionalidade (Art. 12 e Art. 13)” e das questões de número 1 a 16 do seguinte caderno do SQ:"
+      },
+      {
+        "tarefa": 113,
+        "trilha": 7,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Crimes Contra o Patrimônio”, do tópico “Da Receptação - Teoria” até o fim da teoria, passando pelos tópicos “Disposições Gerais - Teoria” e “Crimes Patrimoniais Hediondos - Teoria”."
+      },
+      {
+        "tarefa": 114,
+        "trilha": 7,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Sintaxe do Período”; e resolução das 7 questões do tópico “Orações Subordinadas Adverbiais”, de 3 questões do tópico “Funções da Palavra “QUE”” e de 5 questões do bloco “Questões comentadas - Palavra SE - VUNESP” do capítulo “Sintaxe do Período”."
+      },
+      {
+        "tarefa": 115,
+        "trilha": 7,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 13.344 (2016) - Tráfico de Pessoas” e resolução do caderno de questões do Sistema de Questões (SQ)."
+      },
+      {
+        "tarefa": 116,
+        "trilha": 7,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Serviços Públicos” (Parte 4 de 4): no"
+      },
+      {
+        "tarefa": 117,
+        "trilha": 7,
+        "disciplina": "RLM",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Associação Lógica”; e resolução de questões."
+      },
+      {
+        "tarefa": 118,
+        "trilha": 7,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Direitos e Garantias Fundamentais - Direitos Políticos”, tópico “Direitos Políticos (Art. 14 - Art. 16)”, toda a teoria; leitura dos arts. 14 ao 16 da CF/88."
+      },
+      {
+        "tarefa": 119,
+        "trilha": 7,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Crimes Contra o Patrimônio”; e resolução de 36 questões do tópico “Questões Comentadas - Crimes Contra o Patrimônio - CEBRASPE”."
+      },
+      {
+        "tarefa": 120,
+        "trilha": 7,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Pontuação”, dos tópicos “Noções Iniciais de Pontuação - Teoria” a “Uso da Vírgula - Teoria”, inclusive."
+      },
+      {
+        "tarefa": 121,
+        "trilha": 7,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei nº 13.869/2019 (Lei de Abuso de Autoridade): capítulo “Lei nº 13.869/2019 – Lei de Abuso de Autoridade”, tópicos “Disposições Gerais - Teoria” a “Do Procedimento - Teoria”."
+      },
+      {
+        "tarefa": 122,
+        "trilha": 7,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Serviços Públicos”; e resolução de 36 questões dos bancos de questões comentadas de Serviços Públicos do capítulo."
+      },
+      {
+        "tarefa": 123,
+        "trilha": 7,
+        "disciplina": "RLM",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Associação Lógica” e resolução de 10 questões dos bancos de Questões Comentadas de Associação Lógica (Cebraspe, FGV, Vunesp, FCC e Multibancas)."
+      },
+      {
+        "tarefa": 124,
+        "trilha": 7,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do tópico “Resumo - Direitos Políticos (Art. 14 - Art. 16)” e resolução das 28 questões do banco “Questões Comentadas - Direitos Políticos - Vunesp”."
+      },
+      {
+        "tarefa": 125,
+        "trilha": 7,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 13.869/2019 – Lei de Abuso de Autoridade” e resolução de 40 questões dos bancos de questões comentadas do capítulo."
+      }
+    ]
+  },
+  {
+    "numero": 8,
+    "titulo": "Trilha 08",
+    "tarefas": [
+      {
+        "tarefa": 125,
+        "trilha": 8,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Estudo dos Crimes Contra a Liberdade Sexual: capítulo “16. Crimes contra a Dignidade Sexual”, do tópico “Dos crimes contra a Liberdade Sexual - Teoria” ao tópico “Dos Crimes Sexuais contra Vulnerável - Teoria”, inclusive."
+      },
+      {
+        "tarefa": 126,
+        "trilha": 8,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dos Crimes Contra a Liberdade Sexual: capítulo “Crimes contra a Dignidade Sexual”, do tópico “Dos crimes contra a Liberdade Sexual - Teoria” ao tópico “Dos Crimes Sexuais contra Vulnerável - Teoria”, inclusive."
+      },
+      {
+        "tarefa": 127,
+        "trilha": 8,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Pontuação”, do tópico “Uso do ponto e vírgula” ao tópico “Ponto final”, no final da parte teórica; e resolução das questões comentadas apresentadas no decorrer da teoria."
+      },
+      {
+        "tarefa": 128,
+        "trilha": 8,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da teoria do capítulo “Responsabilidade Civil do Estado”, da seção “Conceito e Noções Gerais” até a seção “Responsabilidade por Omissão”, inclusive."
+      },
+      {
+        "tarefa": 129,
+        "trilha": 8,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Redes de Computadores - Parte 1 - Noções Iniciais”, dos tópicos “Redes de Computadores - Conceitos Básicos” a “Redes de Computadores - Meios de Transmissão” (incluindo o cabo de fibra óptica)."
+      },
+      {
+        "tarefa": 130,
+        "trilha": 8,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Administração Pública”, tópico “Agentes Públicos”, da seção “Acesso aos cargos, empregos e funções públicas” até a seção “Remuneração dos servidores públicos”, inclusive."
+      },
+      {
+        "tarefa": 131,
+        "trilha": 8,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei Orgânica da PC-SP (Arts. 1º ao 40): capítulo “Lei Orgânica da Polícia do Estado de São Paulo - Parte I”, tópicos “Lei Orgânica do PC/SP (Arts. 1º ao 40) - A Polícia Civil e a Constituição Federal de 1988 - Teoria” a “Remoção - Teoria”."
+      },
+      {
+        "tarefa": 132,
+        "trilha": 8,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Crimes contra a Dignidade Sexual”, a partir do tópico “Disposições Gerais sobre os Crimes contra a Liberdade Sexual e Crimes Sexuais contra Vulnerável - Teoria” até o tópico “Do Ultraje ao Pudor Público - Teoria”, inclusive, passando pelo tópico “Do Lenocínio e do Tráfico de Pessoa para Fim de Exploração Sexual - Teoria”."
+      },
+      {
+        "tarefa": 133,
+        "trilha": 8,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Pontuação”; e resolução de 30 questões do bloco “Questões comentadas - Pontuação- Vunesp” do capítulo “Pontuação”."
+      },
+      {
+        "tarefa": 134,
+        "trilha": 8,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da teoria do capítulo “Responsabilidade Civil do Estado”, da seção “Excludentes e Atenuantes da Responsabilidade do Estado” até o final da teoria (Denunciação da lide, Ação de regresso, Prescrição e Omissão"
+      },
+      {
+        "tarefa": 135,
+        "trilha": 8,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Redes de Computadores - Parte 1 - Noções Iniciais”, tópicos “Redes de Computadores - Equipamentos de Redes” e “Redes de Computadores - Padrões de Redes”, incluindo o padrão WiMAX (IEEE 802.16)."
+      },
+      {
+        "tarefa": 136,
+        "trilha": 8,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Administração Pública”, tópico “Agentes Públicos”, da seção “Acumulação remunerada de cargos, empregos e funções públicas” até o final, e tópicos “Responsabilidade Civil do Estado”, “Outras Disposições Constitucionais” e “Militares dos Estados (Art. 42)”; e resolução de 10 questões do banco “Questões Comentadas - Administração Pública - Vunesp”."
+      },
+      {
+        "tarefa": 137,
+        "trilha": 8,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei Orgânica da Polícia do Estado de São Paulo - Parte I” (Arts. 1º ao 40); e resolução das 18 questões do banco “Questões comentadas”."
+      },
+      {
+        "tarefa": 138,
+        "trilha": 8,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Crimes contra a Dignidade Sexual”, tópico “Das Disposições Gerais sobre os Crimes contra a Dignidade Sexual - Teoria”, até o final da teoria; e estudo do capítulo “21. Crimes Contra a Paz Pública”."
+      },
+      {
+        "tarefa": 139,
+        "trilha": 8,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Concordância”, dos tópicos “Noções Iniciais de Concordância” a “Concordância Sujeito Simples”, inclusive."
+      },
+      {
+        "tarefa": 140,
+        "trilha": 8,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do tópico “Resumo - Administração Pública”; e resolução de mais 33 questões do banco “Questões Comentadas - Administração Pública - Vunesp”."
+      },
+      {
+        "tarefa": 141,
+        "trilha": 8,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei Orgânica da Polícia do Estado de São Paulo - Parte II”, tópicos “Os Vencimentos as Vantagens Pecuniárias do Policial (Arts. 41 ao 83) - Teoria” a “Das Responsabilidades - Teoria”, inclusive."
+      }
+    ]
+  },
+  {
+    "numero": 9,
+    "titulo": "Trilha 09",
+    "tarefas": [
+      {
+        "tarefa": 142,
+        "trilha": 9,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Crimes contra a Dignidade Sexual”; e resolução de questões."
+      },
+      {
+        "tarefa": 143,
+        "trilha": 9,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Concordância”, tópicos “Concordância com o Sujeito Composto”, “Concordância do Verbo Ser” e “Concordância Nominal”, até o final da parte teórica; e resolução das questões comentadas apresentadas no decorrer da teoria."
+      },
+      {
+        "tarefa": 144,
+        "trilha": 9,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Responsabilidade Civil do Estado”; e resolução de questões."
+      },
+      {
+        "tarefa": 145,
+        "trilha": 9,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Redes de Computadores - Parte 1 - Noções Iniciais”, dos tópicos “Redes de Computadores - Internet” a “Redes de Computadores - Tecnologias de Acesso”, até o final da parte teórica."
+      },
+      {
+        "tarefa": 146,
+        "trilha": 9,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Defesa do Estado e das Instituições Democráticas”, tópico “Segurança Pública (Art. 144)”, toda a teoria."
+      },
+      {
+        "tarefa": 147,
+        "trilha": 9,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei Orgânica da Polícia do Estado de São Paulo - Parte II” – do tópico “As Penas Disciplinares - Teoria” ao final da parte teórica."
+      },
+      {
+        "tarefa": 148,
+        "trilha": 9,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Concordância”; e resolução de 30 questões do banco “Questões Comentadas - Concordância - Vunesp”."
+      },
+      {
+        "tarefa": 149,
+        "trilha": 9,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dos Crimes Contra a Paz Pública e da Associação Criminosa: capítulo “21. Crimes Contra a Paz Pública”, tópicos “Crimes contra a Paz Pública - Teoria” e “Associação Criminosa - Teoria”, toda a teoria; e resolução de 10 questões: as 6 questões do tópico “Questões Comentadas - Crimes contra a Paz Pública - Cespe” e mais 4 questões do tópico “Questões Comentadas - Crimes contra a Paz Pública - Multibancas”."
+      },
+      {
+        "tarefa": 150,
+        "trilha": 9,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Controle da Administração Pública”, do tópico “Conceito e Classificação” até a seção “Controle Administrativo” do tópico “Controle administrativo, legislativo e judicial”, inclusive."
+      },
+      {
+        "tarefa": 151,
+        "trilha": 9,
+        "disciplina": "Informática",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Redes de Computadores - Parte 1 - Noções Iniciais” pelos tópicos “Redes de Computadores - Resumo” e “Redes de Computadores - Mapa Mental”; e resolução das 14 questões do banco “Redes de Computadores - Questões Comentadas - VUNESP”."
+      },
+      {
+        "tarefa": 152,
+        "trilha": 9,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Revisão",
+        "conteudo": "Revisão pelo tópico “Resumo - Segurança Pública” do capítulo “Defesa do Estado e das Instituições Democráticas”; e"
+      },
+      {
+        "tarefa": 153,
+        "trilha": 9,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei Orgânica da Polícia do Estado de São Paulo - Parte II”; e resolução das 22 questões do banco “Questões Comentadas”."
+      },
+      {
+        "tarefa": 154,
+        "trilha": 9,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Português; e resolução de questões."
+      },
+      {
+        "tarefa": 155,
+        "trilha": 9,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dos Crimes Contra a Fé Pública: capítulo “Crimes Contra a Fé Pública”, tópicos “Moeda Falsa - Teoria”, “Da Falsidade de Títulos e Outros Papéis Públicos - Teoria” e “Da Falsidade Documental - Teoria”."
+      },
+      {
+        "tarefa": 156,
+        "trilha": 9,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Controle da Administração Pública”, no tópico “Controle administrativo, legislativo e judicial”, da seção “Controle Judicial” até o final."
+      },
+      {
+        "tarefa": 157,
+        "trilha": 9,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Constituição do Estado de São Paulo; leitura dos artigos 111, 139, 140 e 141 da CESP."
+      },
+      {
+        "tarefa": 158,
+        "trilha": 9,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Lei Orgânica da PC-SP: capítulo “Lei Orgânica da Polícia do Estado de São Paulo - Parte III”, toda a teoria (tópicos “Providências Preliminares ao Procedimento Disciplinar (Arts. 84 ao 138)” a “Regrinhas Finais”)."
+      }
+    ]
+  },
+  {
+    "numero": 10,
+    "titulo": "Trilha 10",
+    "tarefas": [
+      {
+        "tarefa": 159,
+        "trilha": 10,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Crimes Contra a Fé Pública”, dos tópicos “Das Outras Falsidades - Teoria” e “Das fraudes em Certames de Interesse Público - Teoria”."
+      },
+      {
+        "tarefa": 160,
+        "trilha": 10,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Crase”."
+      },
+      {
+        "tarefa": 161,
+        "trilha": 10,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do tópico “Tópicos Específicos” (instrumentos de controle judicial), do capítulo “Controle da Administração Pública”."
+      },
+      {
+        "tarefa": 162,
+        "trilha": 10,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 163,
+        "trilha": 10,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do Inquérito Policial: natureza, características, início e tramitação, no capítulo “Inquérito policial”, do início da teoria até o final da seção “Tramitação do IP”."
+      },
+      {
+        "tarefa": 164,
+        "trilha": 10,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei Orgânica da Polícia do Estado de São Paulo - Parte III”; e resolução de questões."
+      },
+      {
+        "tarefa": 165,
+        "trilha": 10,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Crase”; e resolução de questões."
+      },
+      {
+        "tarefa": 166,
+        "trilha": 10,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Crimes Contra a Fé Pública”; e resolução de questões."
+      },
+      {
+        "tarefa": 167,
+        "trilha": 10,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Controle da Administração Pública”; e resolução de questões."
+      },
+      {
+        "tarefa": 168,
+        "trilha": 10,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da conclusão do Inquérito Policial, no capítulo “Inquérito policial”."
+      },
+      {
+        "tarefa": 169,
+        "trilha": 10,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 170,
+        "trilha": 10,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da teoria dos tópicos “A LCE SP Nº 1.151/2011 e as promoções na PC/SP” e “As Promoções dos Policiais e a LCE Nº 1.151/2011”."
+      },
+      {
+        "tarefa": 171,
+        "trilha": 10,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei 13.709-2018 (Lei Geral de Proteção de Dados)”, da seção “Noções Gerais sobre a LGPD” até a seção “Direitos do titular dos dados”."
+      },
+      {
+        "tarefa": 172,
+        "trilha": 10,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do tópico “Dos Crimes Praticados por Funcionário Público Contra a Administração"
+      },
+      {
+        "tarefa": 173,
+        "trilha": 10,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Semântica Geral”, leitura de toda a teoria."
+      },
+      {
+        "tarefa": 174,
+        "trilha": 10,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Inquérito policial”; e resolução de questões."
+      },
+      {
+        "tarefa": 175,
+        "trilha": 10,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão da teoria da Lei Complementar Estadual nº 1.151/2011; e resolução de questões."
+      }
+    ]
+  },
+  {
+    "numero": 11,
+    "titulo": "Trilha 11",
+    "tarefas": [
+      {
+        "tarefa": 176,
+        "trilha": 11,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Semântica Geral”; e resolução de questões."
+      },
+      {
+        "tarefa": 177,
+        "trilha": 11,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do tópico “Dos Crimes Praticados por Funcionário Público Contra a Administração em Geral - Teoria”; e resolução de questões."
+      },
+      {
+        "tarefa": 178,
+        "trilha": 11,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei 13.709-2018 (Lei Geral de Proteção de Dados)”, do tratamento de dados pessoais pelo poder público até a fiscalização do cumprimento da LGPD."
+      },
+      {
+        "tarefa": 179,
+        "trilha": 11,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudar o Processo, Procedimento e Relação Jurídica Processual, Pretensão Punitiva, Ação Penal: Condições e Espécies, nos tópicos “Processo, Procedimento e Relação Jurídico- Processual - Teoria” e “Ação Penal - Conceitos e Espécies - Teoria” do capítulo “Ação Penal”."
+      },
+      {
+        "tarefa": 180,
+        "trilha": 11,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 181,
+        "trilha": 11,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Legislação especial; e resolução de questões."
+      },
+      {
+        "tarefa": 182,
+        "trilha": 11,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Interpretação de Textos”, leitura de toda a teoria."
+      },
+      {
+        "tarefa": 183,
+        "trilha": 11,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do tópico “Dos Crimes Praticados por Particular Contra a Administração em Geral - Teoria”, do capítulo “Crimes Contra a Administração Pública- Multi - PC-SP ( Investigador))”, do início até a seção “Corrupção ativa”, inclusive."
+      },
+      {
+        "tarefa": 184,
+        "trilha": 11,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei 13.709-2018 (Lei Geral de Proteção de Dados)”, da Autoridade Nacional de Proteção de Dados (ANPD) até o final do capítulo; e resolução de questões."
+      },
+      {
+        "tarefa": 185,
+        "trilha": 11,
+        "disciplina": "Informática",
+        "tipo": "Revisão",
+        "conteudo": "Estudar a Ação Penal Pública e Privada, nos tópicos “Ação Penal Pública - Teoria” e “Ação Penal Privada - Teoria” do capítulo “Ação Penal”."
+      },
+      {
+        "tarefa": 186,
+        "trilha": 11,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 187,
+        "trilha": 11,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão de Legislação especial; e resolução de questões."
+      },
+      {
+        "tarefa": 188,
+        "trilha": 11,
+        "disciplina": "Português",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Interpretação de Textos”; e resolução de questões."
+      },
+      {
+        "tarefa": 189,
+        "trilha": 11,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do tópico “Dos Crimes Praticados por Particular Contra a Administração em Geral - Teoria”, do capítulo “Crimes Contra a Administração Pública- Multi - PC-SP ( Investigador))”, da seção “Descaminho” até o final."
+      },
+      {
+        "tarefa": 190,
+        "trilha": 11,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei 13.709-2018 (Lei Geral de Proteção de Dados)”; e resolução de questões."
+      },
+      {
+        "tarefa": 191,
+        "trilha": 11,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudar do tópico “Ação Penal Privada Subsidiária da Pública - Teoria” até o final da teoria do capítulo “Ação Penal”."
+      },
+      {
+        "tarefa": 192,
+        "trilha": 11,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Leis 14.540/2023 e 14.541/2023 O assédio sexual, conceito, fundamentos legais e sanções”; e resolução de questões."
+      }
+    ]
+  },
+  {
+    "numero": 12,
+    "titulo": "Trilha 12",
+    "tarefas": [
+      {
+        "tarefa": 193,
+        "trilha": 12,
+        "disciplina": "Português",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Vícios de Linguagem”, leitura de toda a teoria."
+      },
+      {
+        "tarefa": 194,
+        "trilha": 12,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do tópico “Dos Crimes Praticados por Particular Contra a Administração em Geral - Teoria”; e resolução de questões."
+      },
+      {
+        "tarefa": 195,
+        "trilha": 12,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Teoria Geral dos Direitos Humanos”."
+      },
+      {
+        "tarefa": 196,
+        "trilha": 12,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei nº 8.429/1992 (Lei de Improbidade Administrativa)”, das seções “Improbidade Administrativa: Noções Gerais” a “Atos que Atentam Contra os Princípios da Administração Pública”."
+      },
+      {
+        "tarefa": 197,
+        "trilha": 12,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Ação Penal”; e resolução de questões."
+      },
+      {
+        "tarefa": 198,
+        "trilha": 12,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Intranet x Extranet”; e resolução de questões."
+      },
+      {
+        "tarefa": 199,
+        "trilha": 12,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei nº 9.099 (1995) e Lei nº 10.259 (2001) - Juizados Especiais”; e resolução de questões."
+      },
+      {
+        "tarefa": 200,
+        "trilha": 12,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da seção “Disposições Gerais da Lei de Improbidade”, do capítulo “Lei nº 8.429/1992 (Lei de Improbidade Administrativa)”."
+      },
+      {
+        "tarefa": 201,
+        "trilha": 12,
+        "disciplina": "Direito Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do tópico “Dos Crimes Contra a Administração da Justiça- Teoria”, do capítulo “Crimes Contra a Administração Pública- Multi - PC-SP ( Investigador))”."
+      },
+      {
+        "tarefa": 202,
+        "trilha": 12,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Teoria Geral dos Direitos Humanos”; e resolução de questões."
+      },
+      {
+        "tarefa": 203,
+        "trilha": 12,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da Teoria Geral da Prova no Processo Penal, no tópico “Teoria Geral da Prova - Teoria” do capítulo “Das Provas - MULTI”."
+      },
+      {
+        "tarefa": 204,
+        "trilha": 12,
+        "disciplina": "Informática",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Intranet x Extranet”; e resolução de questões."
+      },
+      {
+        "tarefa": 205,
+        "trilha": 12,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei nº 9.605 (1998) - Crimes Ambientais”."
+      },
+      {
+        "tarefa": 206,
+        "trilha": 12,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei nº 8.429/1992 (Lei de Improbidade Administrativa)”, tópico “Declaração de Bens e Prescrição da Ação."
+      },
+      {
+        "tarefa": 207,
+        "trilha": 12,
+        "disciplina": "Direito Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do tópico “Dos Crimes Contra a Administração da Justiça- Teoria”; e resolução de questões."
+      },
+      {
+        "tarefa": 208,
+        "trilha": 12,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Afirmação histórica dos Direitos Humanos”; e resolução de questões."
+      },
+      {
+        "tarefa": 209,
+        "trilha": 12,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Das Provas - MULTI”; e resolução de questões."
+      },
+      {
+        "tarefa": 210,
+        "trilha": 12,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Computação em Nuvem”."
+      },
+      {
+        "tarefa": 211,
+        "trilha": 12,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 9.605 (1998) - Crimes Ambientais”; e resolução de questões."
+      }
+    ]
+  },
+  {
+    "numero": 13,
+    "titulo": "Trilha 13",
+    "tarefas": [
+      {
+        "tarefa": 212,
+        "trilha": 13,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dos tópicos “Exame de Corpo de Delito, da Cadeia de Custódia - Teoria” e “Interrogatório do Réu - Teoria” do capítulo “Das Provas - MULTI”."
+      },
+      {
+        "tarefa": 213,
+        "trilha": 13,
+        "disciplina": "Informática",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Computação em Nuvem”; e resolução de questões."
+      },
+      {
+        "tarefa": 214,
+        "trilha": 13,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do tópico “Estatuto do Desarmamento Crimes e Penas - Teoria” do capítulo “Lei nº 10.826 (2003) - Estatuto do Desarmamento”."
+      },
+      {
+        "tarefa": 215,
+        "trilha": 13,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Direitos Humanos; e resolução de questões."
+      },
+      {
+        "tarefa": 216,
+        "trilha": 13,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 8.429/1992 (Lei de Improbidade Administrativa)”; e resolução de questões."
+      },
+      {
+        "tarefa": 217,
+        "trilha": 13,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dos tópicos “Confissão - Teoria” a “Reconhecimento de Pessoas e Coisas - Teoria” do capítulo “Das Provas - MULTI”."
+      },
+      {
+        "tarefa": 218,
+        "trilha": 13,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 219,
+        "trilha": 13,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 10.826 (2003) - Estatuto do Desarmamento”; e resolução de questões."
+      },
+      {
+        "tarefa": 220,
+        "trilha": 13,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Direitos Humanos; e resolução de questões."
+      },
+      {
+        "tarefa": 221,
+        "trilha": 13,
+        "disciplina": "Direito Administrativo",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Direito Administrativo; e resolução de questões."
+      },
+      {
+        "tarefa": 222,
+        "trilha": 13,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dos tópicos “Acareação - Teoria” a “Busca e Apreensão - Teoria” do capítulo “Das Provas - MULTI”."
+      },
+      {
+        "tarefa": 223,
+        "trilha": 13,
+        "disciplina": "Informática",
+        "tipo": "Revisão",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 224,
+        "trilha": 13,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da primeira parte da teoria do capítulo “Lei nº 8.069 (1990) - Estatuto da Criança e do Adolescente (Crimes)”."
+      },
+      {
+        "tarefa": 225,
+        "trilha": 13,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Direitos Humanos; e resolução de questões."
+      }
+    ]
+  },
+  {
+    "numero": 14,
+    "titulo": "Trilha 14",
+    "tarefas": [
+      {
+        "tarefa": 226,
+        "trilha": 14,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão e resolução de questões do capítulo “Das Provas - MULTI”."
+      },
+      {
+        "tarefa": 227,
+        "trilha": 14,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Direitos Humanos; e resolução de questões."
+      },
+      {
+        "tarefa": 228,
+        "trilha": 14,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da parte final da teoria do capítulo “Lei nº 8.069 (1990) - Estatuto da Criança e do Adolescente (Crimes)”."
+      },
+      {
+        "tarefa": 229,
+        "trilha": 14,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 230,
+        "trilha": 14,
+        "disciplina": "Criminologia",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Conceito, Objetos, Métodos, etc”, no tópico “Objetos de Estudo e Perspectivas da Criminologia”; e resolução de questões."
+      },
+      {
+        "tarefa": 231,
+        "trilha": 14,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Declaração Universal de Direitos Humanos + Pacto Internacional de Direitos Civis e Políticos”; e resolução de questões."
+      },
+      {
+        "tarefa": 232,
+        "trilha": 14,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 8.069 (1990) - Estatuto da Criança e do Adolescente (Crimes)”; e resolução de questões."
+      },
+      {
+        "tarefa": 233,
+        "trilha": 14,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dos tópicos “Introdução às Medidas Cautelares - Teoria” e “Prisão em Flagrante - Teoria” do capítulo “Prisão e Liberdade Provisória (Parte I) - MULTI (PC-SP Investigador)”."
+      },
+      {
+        "tarefa": 234,
+        "trilha": 14,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 235,
+        "trilha": 14,
+        "disciplina": "Criminologia",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Conceito, Objetos, Métodos, etc”, dos tópicos “Objetos de Estudo e Perspectivas da Criminologia” a “Finalidades da Criminologia”."
+      },
+      {
+        "tarefa": 236,
+        "trilha": 14,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do tópico “Lei nº 10.741 (2003) - Estatuto do Idoso - Teoria” do capítulo “Lei nº 10.741 (2003) - Estatuto do Idoso”."
+      },
+      {
+        "tarefa": 237,
+        "trilha": 14,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Direitos Humanos; e resolução de questões."
+      },
+      {
+        "tarefa": 238,
+        "trilha": 14,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do tópico “Prisão Preventiva - Teoria” do capítulo “Prisão e Liberdade Provisória (Parte I) - MULTI (PC-SP Investigador)”."
+      },
+      {
+        "tarefa": 239,
+        "trilha": 14,
+        "disciplina": "Informática",
+        "tipo": "Revisão",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 240,
+        "trilha": 14,
+        "disciplina": "Legislação Penal Especial",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei nº 10.741 (2003) - Estatuto do Idoso”; e resolução de questões."
+      }
+    ]
+  },
+  {
+    "numero": 15,
+    "titulo": "Trilha 15",
+    "tarefas": [
+      {
+        "tarefa": 241,
+        "trilha": 15,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão e resolução de questões do capítulo “Prisão e Liberdade Provisória (Parte I) - MULTI (PC-SP Investigador)”."
+      },
+      {
+        "tarefa": 242,
+        "trilha": 15,
+        "disciplina": "RLM",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 01 (Estruturas Lógicas); e resolução de 63 questões."
+      },
+      {
+        "tarefa": 243,
+        "trilha": 15,
+        "disciplina": "Estatuto Funcionários Públicos de SP",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei 10.261/1968 - Estatuto de São Paulo (Estado) - Parte 1”."
+      },
+      {
+        "tarefa": 244,
+        "trilha": 15,
+        "disciplina": "Criminologia",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Conceito, Objetos, Métodos, etc”; e resolução de questões."
+      },
+      {
+        "tarefa": 245,
+        "trilha": 15,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Revisão",
+        "conteudo": "Revisão de Direitos Humanos; e resolução de questões."
+      },
+      {
+        "tarefa": 246,
+        "trilha": 15,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 247,
+        "trilha": 15,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Prisão e Liberdade Provisória (Parte II) - MULTI”."
+      },
+      {
+        "tarefa": 248,
+        "trilha": 15,
+        "disciplina": "RLM",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 01 (Lógica de Argumentação); e resolução de 30 questões."
+      },
+      {
+        "tarefa": 249,
+        "trilha": 15,
+        "disciplina": "Estatuto Funcionários Públicos de SP",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Estatuto dos Servidores; e resolução de questões."
+      },
+      {
+        "tarefa": 250,
+        "trilha": 15,
+        "disciplina": "Criminologia",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Vitimologia”."
+      },
+      {
+        "tarefa": 251,
+        "trilha": 15,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Convenção Americana de Direitos Humanos”, do início do tópico “Convenção Americana de Direitos Humanos - Teoria” até a seção “Correlação entre Deveres e Direito”, inclusive."
+      },
+      {
+        "tarefa": 252,
+        "trilha": 15,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 253,
+        "trilha": 15,
+        "disciplina": "Direito Processual Penal",
+        "tipo": "Revisão",
+        "conteudo": "Revisão e resolução de questões do capítulo “Prisão e Liberdade Provisória (Parte II) - MULTI”."
+      },
+      {
+        "tarefa": 254,
+        "trilha": 15,
+        "disciplina": "Estatuto Funcionários Públicos de SP",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei 10.261/1968 - Estatuto de São Paulo (Estado) - Parte 1”; e resolução de questões."
+      },
+      {
+        "tarefa": 255,
+        "trilha": 15,
+        "disciplina": "Criminologia",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Vitimologia”; e resolução de questões."
+      },
+      {
+        "tarefa": 256,
+        "trilha": 15,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Convenção Americana de Direitos Humanos”, da seção “Mecanismos de"
+      },
+      {
+        "tarefa": 257,
+        "trilha": 15,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      }
+    ]
+  },
+  {
+    "numero": 16,
+    "titulo": "Trilha 16",
+    "tarefas": [
+      {
+        "tarefa": 258,
+        "trilha": 16,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 00 (Direitos e Deveres Individuais e Coletivos - Parte 1)."
+      },
+      {
+        "tarefa": 259,
+        "trilha": 16,
+        "disciplina": "Informática",
+        "tipo": "Revisão",
+        "conteudo": "Revisão da seção “CORREIO ELETRÔNICO” do tópico “Redes de Computadores - Internet”, no capítulo “Redes de Computadores - Parte 1 - Noções Iniciais”."
+      },
+      {
+        "tarefa": 260,
+        "trilha": 16,
+        "disciplina": "Criminologia",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Noções de Criminologia”, tópicos “Criminalidade de Massa e Organizada” e “Criminalidade Moderna”."
+      },
+      {
+        "tarefa": 261,
+        "trilha": 16,
+        "disciplina": "RLM",
+        "tipo": "Passo",
+        "conteudo": "Estudo dos Diagramas Lógicos do Passo Estratégico 02; e resolução de 10 questões."
+      },
+      {
+        "tarefa": 262,
+        "trilha": 16,
+        "disciplina": "Estatuto Funcionários Públicos de SP",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei 10.261/1968 - Estatuto de São Paulo (Estado) - Parte 2”, da seção “Vencimento e remuneração” à seção “Acumulação”, inclusive."
+      },
+      {
+        "tarefa": 263,
+        "trilha": 16,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Teoria Geral dos Direitos Humanos”; e resolução de questões."
+      },
+      {
+        "tarefa": 264,
+        "trilha": 16,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 00 (Direitos e Deveres Individuais e Coletivos - Parte 1)."
+      },
+      {
+        "tarefa": 265,
+        "trilha": 16,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Noções Iniciais de Segurança da Informação”: tópicos “Segurança da Informação - Conceitos Básicos” a “Segurança da Informação - Criptologia” e seção “Técnicas de Criptografia” do tópico “Segurança da Informação - Criptografia e Criptoanálise”."
+      },
+      {
+        "tarefa": 266,
+        "trilha": 16,
+        "disciplina": "Criminologia",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Noções de Criminologia”, tópicos “Criminalidade de Massa e Organizada” e “Criminalidade Moderna”."
+      },
+      {
+        "tarefa": 267,
+        "trilha": 16,
+        "disciplina": "RLM",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Raciocínio Sequencial do Passo Estratégico 02; e resolução de 12 questões."
+      },
+      {
+        "tarefa": 268,
+        "trilha": 16,
+        "disciplina": "Estatuto Funcionários Públicos de SP",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei 10.261/1968 - Estatuto de São Paulo (Estado) - Parte 2”, da seção “Direitos e vantagens em geral” à seção “Assistência ao funcionário”, inclusive."
+      },
+      {
+        "tarefa": 269,
+        "trilha": 16,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Direitos Humanos; e resolução de questões."
+      },
+      {
+        "tarefa": 270,
+        "trilha": 16,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Passo",
+        "conteudo": "Resolução dos simulados dos Passos Estratégicos 01, 02 e 03."
+      },
+      {
+        "tarefa": 271,
+        "trilha": 16,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Noções Iniciais de Segurança da Informação”, tópicos “Segurança da Informação - Autenticidade” a “Segurança da Informação - Certificado Digital”."
+      },
+      {
+        "tarefa": 272,
+        "trilha": 16,
+        "disciplina": "Criminologia",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Criminologia no Estado Democrático de Direito”, tópicos “Prevenção Da Infração Penal No Estado Democrático De Direito” a “Fatores Condicionantes Da Criminalidade”."
+      },
+      {
+        "tarefa": 273,
+        "trilha": 16,
+        "disciplina": "RLM",
+        "tipo": "Passo",
+        "conteudo": "Resolução dos Simulados do Passo Estratégico 03."
+      },
+      {
+        "tarefa": 274,
+        "trilha": 16,
+        "disciplina": "Estatuto Funcionários Públicos de SP",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei 10.261/1968 - Estatuto de São Paulo (Estado) - Parte 2”; e resolução de questões."
+      },
+      {
+        "tarefa": 275,
+        "trilha": 16,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Direitos Humanos; e resolução de questões."
+      }
+    ]
+  },
+  {
+    "numero": 17,
+    "titulo": "Trilha 17",
+    "tarefas": [
+      {
+        "tarefa": 276,
+        "trilha": 17,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 04 (Direitos Sociais); e resolução de questões."
+      },
+      {
+        "tarefa": 277,
+        "trilha": 17,
+        "disciplina": "Criminologia",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Criminologia no Estado Democrático de Direito”."
+      },
+      {
+        "tarefa": 278,
+        "trilha": 17,
+        "disciplina": "Estatuto Funcionários Públicos de SP",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Lei 10.261/1968 - Estatuto de São Paulo (Estado) - Parte 3”."
+      },
+      {
+        "tarefa": 279,
+        "trilha": 17,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Teoria Geral dos Direitos Humanos”; e resolução de questões."
+      },
+      {
+        "tarefa": 280,
+        "trilha": 17,
+        "disciplina": "Direito Penal",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 00; e resolução de questões."
+      },
+      {
+        "tarefa": 281,
+        "trilha": 17,
+        "disciplina": "Informática",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Noções Iniciais de Segurança da Informação”; e resolução de questões."
+      },
+      {
+        "tarefa": 282,
+        "trilha": 17,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 05 (Nacionalidade); e resolução de questões."
+      },
+      {
+        "tarefa": 283,
+        "trilha": 17,
+        "disciplina": "Criminologia",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Teorias Sociológicas - Parte 1”, tópico “Macrossociológicas (Sociologia Criminal)”."
+      },
+      {
+        "tarefa": 284,
+        "trilha": 17,
+        "disciplina": "Estatuto Funcionários Públicos de SP",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Estatuto dos Servidores; e resolução de questões."
+      },
+      {
+        "tarefa": 285,
+        "trilha": 17,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Direitos Humanos; e resolução de questões."
+      },
+      {
+        "tarefa": 286,
+        "trilha": 17,
+        "disciplina": "Direito Penal",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 01; e resolução de questões."
+      },
+      {
+        "tarefa": 287,
+        "trilha": 17,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Segurança da Informação”, tópico “Malwares - Conceitos Básicos” e tópico “Malwares - Principais Malwares” até a seção “Trojan Horse”."
+      },
+      {
+        "tarefa": 288,
+        "trilha": 17,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 08 (Direitos Políticos); e resolução de questões."
+      },
+      {
+        "tarefa": 289,
+        "trilha": 17,
+        "disciplina": "Criminologia",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Teorias Sociológicas - Parte 1”, tópico “Macrossociológicas (Sociologia Criminal)”."
+      },
+      {
+        "tarefa": 290,
+        "trilha": 17,
+        "disciplina": "Estatuto Funcionários Públicos de SP",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Lei 10.261/1968 - Estatuto de São Paulo (Estado) - Parte 3”; e resolução de questões."
+      },
+      {
+        "tarefa": 291,
+        "trilha": 17,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Direitos Humanos; e resolução de questões."
+      },
+      {
+        "tarefa": 292,
+        "trilha": 17,
+        "disciplina": "Direito Penal",
+        "tipo": "Passo",
+        "conteudo": "Estudo dos Passos Estratégicos 02 e 03; e resolução de questões."
+      },
+      {
+        "tarefa": 293,
+        "trilha": 17,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Segurança da Informação”, da seção “Spyware” do tópico “Malwares - Principais Malwares” à seção “Hijacker” do tópico “Malwares - Outros Malwares”."
+      }
+    ]
+  },
+  {
+    "numero": 18,
+    "titulo": "Trilha 18",
+    "tarefas": [
+      {
+        "tarefa": 294,
+        "trilha": 18,
+        "disciplina": "Criminologia",
+        "tipo": "Teoria",
+        "conteudo": "Estudo da seção sobre nova criminologia, no tópico “Macrossociológicas (Sociologia Criminal)”, do capítulo “Teorias Sociológicas - Parte 1”."
+      },
+      {
+        "tarefa": 295,
+        "trilha": 18,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Afirmação histórica dos Direitos Humanos”; e resolução de questões."
+      },
+      {
+        "tarefa": 296,
+        "trilha": 18,
+        "disciplina": "Direito Penal",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 04; e resolução de questões."
+      },
+      {
+        "tarefa": 297,
+        "trilha": 18,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Estudo do capítulo “Segurança da Informação”, tópico “Malwares - Ataques e Golpes”."
+      },
+      {
+        "tarefa": 298,
+        "trilha": 18,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Passo",
+        "conteudo": "Revisão de Direito Constitucional; e resolução de questões."
+      },
+      {
+        "tarefa": 299,
+        "trilha": 18,
+        "disciplina": "Português",
+        "tipo": "Passo",
+        "conteudo": "Estudo do relatório 01 do Passo Estratégico; e resolução de questões."
+      },
+      {
+        "tarefa": 300,
+        "trilha": 18,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Teoria",
+        "conteudo": "Estudo dirigido do capítulo “Direitos Humanos e Cidadania”."
+      },
+      {
+        "tarefa": 301,
+        "trilha": 18,
+        "disciplina": "Direito Penal",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 05; e resolução de questões."
+      },
+      {
+        "tarefa": 302,
+        "trilha": 18,
+        "disciplina": "Informática",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Segurança da Informação”; e resolução de questões."
+      },
+      {
+        "tarefa": 303,
+        "trilha": 18,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 12 (Princípios Fundamentais); e resolução de questões."
+      },
+      {
+        "tarefa": 304,
+        "trilha": 18,
+        "disciplina": "Português",
+        "tipo": "Passo",
+        "conteudo": "Estudo do relatório 02 do Passo Estratégico; e resolução de questões."
+      },
+      {
+        "tarefa": 305,
+        "trilha": 18,
+        "disciplina": "Direitos Humanos",
+        "tipo": "Revisão",
+        "conteudo": "Revisão do capítulo “Afirmação histórica dos Direitos Humanos”; e resolução de questões."
+      },
+      {
+        "tarefa": 306,
+        "trilha": 18,
+        "disciplina": "Direito Penal",
+        "tipo": "Passo",
+        "conteudo": "Estudo dos Passos Estratégicos 06 e 07; e resolução de questões."
+      },
+      {
+        "tarefa": 307,
+        "trilha": 18,
+        "disciplina": "Informática",
+        "tipo": "Teoria",
+        "conteudo": "Revisão de Informática; e resolução de questões."
+      },
+      {
+        "tarefa": 308,
+        "trilha": 18,
+        "disciplina": "Direito Constitucional",
+        "tipo": "Passo",
+        "conteudo": "Estudo do Passo Estratégico 13 (Administração Pública); e resolução de questões."
+      }
+    ]
+  }
+]
