@@ -2881,27 +2881,33 @@ def main() -> None:
     if st.session_state.get("nav_secao") not in secoes:
         st.session_state["nav_secao"] = secoes[0]
 
+    def _sync_nav(source_key: str) -> None:
+        val = st.session_state.get(source_key)
+        if val in secoes:
+            st.session_state["nav_secao"] = val
+            st.session_state["nav_sidebar_radio"] = val
+            st.session_state["nav_top_select"] = val
+
+    st.session_state["nav_sidebar_radio"] = st.session_state["nav_secao"]
+    st.session_state["nav_top_select"] = st.session_state["nav_secao"]
+
     with st.sidebar:
         st.markdown("### 🧭 Navegação")
-        secao_side = st.radio(
+        st.radio(
             "Ir para:",
             options=secoes,
-            index=secoes.index(st.session_state["nav_secao"]),
             key="nav_sidebar_radio",
+            on_change=_sync_nav,
+            args=("nav_sidebar_radio",),
         )
-        if secao_side != st.session_state["nav_secao"]:
-            st.session_state["nav_secao"] = secao_side
-            st.rerun()
 
-    secao_top = st.selectbox(
+    st.selectbox(
         "🧭 Navegação Rápida (Mobile / Desktop)",
         options=secoes,
-        index=secoes.index(st.session_state["nav_secao"]),
         key="nav_top_select",
+        on_change=_sync_nav,
+        args=("nav_top_select",),
     )
-    if secao_top != st.session_state["nav_secao"]:
-        st.session_state["nav_secao"] = secao_top
-        st.rerun()
 
     secao_atual = st.session_state["nav_secao"]
     st.markdown("---")
