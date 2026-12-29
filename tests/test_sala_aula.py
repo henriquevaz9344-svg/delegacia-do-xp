@@ -13,6 +13,7 @@ def test_carregar_todas_as_116_aulas_da_sala_de_aula():
     for a in aulas:
         assert a["titulo"].strip()
         assert len(a["topicos"]) >= 1
+        assert len(a.get("conteudo", "").strip()) >= 80
         assert a["materia_app"] in db.MATERIAS_PCSP
 
 
