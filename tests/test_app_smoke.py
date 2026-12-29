@@ -21,7 +21,7 @@ def test_app_renderiza_sem_erros_com_banco_vazio(tmp_path, monkeypatch):
     at = AppTest.from_file("../app.py", default_timeout=15)
     at.run()
     assert not at.exception
-    assert len(at.tabs) == 8
+    assert len(at.tabs) == 9
 
     # Testa fluxo completo de limpeza via checkbox + botão na UI
     at.checkbox(key="confirmar_limpeza_dados").check().run()
@@ -47,7 +47,7 @@ def test_app_renderiza_sem_erros_com_dados(tmp_path, monkeypatch):
     at = AppTest.from_file("../app.py", default_timeout=15)
     at.run()
     assert not at.exception
-    assert len(at.tabs) == 8
+    assert len(at.tabs) == 9
 
     # Testa fluxo completo de limpeza via checkbox + botão na UI
     at.checkbox(key="confirmar_limpeza_dados").check().run()
