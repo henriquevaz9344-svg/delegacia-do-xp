@@ -11,6 +11,7 @@ import sqlite3
 from typing import Any
 
 import supabase_client as sb
+import trilhas_pcsp as tr
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "estudos.db"
@@ -318,7 +319,8 @@ def init_db(
                 edital_concluidos TEXT NOT NULL DEFAULT '[]',
                 meta_semana_min INTEGER NOT NULL DEFAULT 240,
                 meta_fim_semana_min INTEGER NOT NULL DEFAULT 240,
-                data_prova TEXT DEFAULT NULL
+                data_prova TEXT DEFAULT NULL,
+                trilhas_concluidas TEXT NOT NULL DEFAULT '[]'
             );
 
             CREATE INDEX IF NOT EXISTS idx_sessoes_data ON sessoes(data);
@@ -1026,6 +1028,7 @@ def _perfil_padrao() -> dict[str, Any]:
         "itens_equipados": [],
         "escudos_usados_datas": [],
         "edital_concluidos": [],
+        "trilhas_concluidas": [],
         "meta_semana_min": META_DIARIA_MINUTOS,
         "meta_fim_semana_min": META_DIARIA_MINUTOS,
         "data_prova": None,
@@ -1046,7 +1049,8 @@ def obter_perfil_jogador(
                 (
                     "select",
                     "moedas_gastas,escudos_ofensiva,itens_comprados,itens_equipados,"
-                    "escudos_usados_datas,edital_concluidos,meta_semana_min,meta_fim_semana_min,data_prova",
+                    "escudos_usados_datas,edital_concluidos,trilhas_concluidas,"
+                    "meta_semana_min,meta_fim_semana_min,data_prova",
                 ),
                 ("limit", "1"),
             ],
@@ -1062,6 +1066,7 @@ def obter_perfil_jogador(
             "itens_equipados": _parse_json_list(row.get("itens_equipados")),
             "escudos_usados_datas": _parse_json_list(row.get("escudos_usados_datas")),
             "edital_concluidos": _parse_json_list(row.get("edital_concluidos")),
+            "trilhas_concluidas": _parse_json_list(row.get("trilhas_concluidas")),
             "meta_semana_min": int(row.get("meta_semana_min") or META_DIARIA_MINUTOS),
             "meta_fim_semana_min": int(row.get("meta_fim_semana_min") or META_DIARIA_MINUTOS),
             "data_prova": str(dp)[:10] if dp else None,
@@ -1078,13 +1083,14 @@ def obter_perfil_jogador(
             for r in conn.execute("PRAGMA table_info(perfil_jogador)").fetchall()
         }
         col_edital = "edital_concluidos" if "edital_concluidos" in cols else "'[]' AS edital_concluidos"
+        col_trilha = "trilhas_concluidas" if "trilhas_concluidas" in cols else "'[]' AS trilhas_concluidas"
         col_ms = "meta_semana_min" if "meta_semana_min" in cols else f"{META_DIARIA_MINUTOS} AS meta_semana_min"
         col_mf = "meta_fim_semana_min" if "meta_fim_semana_min" in cols else f"{META_DIARIA_MINUTOS} AS meta_fim_semana_min"
         col_dp = "data_prova" if "data_prova" in cols else "NULL AS data_prova"
         row = conn.execute(
             f"""
             SELECT moedas_gastas, escudos_ofensiva, itens_comprados, itens_equipados,
-                   escudos_usados_datas, {col_edital}, {col_ms}, {col_mf}, {col_dp}
+                   escudos_usados_datas, {col_edital}, {col_trilha}, {col_ms}, {col_mf}, {col_dp}
             FROM perfil_jogador
             WHERE id = 1
             """
@@ -1099,6 +1105,7 @@ def obter_perfil_jogador(
             "itens_equipados": _parse_json_list(row["itens_equipados"]),
             "escudos_usados_datas": _parse_json_list(row["escudos_usados_datas"]),
             "edital_concluidos": _parse_json_list(row["edital_concluidos"]),
+            "trilhas_concluidas": _parse_json_list(row["trilhas_concluidas"]),
             "meta_semana_min": int(row["meta_semana_min"] or META_DIARIA_MINUTOS),
             "meta_fim_semana_min": int(row["meta_fim_semana_min"] or META_DIARIA_MINUTOS),
             "data_prova": str(dp)[:10] if dp else None,
@@ -1118,6 +1125,7 @@ def _salvar_perfil_jogador(
             "itens_equipados": list(perfil["itens_equipados"]),
             "escudos_usados_datas": list(perfil["escudos_usados_datas"]),
             "edital_concluidos": list(perfil.get("edital_concluidos", [])),
+            "trilhas_concluidas": list(perfil.get("trilhas_concluidas", [])),
             "meta_semana_min": int(perfil.get("meta_semana_min") or META_DIARIA_MINUTOS),
             "meta_fim_semana_min": int(perfil.get("meta_fim_semana_min") or META_DIARIA_MINUTOS),
             "data_prova": perfil.get("data_prova"),
@@ -1155,14 +1163,18 @@ def _salvar_perfil_jogador(
             conn.execute(
                 "ALTER TABLE perfil_jogador ADD COLUMN data_prova TEXT DEFAULT NULL"
             )
+        if "trilhas_concluidas" not in cols:
+            conn.execute(
+                "ALTER TABLE perfil_jogador ADD COLUMN trilhas_concluidas TEXT NOT NULL DEFAULT '[]'"
+            )
         conn.execute(
             """
             INSERT INTO perfil_jogador (
                 id, moedas_gastas, escudos_ofensiva, itens_comprados,
                 itens_equipados, escudos_usados_datas, edital_concluidos,
-                meta_semana_min, meta_fim_semana_min, data_prova
+                trilhas_concluidas, meta_semana_min, meta_fim_semana_min, data_prova
             )
-            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 moedas_gastas = excluded.moedas_gastas,
                 escudos_ofensiva = excluded.escudos_ofensiva,
@@ -1170,6 +1182,7 @@ def _salvar_perfil_jogador(
                 itens_equipados = excluded.itens_equipados,
                 escudos_usados_datas = excluded.escudos_usados_datas,
                 edital_concluidos = excluded.edital_concluidos,
+                trilhas_concluidas = excluded.trilhas_concluidas,
                 meta_semana_min = excluded.meta_semana_min,
                 meta_fim_semana_min = excluded.meta_fim_semana_min,
                 data_prova = excluded.data_prova
@@ -1181,11 +1194,53 @@ def _salvar_perfil_jogador(
                 json.dumps(list(perfil["itens_equipados"])),
                 json.dumps(list(perfil["escudos_usados_datas"])),
                 json.dumps(list(perfil.get("edital_concluidos", []))),
+                json.dumps(list(perfil.get("trilhas_concluidas", []))),
                 int(perfil.get("meta_semana_min") or META_DIARIA_MINUTOS),
                 int(perfil.get("meta_fim_semana_min") or META_DIARIA_MINUTOS),
                 perfil.get("data_prova"),
             ),
         )
+
+
+def alternar_tarefa_trilha(
+    uid: str,
+    concluida: bool | None = None,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Marca/desmarca tarefa da Trilha Estratégica e informa se uma trilha inteira foi fechada."""
+    validos = tr.todos_uids_trilhas()
+    if uid not in validos:
+        raise ValueError(f"Tarefa de trilha desconhecida: {uid!r}.")
+
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
+    antes_resumo = tr.calcular_resumo_trilhas(perfil.get("trilhas_concluidas", []))
+    atual = set(perfil.get("trilhas_concluidas", [])) & validos
+    novo_estado = (uid not in atual) if concluida is None else bool(concluida)
+    if novo_estado:
+        atual.add(uid)
+    else:
+        atual.discard(uid)
+
+    perfil["trilhas_concluidas"] = sorted(atual)
+    _salvar_perfil_jogador(perfil, db_path=db_path, cloud=cloud)
+    depois_resumo = tr.calcular_resumo_trilhas(perfil["trilhas_concluidas"])
+
+    return {
+        "concluida": novo_estado,
+        "fechou_nova_trilha": depois_resumo["trilhas_completas_qtd"] > antes_resumo["trilhas_completas_qtd"],
+        "trilhas_completas_qtd": depois_resumo["trilhas_completas_qtd"],
+        "resumo": depois_resumo,
+    }
+
+
+def obter_progresso_trilhas(
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Retorna o cronograma completo das Trilhas 00-18 com progresso e prêmios."""
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
+    return tr.calcular_resumo_trilhas(perfil.get("trilhas_concluidas", []))
 
 
 def obter_meta_para_data(dia: date, perfil: dict[str, Any] | None = None) -> int:
@@ -2094,6 +2149,7 @@ def obter_gamificacao(
     edital_concluidos = [
         tid for tid in perfil.get("edital_concluidos", []) if tid in TODOS_TOPICOS_EDITAL
     ]
+    trilhas_resumo = tr.calcular_resumo_trilhas(perfil.get("trilhas_concluidas", []))
 
     # Fórmula de XP e Moedas Táticas
     xp_sessoes = int(round(minutos_normal * 2 + minutos_resgate * 1.5))
@@ -2102,9 +2158,15 @@ def obter_gamificacao(
     xp_revisoes = revisoes_concluidas * 25
     xp_edital = len(edital_concluidos) * 10
     xp_chefes = chefes_derrotados * 250
-    xp_total = xp_sessoes + xp_questoes + xp_streak + xp_revisoes + xp_edital + xp_chefes
+    xp_trilhas = trilhas_resumo["xp_total_trilhas"]
+    xp_total = xp_sessoes + xp_questoes + xp_streak + xp_revisoes + xp_edital + xp_chefes + xp_trilhas
 
-    moedas_ganhas = (xp_total // 5) + (revisoes_concluidas * 15) + (chefes_derrotados * 80)
+    moedas_ganhas = (
+        (xp_total // 5)
+        + (revisoes_concluidas * 15)
+        + (chefes_derrotados * 80)
+        + trilhas_resumo["moedas_total_trilhas"]
+    )
     moedas_saldo = max(0, moedas_ganhas - int(perfil["moedas_gastas"]))
 
     # Determinar patente atual e próxima patente
@@ -2195,6 +2257,37 @@ def obter_gamificacao(
             "descricao": "Derrotar um Chefão da Semana (1.000 HP)",
             "desbloqueada": chefes_derrotados >= 1,
         },
+        {
+            "id": "trilha_00",
+            "icone": "🗺️",
+            "titulo": "Recruta da Trilha",
+            "descricao": "Concluir 100% da Trilha 00",
+            "desbloqueada": trilhas_resumo["trilha_00_completa"],
+        },
+        {
+            "id": "trilhas_5",
+            "icone": "🧭",
+            "titulo": "Desbravador (5 Trilhas)",
+            "descricao": "Completar 5 trilhas do cronograma",
+            "desbloqueada": trilhas_resumo["trilhas_completas_qtd"] >= 5,
+        },
+        {
+            "id": "trilhas_10",
+            "icone": "⚔️",
+            "titulo": "Veterano das Trilhas",
+            "descricao": "Completar 10 trilhas do cronograma",
+            "desbloqueada": trilhas_resumo["trilhas_completas_qtd"] >= 10,
+        },
+        {
+            "id": "trilhas_all",
+            "icone": "👑",
+            "titulo": "Mestre da Trilha PC-SP",
+            "descricao": "Concluir todas as 19 trilhas (00 a 18)",
+            "desbloqueada": (
+                trilhas_resumo["total_trilhas"] > 0
+                and trilhas_resumo["trilhas_completas_qtd"] >= trilhas_resumo["total_trilhas"]
+            ),
+        },
     ]
 
     missoes_diarias = [
@@ -2275,6 +2368,7 @@ def obter_gamificacao(
         "itens_equipados": list(perfil["itens_equipados"]),
         "edital_concluidos_qtd": len(edital_concluidos),
         "edital_total_qtd": len(TODOS_TOPICOS_EDITAL),
+        "trilhas_resumo": trilhas_resumo,
         "chefe_semanal": chefe_semanal,
         "chefes_derrotados": chefes_derrotados,
         "pode_salvar_ontem": pode_salvar_ontem,
