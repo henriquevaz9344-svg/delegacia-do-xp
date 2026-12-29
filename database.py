@@ -10,6 +10,7 @@ from pathlib import Path
 import sqlite3
 from typing import Any
 
+import sala_de_aula as sala
 import supabase_client as sb
 import trilhas_pcsp as tr
 
@@ -320,7 +321,8 @@ def init_db(
                 meta_semana_min INTEGER NOT NULL DEFAULT 240,
                 meta_fim_semana_min INTEGER NOT NULL DEFAULT 240,
                 data_prova TEXT DEFAULT NULL,
-                trilhas_concluidas TEXT NOT NULL DEFAULT '[]'
+                trilhas_concluidas TEXT NOT NULL DEFAULT '[]',
+                aulas_concluidas TEXT NOT NULL DEFAULT '[]'
             );
 
             CREATE INDEX IF NOT EXISTS idx_sessoes_data ON sessoes(data);
@@ -1029,6 +1031,7 @@ def _perfil_padrao() -> dict[str, Any]:
         "escudos_usados_datas": [],
         "edital_concluidos": [],
         "trilhas_concluidas": [],
+        "aulas_concluidas": [],
         "meta_semana_min": META_DIARIA_MINUTOS,
         "meta_fim_semana_min": META_DIARIA_MINUTOS,
         "data_prova": None,
@@ -1049,7 +1052,7 @@ def obter_perfil_jogador(
                 (
                     "select",
                     "moedas_gastas,escudos_ofensiva,itens_comprados,itens_equipados,"
-                    "escudos_usados_datas,edital_concluidos,trilhas_concluidas,"
+                    "escudos_usados_datas,edital_concluidos,trilhas_concluidas,aulas_concluidas,"
                     "meta_semana_min,meta_fim_semana_min,data_prova",
                 ),
                 ("limit", "1"),
@@ -1067,6 +1070,7 @@ def obter_perfil_jogador(
             "escudos_usados_datas": _parse_json_list(row.get("escudos_usados_datas")),
             "edital_concluidos": _parse_json_list(row.get("edital_concluidos")),
             "trilhas_concluidas": _parse_json_list(row.get("trilhas_concluidas")),
+            "aulas_concluidas": _parse_json_list(row.get("aulas_concluidas")),
             "meta_semana_min": int(row.get("meta_semana_min") or META_DIARIA_MINUTOS),
             "meta_fim_semana_min": int(row.get("meta_fim_semana_min") or META_DIARIA_MINUTOS),
             "data_prova": str(dp)[:10] if dp else None,
@@ -1084,13 +1088,14 @@ def obter_perfil_jogador(
         }
         col_edital = "edital_concluidos" if "edital_concluidos" in cols else "'[]' AS edital_concluidos"
         col_trilha = "trilhas_concluidas" if "trilhas_concluidas" in cols else "'[]' AS trilhas_concluidas"
+        col_aula = "aulas_concluidas" if "aulas_concluidas" in cols else "'[]' AS aulas_concluidas"
         col_ms = "meta_semana_min" if "meta_semana_min" in cols else f"{META_DIARIA_MINUTOS} AS meta_semana_min"
         col_mf = "meta_fim_semana_min" if "meta_fim_semana_min" in cols else f"{META_DIARIA_MINUTOS} AS meta_fim_semana_min"
         col_dp = "data_prova" if "data_prova" in cols else "NULL AS data_prova"
         row = conn.execute(
             f"""
             SELECT moedas_gastas, escudos_ofensiva, itens_comprados, itens_equipados,
-                   escudos_usados_datas, {col_edital}, {col_trilha}, {col_ms}, {col_mf}, {col_dp}
+                   escudos_usados_datas, {col_edital}, {col_trilha}, {col_aula}, {col_ms}, {col_mf}, {col_dp}
             FROM perfil_jogador
             WHERE id = 1
             """
@@ -1106,6 +1111,7 @@ def obter_perfil_jogador(
             "escudos_usados_datas": _parse_json_list(row["escudos_usados_datas"]),
             "edital_concluidos": _parse_json_list(row["edital_concluidos"]),
             "trilhas_concluidas": _parse_json_list(row["trilhas_concluidas"]),
+            "aulas_concluidas": _parse_json_list(row["aulas_concluidas"]),
             "meta_semana_min": int(row["meta_semana_min"] or META_DIARIA_MINUTOS),
             "meta_fim_semana_min": int(row["meta_fim_semana_min"] or META_DIARIA_MINUTOS),
             "data_prova": str(dp)[:10] if dp else None,
@@ -1126,6 +1132,7 @@ def _salvar_perfil_jogador(
             "escudos_usados_datas": list(perfil["escudos_usados_datas"]),
             "edital_concluidos": list(perfil.get("edital_concluidos", [])),
             "trilhas_concluidas": list(perfil.get("trilhas_concluidas", [])),
+            "aulas_concluidas": list(perfil.get("aulas_concluidas", [])),
             "meta_semana_min": int(perfil.get("meta_semana_min") or META_DIARIA_MINUTOS),
             "meta_fim_semana_min": int(perfil.get("meta_fim_semana_min") or META_DIARIA_MINUTOS),
             "data_prova": perfil.get("data_prova"),
@@ -1167,14 +1174,18 @@ def _salvar_perfil_jogador(
             conn.execute(
                 "ALTER TABLE perfil_jogador ADD COLUMN trilhas_concluidas TEXT NOT NULL DEFAULT '[]'"
             )
+        if "aulas_concluidas" not in cols:
+            conn.execute(
+                "ALTER TABLE perfil_jogador ADD COLUMN aulas_concluidas TEXT NOT NULL DEFAULT '[]'"
+            )
         conn.execute(
             """
             INSERT INTO perfil_jogador (
                 id, moedas_gastas, escudos_ofensiva, itens_comprados,
                 itens_equipados, escudos_usados_datas, edital_concluidos,
-                trilhas_concluidas, meta_semana_min, meta_fim_semana_min, data_prova
+                trilhas_concluidas, aulas_concluidas, meta_semana_min, meta_fim_semana_min, data_prova
             )
-            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 moedas_gastas = excluded.moedas_gastas,
                 escudos_ofensiva = excluded.escudos_ofensiva,
@@ -1183,6 +1194,7 @@ def _salvar_perfil_jogador(
                 escudos_usados_datas = excluded.escudos_usados_datas,
                 edital_concluidos = excluded.edital_concluidos,
                 trilhas_concluidas = excluded.trilhas_concluidas,
+                aulas_concluidas = excluded.aulas_concluidas,
                 meta_semana_min = excluded.meta_semana_min,
                 meta_fim_semana_min = excluded.meta_fim_semana_min,
                 data_prova = excluded.data_prova
@@ -1195,11 +1207,44 @@ def _salvar_perfil_jogador(
                 json.dumps(list(perfil["escudos_usados_datas"])),
                 json.dumps(list(perfil.get("edital_concluidos", []))),
                 json.dumps(list(perfil.get("trilhas_concluidas", []))),
+                json.dumps(list(perfil.get("aulas_concluidas", []))),
                 int(perfil.get("meta_semana_min") or META_DIARIA_MINUTOS),
                 int(perfil.get("meta_fim_semana_min") or META_DIARIA_MINUTOS),
                 perfil.get("data_prova"),
             ),
         )
+
+
+def alternar_aula_sala(
+    aula_id: str,
+    concluida: bool | None = None,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> list[str]:
+    """Marca ou desmarca uma aula da Sala de Aula como concluída."""
+    validos = sala.todas_ids_aulas()
+    if aula_id not in validos:
+        raise ValueError(f"Aula desconhecida: {aula_id!r}.")
+
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
+    atual = set(perfil.get("aulas_concluidas", [])) & validos
+    novo_estado = (aula_id not in atual) if concluida is None else bool(concluida)
+    if novo_estado:
+        atual.add(aula_id)
+    else:
+        atual.discard(aula_id)
+    perfil["aulas_concluidas"] = sorted(atual)
+    _salvar_perfil_jogador(perfil, db_path=db_path, cloud=cloud)
+    return perfil["aulas_concluidas"]
+
+
+def obter_progresso_sala(
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Retorna todas as aulas da Sala de Aula com progresso por matéria."""
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
+    return sala.calcular_resumo_sala(perfil.get("aulas_concluidas", []))
 
 
 def alternar_tarefa_trilha(
@@ -2150,6 +2195,7 @@ def obter_gamificacao(
         tid for tid in perfil.get("edital_concluidos", []) if tid in TODOS_TOPICOS_EDITAL
     ]
     trilhas_resumo = tr.calcular_resumo_trilhas(perfil.get("trilhas_concluidas", []))
+    sala_resumo = sala.calcular_resumo_sala(perfil.get("aulas_concluidas", []))
 
     # Fórmula de XP e Moedas Táticas
     xp_sessoes = int(round(minutos_normal * 2 + minutos_resgate * 1.5))
@@ -2159,13 +2205,17 @@ def obter_gamificacao(
     xp_edital = len(edital_concluidos) * 10
     xp_chefes = chefes_derrotados * 250
     xp_trilhas = trilhas_resumo["xp_total_trilhas"]
-    xp_total = xp_sessoes + xp_questoes + xp_streak + xp_revisoes + xp_edital + xp_chefes + xp_trilhas
+    xp_aulas = sala_resumo["xp_total_aulas"]
+    xp_total = (
+        xp_sessoes + xp_questoes + xp_streak + xp_revisoes + xp_edital + xp_chefes + xp_trilhas + xp_aulas
+    )
 
     moedas_ganhas = (
         (xp_total // 5)
         + (revisoes_concluidas * 15)
         + (chefes_derrotados * 80)
         + trilhas_resumo["moedas_total_trilhas"]
+        + sala_resumo["moedas_total_aulas"]
     )
     moedas_saldo = max(0, moedas_ganhas - int(perfil["moedas_gastas"]))
 
@@ -2369,6 +2419,7 @@ def obter_gamificacao(
         "edital_concluidos_qtd": len(edital_concluidos),
         "edital_total_qtd": len(TODOS_TOPICOS_EDITAL),
         "trilhas_resumo": trilhas_resumo,
+        "sala_resumo": sala_resumo,
         "chefe_semanal": chefe_semanal,
         "chefes_derrotados": chefes_derrotados,
         "pode_salvar_ontem": pode_salvar_ontem,
