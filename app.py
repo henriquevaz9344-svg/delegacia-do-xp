@@ -17,16 +17,19 @@ import banco_questoes as bq
 import database as db
 import mascote
 import supabase_client as sb
+import trilhas_pcsp as tr
 
 # Auto-cura de cache de módulos no hot-reload do Streamlit Cloud
 if not hasattr(sb, "invalidar_cache"):
     sb = importlib.reload(sb)
-if not hasattr(db, "EDITAL_PCSP_TOPICOS"):
+if not hasattr(db, "EDITAL_PCSP_TOPICOS") or not hasattr(db, "alternar_tarefa_trilha"):
     db = importlib.reload(db)
 if not hasattr(mascote, "render_som_alerta_html"):
     mascote = importlib.reload(mascote)
 if not hasattr(bq, "QUESTOES_LEI_SECA"):
     bq = importlib.reload(bq)
+if not hasattr(tr, "MARCOS_PREMIOS_TRILHAS"):
+    tr = importlib.reload(tr)
 
 render_inspetor_caramelo_html = mascote.render_inspetor_caramelo_html
 render_som_alerta_html = mascote.render_som_alerta_html
@@ -1737,6 +1740,190 @@ def render_simulado_lei_seca(cloud: dict[str, Any] | None = None) -> None:
             st.caption("✅ Este simulado já foi contabilizado no seu XP, gráficos e Chefão da Semana!")
 
 
+def render_trilhas(g: dict, cloud: dict[str, Any] | None = None) -> None:
+    """Aba de Cronograma Gamificado baseado nas Trilhas 00 a 18 com prêmios progressivos."""
+    resumo = g.get("trilhas_resumo") or db.obter_progresso_trilhas(cloud=cloud)
+    st.subheader(
+        f"🗺️ Cronograma Gamificado — Trilhas PC-SP ({resumo['trilhas_completas_qtd']}/{resumo['total_trilhas']} trilhas • {resumo['tarefas_concluidas_qtd']}/{resumo['total_tarefas']} tarefas)"
+    )
+    st.caption(
+        f"Cada tarefa concluída rende **+{tr.XP_POR_TAREFA_TRILHA} XP** e **+{tr.MOEDAS_POR_TAREFA_TRILHA} 🪙**. "
+        f"Fechar uma trilha inteira dá **+{tr.XP_BONUS_TRILHA_COMPLETA} XP** e **+{tr.MOEDAS_BONUS_TRILHA_COMPLETA} 🪙** + Prêmios de Marco!"
+    )
+
+    st.progress(
+        min(1.0, resumo["percentual_geral"] / 100.0),
+        text=f"Progresso Total do Cronograma: {resumo['percentual_geral']:.1f}% ({resumo['tarefas_concluidas_qtd']} de {resumo['total_tarefas']} tarefas)",
+    )
+
+    prox_premio = resumo.get("proximo_premio")
+    if prox_premio:
+        st.info(
+            f"🎁 **Próximo Prêmio:** {prox_premio['icone']} **{prox_premio['titulo']}** "
+            f"(+{prox_premio['xp_bonus']} XP e +{prox_premio['moedas_bonus']} 🪙) — "
+            f"falta(m) **{prox_premio['faltam_trilhas']} trilha(s)** completa(s)!"
+        )
+    else:
+        st.success("👑 **Todos os Prêmios das Trilhas Desbloqueados!** Você completou 100% do cronograma!")
+
+    # Próxima Tarefa Recomendada
+    prox_tar = resumo.get("proxima_tarefa")
+    if prox_tar:
+        st.markdown("")
+        c_px1, c_px2, c_px3 = st.columns([0.62, 0.20, 0.18], vertical_alignment="center")
+        with c_px1:
+            _render_html(
+                f"""
+                <div class="quest-card">
+                    <div class="quest-head">
+                        <span>🎯 Próxima Missão: Trilha {prox_tar['trilha']:02d} • Tarefa #{prox_tar['tarefa']}</span>
+                        <span class="quest-xp">{prox_tar['disciplina']} • {prox_tar['tipo']}</span>
+                    </div>
+                    <div class="quest-desc" style="color:#E2E8F0; margin-top:0.4rem;">{prox_tar['conteudo']}</div>
+                </div>
+                """
+            )
+        with c_px2:
+            if st.button("✅ Concluir (+20 XP)", type="primary", width="stretch", key="btn_trilha_prox_ok"):
+                res_alt = db.alternar_tarefa_trilha(prox_tar["uid"], concluida=True, cloud=cloud)
+                if res_alt["fechou_nova_trilha"]:
+                    st.session_state["celebrar_xp"] = (
+                        f"🏆 Trilha {prox_tar['trilha']:02d} 100% CONCLUÍDA! "
+                        f"+{tr.XP_BONUS_TRILHA_COMPLETA} XP e +{tr.MOEDAS_BONUS_TRILHA_COMPLETA} 🪙!"
+                    )
+                else:
+                    st.toast(f"🗺️ Tarefa #{prox_tar['tarefa']} concluída! +20 XP e +5 🪙!", icon="✅")
+                st.rerun()
+        with c_px3:
+            if st.button("⏱️ Usar no Timer", width="stretch", key="btn_trilha_prox_timer"):
+                st.session_state["timer_materia"] = prox_tar["materia_app"]
+                st.session_state["timer_topico"] = f"Trilha {prox_tar['trilha']:02d} #{prox_tar['tarefa']} - {prox_tar['disciplina']}"
+                st.toast(
+                    f"Timer preparado com {prox_tar['materia_app']}! Vá para a aba ⏱️ Foco (Timer).",
+                    icon="⏱️",
+                )
+
+    # Baú de Prêmios das Trilhas
+    st.divider()
+    st.subheader("🎁 Baú de Prêmios por Avanço nas Trilhas")
+    p_cols = st.columns(3)
+    for idx_p, prem in enumerate(resumo["premios"]):
+        cls_p = "medal-unlocked" if prem["desbloqueado"] else "medal-locked"
+        tag_cls = "tag-gold" if prem["desbloqueado"] else "tag-lock"
+        tag_txt = (
+            f"CONQUISTADO (+{prem['xp_bonus']} XP • +{prem['moedas_bonus']} 🪙)"
+            if prem["desbloqueado"]
+            else f"🔒 {prem['meta_trilhas']} trilha(s) • +{prem['xp_bonus']} XP"
+        )
+        with p_cols[idx_p % 3]:
+            _render_html(
+                f"""
+                <div class="medal-card {cls_p}" style="margin-bottom:0.6rem;">
+                    <div class="medal-icon">{prem['icone']}</div>
+                    <div class="medal-name">{prem['titulo']}</div>
+                    <div class="medal-desc">{prem['descricao']}</div>
+                    <span class="medal-tag {tag_cls}">{tag_txt}</span>
+                </div>
+                """
+            )
+
+    # Navegação pelas Trilhas 00 a 18
+    st.divider()
+    st.subheader("📚 Tarefas por Trilha (Trilha 00 a Trilha 18)")
+    trilhas_lista = resumo["trilhas"]
+    if not trilhas_lista:
+        st.warning("Arquivo `trilhas_data.json` não encontrado.")
+        return
+
+    # Sugere abrir na trilha da próxima tarefa pendente
+    idx_padrao = 0
+    if prox_tar:
+        for i, tl in enumerate(trilhas_lista):
+            if tl["numero"] == prox_tar["trilha"]:
+                idx_padrao = i
+                break
+
+    labels_trilha = [
+        f"{'✅' if tl['completa'] else '📌'} {tl['titulo']} ({tl['concluidas']}/{tl['total']} • {tl['percentual']:.0f}%)"
+        for tl in trilhas_lista
+    ]
+    cf1, cf2, cf3 = st.columns([1.4, 1.0, 0.8])
+    with cf1:
+        sel_idx = st.selectbox(
+            "Selecione a Trilha",
+            options=list(range(len(trilhas_lista))),
+            index=idx_padrao,
+            format_func=lambda i: labels_trilha[i],
+            key="sel_trilha_idx",
+        )
+    trilha_atual = trilhas_lista[sel_idx]
+    disciplinas_t = sorted({t["disciplina"] for t in trilha_atual["tarefas"]})
+    with cf2:
+        filtro_disc = st.selectbox(
+            "Filtrar disciplina",
+            options=["Todas", *disciplinas_t],
+            key="sel_trilha_disc",
+        )
+    with cf3:
+        st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+        so_pend = st.checkbox("Só pendentes", value=False, key="chk_trilha_pend")
+
+    st.progress(
+        min(1.0, trilha_atual["percentual"] / 100.0),
+        text=f"{trilha_atual['titulo']}: {trilha_atual['concluidas']}/{trilha_atual['total']} tarefas ({trilha_atual['percentual']:.1f}%)",
+    )
+
+    tarefas_vis = [
+        t
+        for t in trilha_atual["tarefas"]
+        if (filtro_disc == "Todas" or t["disciplina"] == filtro_disc)
+        and (not so_pend or not t["concluida"])
+    ]
+    if not tarefas_vis:
+        st.info("Nenhuma tarefa pendente com esse filtro nesta trilha!")
+    else:
+        for tar in tarefas_vis:
+            uid = tar["uid"]
+            c_chk, c_txt, c_tm = st.columns([0.08, 0.78, 0.14], vertical_alignment="center")
+            with c_chk:
+                novo_ok = st.checkbox(
+                    "Feito",
+                    value=tar["concluida"],
+                    key=f"trilha_chk_{uid}",
+                    label_visibility="collapsed",
+                )
+                if novo_ok != tar["concluida"]:
+                    res_alt = db.alternar_tarefa_trilha(uid, concluida=novo_ok, cloud=cloud)
+                    if res_alt["fechou_nova_trilha"]:
+                        st.session_state["celebrar_xp"] = (
+                            f"🏆 {trilha_atual['titulo']} 100% CONCLUÍDA! "
+                            f"+{tr.XP_BONUS_TRILHA_COMPLETA} XP e +{tr.MOEDAS_BONUS_TRILHA_COMPLETA} 🪙!"
+                        )
+                    elif novo_ok:
+                        st.toast(f"Tarefa #{tar['tarefa']} concluída! +20 XP e +5 🪙", icon="✅")
+                    st.rerun()
+            with c_txt:
+                cls_t = "err-done" if tar["concluida"] else "err-open"
+                badge_t = "✅ CONCLUÍDA" if tar["concluida"] else f"📌 TAREFA #{tar['tarefa']}"
+                _render_html(
+                    f"""
+                    <div class="err-card {cls_t}">
+                        <div style="font-size:0.76rem; color:#94A3B8; font-weight:700;">
+                            {badge_t} • {tar['disciplina']} • {tar['tipo']}
+                        </div>
+                        <div style="color:#F8FAFC; font-size:0.9rem; margin-top:2px;">
+                            {tar['conteudo']}
+                        </div>
+                    </div>
+                    """
+                )
+            with c_tm:
+                if st.button("⏱️ Timer", key=f"trilha_tm_{uid}", width="stretch"):
+                    st.session_state["timer_materia"] = tar["materia_app"]
+                    st.session_state["timer_topico"] = f"Trilha {tar['trilha']:02d} #{tar['tarefa']} - {tar['disciplina']}"
+                    st.toast(f"Timer preparado com {tar['materia_app']}!", icon="⏱️")
+
+
 def render_edital(cloud: dict[str, Any] | None = None) -> None:
     edital = db.obter_progresso_edital(cloud=cloud)
     st.subheader(
@@ -1920,7 +2107,11 @@ def main() -> None:
         st.toast(st.session_state["aviso_limpeza"], icon="🗑️")
         st.session_state["aviso_limpeza"] = None
         st.session_state["confirmar_limpeza_dados"] = False
-        for k in [k for k in list(st.session_state.keys()) if k.startswith("edital_chk_")]:
+        for k in [
+            k
+            for k in list(st.session_state.keys())
+            if k.startswith("edital_chk_") or k.startswith("trilha_chk_")
+        ]:
             st.session_state.pop(k, None)
 
     if cloud is not None:
@@ -1940,7 +2131,11 @@ def main() -> None:
             if st.button("🚪 Sair", width="stretch", key="btn_logout_nuvem"):
                 sb.sign_out(cloud)
                 st.session_state.pop("cloud_session", None)
-                for k in [k for k in list(st.session_state.keys()) if k.startswith("edital_chk_")]:
+                for k in [
+                    k
+                    for k in list(st.session_state.keys())
+                    if k.startswith("edital_chk_") or k.startswith("trilha_chk_")
+                ]:
                     st.session_state.pop(k, None)
                 st.rerun()
 
@@ -1956,9 +2151,10 @@ def main() -> None:
 
     render_game_hud(gamificacao, cloud=cloud)
 
-    tab_dash, tab_foco, tab_questoes, tab_simulado, tab_edital, tab_conquistas = st.tabs(
+    tab_dash, tab_trilhas, tab_foco, tab_questoes, tab_simulado, tab_edital, tab_conquistas = st.tabs(
         [
             "📊 Dashboard & Chefe",
+            "🗺️ Cronograma (Trilhas)",
             "⏱️ Foco (Timer)",
             "📝 Questões & Erros",
             "⚖️ Simulado Lei Seca",
@@ -1969,6 +2165,9 @@ def main() -> None:
 
     with tab_dash:
         render_dashboard(gamificacao, cloud=cloud)
+
+    with tab_trilhas:
+        render_trilhas(gamificacao, cloud=cloud)
 
     with tab_foco:
         render_foco(cloud=cloud)
