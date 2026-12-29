@@ -216,6 +216,8 @@ def test_limpar_todos_dados_zera_tabelas_e_metricas(tmp_db):
         "motivos_falha": 1,
         "revisoes": 0,
         "caderno_erros": 0,
+        "fila_revisao_questoes": 0,
+        "anotacoes_aulas": 0,
     }
 
     assert db.obter_minutos_dia(data=ref.isoformat(), db_path=tmp_db) == 0
