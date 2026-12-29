@@ -15,7 +15,7 @@ def test_combo_e_multiplicador_arena():
 
 def test_carregar_e_sortear_questoes_conteudo():
     questoes = arena.carregar_questoes_conteudo()
-    assert len(questoes) >= 90
+    assert len(questoes) >= 300
     materias = arena.listar_materias_arena()
     assert "Criminologia" in materias
     assert "Estatuto PC-SP / Lei 10.261" in materias
