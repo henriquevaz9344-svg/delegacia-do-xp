@@ -2265,10 +2265,14 @@ def render_sala_de_aula(g: dict, cloud: dict[str, Any] | None = None) -> None:
         pags_txt = f" • {aula['paginas']} págs." if aula.get("paginas") else ""
         exp_title = f"{status_ic} Aula {aula['ordem']:02d} — {aula['titulo']}{pags_txt}"
         with st.expander(exp_title, expanded=(idx_a == 0 and not busca_aula)):
-            st.markdown("**📌 Tópicos desta aula:**")
-            for top in aula["topicos"]:
-                st.markdown(f"- {top}")
+            if aula.get("conteudo"):
+                st.markdown(aula["conteudo"])
+            else:
+                st.markdown("**📌 Tópicos desta aula:**")
+                for top in aula["topicos"]:
+                    st.markdown(f"- {top}")
 
+            st.markdown("")
             ca_1, ca_2, ca_3 = st.columns(3)
             with ca_1:
                 lbl_ok = "↩️ Desmarcar Aula" if aula["concluida"] else "✅ Concluir Aula (+15 XP)"
