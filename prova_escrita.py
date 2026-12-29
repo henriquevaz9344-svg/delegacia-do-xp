@@ -184,12 +184,92 @@ QUESTOES_DISCURSIVAS: tuple[dict[str, Any], ...] = (
             ("Associou a ação policial primordialmente à prevenção secundária", 15),
             ("Clareza e objetividade", 10),
         ),
+        "palavras_chave": ("primária", "secundária", "terciária", "sobrevitimização", "policial"),
+    },
+    {
+        "id": "disc_le_01",
+        "materia": "Legislação Especial",
+        "cargo": "Investigador / Escrivão",
+        "tempo_min": 25,
+        "titulo": "Lei de Abuso de Autoridade e Prerrogativas",
+        "enunciado": (
+            "Durante diligência policial, um agente determinou o cumprimento de mandado de busca e apreensão "
+            "domiciliar às 22h30, sem consentimento do morador e sem situação de flagrante, justificando a "
+            "medida apenas por 'conveniência operacional'.\n\n"
+            "Responda:\n"
+            "a) A conduta pode configurar crime na Lei nº 13.869/2019 (Abuso de Autoridade)? Qual elemento "
+            "subjetivo específico é exigido pela lei?\n"
+            "b) A divergência na interpretação de lei configura abuso de autoridade?"
+        ),
+        "espelho_correcao": (
+            "a) **Sim.** Nos termos do art. 22, § 1º, III, da Lei nº 13.869/2019, cumprir mandado de busca e "
+            "apreensão domiciliar após as 21h ou antes das 5h configura crime de abuso de autoridade, desde que "
+            "presente o **dolo específico** previsto no art. 1º, § 1º (finalidade de prejudicar outrem, beneficiar "
+            "a si mesmo ou a terceiro, ou agir por mero capricho ou satisfação pessoal).\n"
+            "b) **Não.** Conforme o art. 1º, § 2º, da Lei nº 13.869/2019, a divergência na interpretação de lei "
+            "ou na avaliação de fatos e provas não configura abuso de autoridade."
+        ),
+        "criterios": (
+            ("Identificou o limite horário legal (após 21h ou antes das 5h — art. 22, § 1º, III)", 35),
+            ("Explicou a exigência de dolo específico (art. 1º, § 1º)", 35),
+            ("Afastou abuso na mera divergência interpretativa (art. 1º, § 2º)", 20),
+            ("Redação clara e objetiva", 10),
+        ),
+        "palavras_chave": ("13.869", "21h", "5h", "dolo", "capricho", "divergência"),
+    },
+    {
+        "id": "disc_est_01",
+        "materia": "Estatuto PC-SP / Lei 10.261",
+        "cargo": "Escrivão / Investigador",
+        "tempo_min": 20,
+        "titulo": "Penalidades Disciplinares e Prescrição (Lei nº 10.261/68)",
+        "enunciado": (
+            "Um servidor público estadual da Polícia Civil foi alvo de apuração disciplinar por falta grave "
+            "praticada há 3 anos, também prevista como crime cuja pena máxima prescreve em 8 anos.\n\n"
+            "Responda:\n"
+            "a) Quais são as penalidades disciplinares previstas na Lei nº 10.261/68?\n"
+            "b) A pretensão punitiva disciplinar está prescrita neste caso? Fundamente."
+        ),
+        "espelho_correcao": (
+            "a) Nos termos do art. 251 da Lei nº 10.261/68, são penalidades disciplinares: **repreensão**, "
+            "**suspensão**, **multa**, **demissão**, **demissão a bem do serviço público** e **cassação de "
+            "aposentadoria ou disponibilidade**.\n"
+            "b) **Não está prescrita.** Embora o prazo geral para falta sujeita à demissão seja de 5 anos "
+            "(art. 261, II), o § 1º do art. 261 dispõe que a falta prevista na lei penal como crime prescreve "
+            "juntamente com este (8 anos)."
+        ),
+        "criterios": (
+            ("Listou as penalidades do art. 251 da Lei 10.261/68", 35),
+            ("Indicou que NÃO prescreveu e citou o prazo geral de 5 anos vs. prazo da lei penal (8 anos)", 50),
+            ("Clareza e precisão", 15),
+        ),
+        "palavras_chave": ("repreensão", "suspensão", "demissão", "5 anos", "crime", "prescreve"),
     },
 )
 
 
 def listar_discursivas() -> list[dict[str, Any]]:
     return list(QUESTOES_DISCURSIVAS)
+
+
+def analisar_palavras_chave_resposta(
+    questao: dict[str, Any],
+    texto_resposta: str,
+) -> dict[str, Any]:
+    """Verifica automaticamente quais termos-chave jurídicos apareceram na resposta do aluno."""
+    chaves = tuple(questao.get("palavras_chave") or ())
+    if not chaves:
+        titulo_palavras = [w.strip(".,:;()") for w in questao.get("espelho_correcao", "").split() if len(w) >= 6]
+        chaves = tuple(dict.fromkeys(titulo_palavras[:6]))
+    txt = (texto_resposta or "").lower()
+    encontradas = [c for c in chaves if c.lower() in txt]
+    faltantes = [c for c in chaves if c.lower() not in txt]
+    perc = round((len(encontradas) / len(chaves)) * 100.0, 1) if chaves else 0.0
+    return {
+        "encontradas": encontradas,
+        "faltantes": faltantes,
+        "percentual_termos": perc,
+    }
 
 
 def calcular_nota_discursiva(
