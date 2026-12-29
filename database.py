@@ -325,11 +325,34 @@ def init_db(
                 aulas_concluidas TEXT NOT NULL DEFAULT '[]'
             );
 
+            CREATE TABLE IF NOT EXISTS fila_revisao_questoes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                qid TEXT NOT NULL UNIQUE,
+                fonte TEXT NOT NULL DEFAULT 'arena',
+                materia TEXT NOT NULL,
+                enunciado TEXT NOT NULL,
+                opcoes_json TEXT NOT NULL,
+                correta TEXT NOT NULL,
+                explicacao TEXT NOT NULL DEFAULT '',
+                etapa_dias INTEGER NOT NULL DEFAULT 1,
+                acertos_seguidos INTEGER NOT NULL DEFAULT 0,
+                proxima_revisao TEXT NOT NULL,
+                criado_em TEXT NOT NULL,
+                ultima_revisao TEXT DEFAULT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS anotacoes_aulas (
+                aula_id TEXT PRIMARY KEY,
+                texto TEXT NOT NULL DEFAULT '',
+                atualizado_em TEXT NOT NULL
+            );
+
             CREATE INDEX IF NOT EXISTS idx_sessoes_data ON sessoes(data);
             CREATE INDEX IF NOT EXISTS idx_questoes_materia ON questoes(materia);
             CREATE INDEX IF NOT EXISTS idx_falhas_data ON motivos_falha(data);
             CREATE INDEX IF NOT EXISTS idx_revisoes_data ON revisoes(data_revisao);
             CREATE INDEX IF NOT EXISTS idx_erros_materia ON caderno_erros(materia);
+            CREATE INDEX IF NOT EXISTS idx_fila_rev_prox ON fila_revisao_questoes(proxima_revisao);
             """
         )
         # Migração segura de bancos SQLite antigos
@@ -967,6 +990,7 @@ def listar_erros_estudo(
             "revisado": bool(r["revisado"]),
         }
         for r in raw_rows
+        if not str(r.get("topico") or "").startswith(("REV_Q|", "NOTA_AULA|"))
     ]
 
 
@@ -2480,7 +2504,7 @@ def limpar_todos_dados(
             "questoes": conn.execute("DELETE FROM questoes").rowcount,
             "motivos_falha": conn.execute("DELETE FROM motivos_falha").rowcount,
         }
-        for tabela_extra in ("revisoes", "caderno_erros"):
+        for tabela_extra in ("revisoes", "caderno_erros", "fila_revisao_questoes", "anotacoes_aulas"):
             has_t = conn.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
                 (tabela_extra,),
@@ -2498,6 +2522,341 @@ def limpar_todos_dados(
         if has_seq:
             conn.execute(
                 "DELETE FROM sqlite_sequence WHERE name IN "
-                "('sessoes', 'questoes', 'motivos_falha', 'revisoes', 'caderno_erros')"
+                "('sessoes', 'questoes', 'motivos_falha', 'revisoes', 'caderno_erros', 'fila_revisao_questoes')"
             )
     return removidos
+
+
+# =============================================================================
+# REVISÃO ESPAÇADA AUTOMÁTICA DE QUESTÕES & ANOTAÇÕES DAS AULAS
+# =============================================================================
+
+INTERVALOS_REVISAO_DIAS: tuple[int, ...] = (1, 7, 15, 30)
+
+
+def _proximo_intervalo_dias(etapa_atual: int, acertou: bool) -> int:
+    if not acertou:
+        return INTERVALOS_REVISAO_DIAS[0]
+    for d in INTERVALOS_REVISAO_DIAS:
+        if d > etapa_atual:
+            return d
+    return INTERVALOS_REVISAO_DIAS[-1]
+
+
+def enfileirar_questao_revisao(
+    qid: str,
+    fonte: str,
+    materia: str,
+    enunciado: str,
+    alternativas: dict[str, str],
+    correta: str,
+    explicacao: str = "",
+    ref_date: date | None = None,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> None:
+    """Enfileira ou reinicia uma questão errada na fila de Revisão Espaçada (1d -> 7d -> 15d -> 30d)."""
+    hoje = ref_date or date.today()
+    prox = (hoje + timedelta(days=1)).isoformat()
+    hoje_iso = hoje.isoformat()
+    opcoes_json = json.dumps(alternativas, ensure_ascii=False)
+    qid_str = str(qid).strip()
+    if not qid_str:
+        return
+
+    if cloud is not None:
+        tag = f"REV_Q|{qid_str}"
+        existentes = sb.rest_request(
+            cloud,
+            "GET",
+            "caderno_erros",
+            params=[("select", "id,topico"), ("topico", f"eq.{tag}"), ("limit", "1")],
+        ) or []
+        payload_meta = json.dumps(
+            {
+                "qid": qid_str,
+                "fonte": fonte,
+                "enunciado": enunciado,
+                "alternativas": alternativas,
+                "correta": correta,
+                "explicacao": explicacao,
+                "etapa_dias": 1,
+                "acertos_seguidos": 0,
+                "proxima_revisao": prox,
+            },
+            ensure_ascii=False,
+        )
+        if existentes:
+            sb.rest_request(
+                cloud,
+                "PATCH",
+                "caderno_erros",
+                params=[("id", f"eq.{existentes[0]['id']}")],
+                body={"data": hoje_iso, "materia": materia, "erro_pegadinha": enunciado[:200], "correcao": payload_meta, "revisado": False},
+            )
+        else:
+            sb.rest_request(
+                cloud,
+                "POST",
+                "caderno_erros",
+                body={
+                    "data": hoje_iso,
+                    "materia": materia,
+                    "topico": tag,
+                    "erro_pegadinha": enunciado[:200],
+                    "correcao": payload_meta,
+                    "revisado": False,
+                },
+            )
+        return
+
+    with _connect(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO fila_revisao_questoes (
+                qid, fonte, materia, enunciado, opcoes_json, correta, explicacao,
+                etapa_dias, acertos_seguidos, proxima_revisao, criado_em, ultima_revisao
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?, NULL)
+            ON CONFLICT(qid) DO UPDATE SET
+                materia = excluded.materia,
+                enunciado = excluded.enunciado,
+                opcoes_json = excluded.opcoes_json,
+                correta = excluded.correta,
+                explicacao = excluded.explicacao,
+                etapa_dias = 1,
+                acertos_seguidos = 0,
+                proxima_revisao = excluded.proxima_revisao
+            """,
+            (qid_str, fonte, materia, enunciado, opcoes_json, correta, explicacao, prox, hoje_iso),
+        )
+
+
+def listar_revisoes_questoes(
+    apenas_pendentes: bool = True,
+    ref_date: date | None = None,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Lista questões da fila de Revisão Espaçada (pendentes até hoje ou todas)."""
+    hoje_iso = (ref_date or date.today()).isoformat()
+    itens: list[dict[str, Any]] = []
+
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "GET",
+            "caderno_erros",
+            params=[("select", "id,data,materia,topico,correcao,revisado"), ("topico", "like.REV_Q|*")],
+        ) or []
+        for r in rows:
+            try:
+                meta = json.loads(r.get("correcao") or "{}")
+            except ValueError:
+                continue
+            prox = str(meta.get("proxima_revisao") or hoje_iso)
+            if apenas_pendentes and prox > hoje_iso:
+                continue
+            itens.append(
+                {
+                    "id": int(r["id"]),
+                    "qid": meta.get("qid", ""),
+                    "fonte": meta.get("fonte", "arena"),
+                    "materia": r["materia"],
+                    "enunciado": meta.get("enunciado", ""),
+                    "alternativas": meta.get("alternativas", {}),
+                    "correta": meta.get("correta", "A"),
+                    "explicacao": meta.get("explicacao", ""),
+                    "etapa_dias": int(meta.get("etapa_dias", 1)),
+                    "acertos_seguidos": int(meta.get("acertos_seguidos", 0)),
+                    "proxima_revisao": prox,
+                }
+            )
+        itens.sort(key=lambda x: (x["proxima_revisao"], x["id"]))
+        return itens
+
+    with _connect(db_path) as conn:
+        has_t = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='fila_revisao_questoes'"
+        ).fetchone()
+        if not has_t:
+            return []
+        where = "WHERE proxima_revisao <= ?" if apenas_pendentes else ""
+        args = (hoje_iso,) if apenas_pendentes else ()
+        rows = conn.execute(
+            f"""
+            SELECT id, qid, fonte, materia, enunciado, opcoes_json, correta, explicacao,
+                   etapa_dias, acertos_seguidos, proxima_revisao
+            FROM fila_revisao_questoes
+            {where}
+            ORDER BY proxima_revisao ASC, id ASC
+            """,
+            args,
+        ).fetchall()
+        for r in rows:
+            try:
+                alts = json.loads(r["opcoes_json"])
+            except ValueError:
+                alts = {}
+            itens.append(
+                {
+                    "id": int(r["id"]),
+                    "qid": r["qid"],
+                    "fonte": r["fonte"],
+                    "materia": r["materia"],
+                    "enunciado": r["enunciado"],
+                    "alternativas": alts,
+                    "correta": r["correta"],
+                    "explicacao": r["explicacao"],
+                    "etapa_dias": int(r["etapa_dias"]),
+                    "acertos_seguidos": int(r["acertos_seguidos"]),
+                    "proxima_revisao": str(r["proxima_revisao"])[:10],
+                }
+            )
+    return itens
+
+
+def registrar_resposta_revisao(
+    rev_id: int,
+    acertou: bool,
+    ref_date: date | None = None,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Atualiza intervalo espaçado (1->7->15->30d) e registra questão feita para XP."""
+    hoje = ref_date or date.today()
+    hoje_iso = hoje.isoformat()
+
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "GET",
+            "caderno_erros",
+            params=[("select", "id,materia,correcao"), ("id", f"eq.{int(rev_id)}"), ("limit", "1")],
+        ) or []
+        if not rows:
+            return {"etapa_dias": 1, "proxima_revisao": hoje_iso}
+        meta = json.loads(rows[0].get("correcao") or "{}")
+        etapa_atual = int(meta.get("etapa_dias", 1))
+        nova_etapa = _proximo_intervalo_dias(etapa_atual, acertou)
+        prox = (hoje + timedelta(days=nova_etapa)).isoformat()
+        meta["etapa_dias"] = nova_etapa
+        meta["acertos_seguidos"] = (int(meta.get("acertos_seguidos", 0)) + 1) if acertou else 0
+        meta["proxima_revisao"] = prox
+        sb.rest_request(
+            cloud,
+            "PATCH",
+            "caderno_erros",
+            params=[("id", f"eq.{int(rev_id)}")],
+            body={"correcao": json.dumps(meta, ensure_ascii=False), "revisado": bool(acertou)},
+        )
+        registrar_questoes(rows[0]["materia"], 1, 1 if acertou else 0, data=hoje_iso, db_path=db_path, cloud=cloud)
+        return {"etapa_dias": nova_etapa, "proxima_revisao": prox, "acertos_seguidos": meta["acertos_seguidos"]}
+
+    with _connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT materia, etapa_dias, acertos_seguidos FROM fila_revisao_questoes WHERE id = ?",
+            (int(rev_id),),
+        ).fetchone()
+        if not row:
+            return {"etapa_dias": 1, "proxima_revisao": hoje_iso, "acertos_seguidos": 0}
+        etapa_atual = int(row["etapa_dias"])
+        nova_etapa = _proximo_intervalo_dias(etapa_atual, acertou)
+        novos_acertos = (int(row["acertos_seguidos"]) + 1) if acertou else 0
+        prox = (hoje + timedelta(days=nova_etapa)).isoformat()
+        conn.execute(
+            """
+            UPDATE fila_revisao_questoes
+            SET etapa_dias = ?, acertos_seguidos = ?, proxima_revisao = ?, ultima_revisao = ?
+            WHERE id = ?
+            """,
+            (nova_etapa, novos_acertos, prox, hoje_iso, int(rev_id)),
+        )
+        materia_row = row["materia"]
+    registrar_questoes(materia_row, 1, 1 if acertou else 0, data=hoje_iso, db_path=db_path, cloud=cloud)
+    return {"etapa_dias": nova_etapa, "proxima_revisao": prox, "acertos_seguidos": novos_acertos}
+
+
+def salvar_anotacao_aula(
+    aula_id: str,
+    texto: str,
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> None:
+    """Salva ou atualiza anotação pessoal de uma aula da Sala de Aula."""
+    hoje_iso = date.today().isoformat()
+    aid = str(aula_id).strip()
+    conteudo = (texto or "").strip()
+
+    if cloud is not None:
+        tag = f"NOTA_AULA|{aid}"
+        existentes = sb.rest_request(
+            cloud,
+            "GET",
+            "caderno_erros",
+            params=[("select", "id"), ("topico", f"eq.{tag}"), ("limit", "1")],
+        ) or []
+        if existentes:
+            sb.rest_request(
+                cloud,
+                "PATCH",
+                "caderno_erros",
+                params=[("id", f"eq.{existentes[0]['id']}")],
+                body={"data": hoje_iso, "correcao": conteudo},
+            )
+        elif conteudo:
+            sb.rest_request(
+                cloud,
+                "POST",
+                "caderno_erros",
+                body={
+                    "data": hoje_iso,
+                    "materia": "Língua Portuguesa",
+                    "topico": tag,
+                    "erro_pegadinha": f"Anotação Aula {aid}",
+                    "correcao": conteudo,
+                    "revisado": True,
+                },
+            )
+        return
+
+    with _connect(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO anotacoes_aulas (aula_id, texto, atualizado_em)
+            VALUES (?, ?, ?)
+            ON CONFLICT(aula_id) DO UPDATE SET
+                texto = excluded.texto,
+                atualizado_em = excluded.atualizado_em
+            """,
+            (aid, conteudo, hoje_iso),
+        )
+
+
+def obter_anotacoes_aulas(
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> dict[str, str]:
+    """Retorna mapa {aula_id: texto} com todas as anotações pessoais das aulas."""
+    if cloud is not None:
+        rows = sb.rest_request(
+            cloud,
+            "GET",
+            "caderno_erros",
+            params=[("select", "topico,correcao"), ("topico", "like.NOTA_AULA|*")],
+        ) or []
+        out: dict[str, str] = {}
+        for r in rows:
+            top = str(r.get("topico") or "")
+            if top.startswith("NOTA_AULA|"):
+                out[top.split("|", 1)[1]] = str(r.get("correcao") or "")
+        return out
+
+    with _connect(db_path) as conn:
+        has_t = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='anotacoes_aulas'"
+        ).fetchone()
+        if not has_t:
+            return {}
+        rows = conn.execute("SELECT aula_id, texto FROM anotacoes_aulas").fetchall()
+        return {str(r["aula_id"]): str(r["texto"]) for r in rows}
