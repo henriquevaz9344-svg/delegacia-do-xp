@@ -13,6 +13,7 @@ import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
 
+import arena_gamificada as arena
 import banco_questoes as bq
 import database as db
 import mascote
@@ -30,6 +31,8 @@ if not hasattr(bq, "QUESTOES_LEI_SECA"):
     bq = importlib.reload(bq)
 if not hasattr(tr, "MARCOS_PREMIOS_TRILHAS"):
     tr = importlib.reload(tr)
+if not hasattr(arena, "sortear_desafio_arena"):
+    arena = importlib.reload(arena)
 
 render_inspetor_caramelo_html = mascote.render_inspetor_caramelo_html
 render_som_alerta_html = mascote.render_som_alerta_html
@@ -64,6 +67,61 @@ CUSTOM_CSS = """
     @keyframes popIn {
         from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes arenaSlideIn {
+        from { opacity: 0; transform: translateX(18px) scale(0.985); }
+        to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes arenaWinPulse {
+        0% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+        50% { transform: scale(1.01); box-shadow: 0 0 26px 4px rgba(34, 197, 94, 0.45); }
+        100% { transform: scale(1); box-shadow: 0 0 12px 1px rgba(34, 197, 94, 0.22); }
+    }
+    @keyframes arenaShake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-8px); }
+        40% { transform: translateX(8px); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(5px); }
+    }
+    @keyframes comboFire {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.45); }
+        50% { transform: scale(1.06); box-shadow: 0 0 16px 2px rgba(250, 204, 21, 0.55); }
+    }
+    .arena-hud {
+        background: linear-gradient(135deg, #101A2E 0%, #172542 100%);
+        border: 1px solid #2C3E61;
+        border-radius: 16px;
+        padding: 0.9rem 1.2rem;
+        margin-bottom: 0.9rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+    .arena-combo-hot {
+        animation: comboFire 1.3s ease-in-out infinite;
+        border-color: #FACC15 !important;
+        color: #FDE047 !important;
+    }
+    .arena-card {
+        background: linear-gradient(145deg, #131A2A 0%, #0F172A 100%);
+        border: 1px solid #26344D;
+        border-radius: 16px;
+        padding: 1.25rem 1.35rem;
+        margin: 0.6rem 0 0.9rem 0;
+        animation: arenaSlideIn 0.35s ease-out;
+    }
+    .arena-win {
+        border: 2px solid #22C55E;
+        background: linear-gradient(145deg, rgba(34, 197, 94, 0.16), #131A2A);
+        animation: arenaWinPulse 0.6s ease-out;
+    }
+    .arena-loss {
+        border: 2px solid #EF4444;
+        background: linear-gradient(145deg, rgba(239, 68, 68, 0.15), #131A2A);
+        animation: arenaShake 0.45s ease-in-out;
     }
 
     /* HUD Principal Gamificado */
@@ -1609,6 +1667,225 @@ def render_questoes(cloud: dict[str, Any] | None = None) -> None:
         st.caption("Nenhum erro anotado com este filtro. Anote suas pegadinhas da Vunesp acima!")
 
 
+def render_arena_gamificada(cloud: dict[str, Any] | None = None) -> None:
+    """Arena Gamificada com combo, multiplicador de XP, som e animações usando questões dos PDFs."""
+    total_banco = len(arena.carregar_questoes_conteudo())
+    st.subheader(f"🎮 Arena Vunesp — Desafio dos PDFs ({total_banco} questões reais)")
+    st.caption(
+        "Questões extraídas diretamente das suas apostilas da pasta `conteudo` com **Combo multiplicador (até 3x)**, "
+        "animações de acerto/erro, som de vitória e comentários dos professores."
+    )
+
+    if total_banco == 0:
+        st.info("Nenhuma questão extraída encontrada em `questoes_conteudo.json`.")
+        return
+
+    materias_arena = ["Todas (Desafio Misto Vunesp)", *arena.listar_materias_arena()]
+    ca1, ca2, ca3, ca4 = st.columns([1.4, 0.7, 0.9, 1.0], vertical_alignment="bottom")
+    with ca1:
+        mat_ar = st.selectbox("Matéria da Arena", options=materias_arena, key="arena_mat_sel")
+    with ca2:
+        qtd_ar = st.selectbox("Questões", options=[5, 10, 15, 20], index=1, key="arena_qtd_sel")
+    with ca3:
+        so_vunesp = st.checkbox("🏛️ Priorizar VUNESP", value=True, key="arena_only_vunesp")
+    with ca4:
+        if st.button("🚀 Novo Desafio", type="primary", width="stretch", key="btn_arena_start"):
+            st.session_state["arena_questoes"] = arena.sortear_desafio_arena(
+                materia=mat_ar, quantidade=int(qtd_ar), apenas_vunesp=so_vunesp
+            )
+            st.session_state["arena_idx"] = 0
+            st.session_state["arena_combo"] = 0
+            st.session_state["arena_max_combo"] = 0
+            st.session_state["arena_xp"] = 0
+            st.session_state["arena_acertos"] = 0
+            st.session_state["arena_respondida"] = False
+            st.session_state["arena_ultima_ok"] = None
+            st.session_state["arena_ultima_letra"] = None
+            st.session_state["arena_salvo"] = False
+            st.session_state["arena_por_materia"] = {}
+            st.session_state["arena_err_salvo"] = False
+            st.rerun()
+
+    if "arena_questoes" not in st.session_state:
+        st.session_state["arena_questoes"] = arena.sortear_desafio_arena(
+            materia=mat_ar, quantidade=int(qtd_ar), apenas_vunesp=so_vunesp
+        )
+        st.session_state["arena_idx"] = 0
+        st.session_state["arena_combo"] = 0
+        st.session_state["arena_max_combo"] = 0
+        st.session_state["arena_xp"] = 0
+        st.session_state["arena_acertos"] = 0
+        st.session_state["arena_respondida"] = False
+        st.session_state["arena_ultima_ok"] = None
+        st.session_state["arena_ultima_letra"] = None
+        st.session_state["arena_salvo"] = False
+        st.session_state["arena_por_materia"] = {}
+        st.session_state["arena_err_salvo"] = False
+
+    lista_q = st.session_state["arena_questoes"]
+    if not lista_q:
+        st.warning("Nenhuma questão encontrada com esse filtro.")
+        return
+
+    idx = int(st.session_state.get("arena_idx", 0))
+    total_rodada = len(lista_q)
+    combo = int(st.session_state.get("arena_combo", 0))
+    mult = arena.calcular_multiplicador_combo(combo)
+    xp_arena = int(st.session_state.get("arena_xp", 0))
+    acertos = int(st.session_state.get("arena_acertos", 0))
+
+    # HUD animado da Arena
+    combo_cls = "arena-combo-hot" if combo >= 2 else ""
+    _render_html(
+        f"""
+        <div class="arena-hud">
+            <span class="game-pill pill-rank">🎯 Questão {min(idx + 1, total_rodada)}/{total_rodada}</span>
+            <span class="game-pill {combo_cls}">🔥 Combo: {combo}x (Mult. {mult:.1f}x)</span>
+            <span class="game-pill pill-xp">⚡ +{xp_arena} XP na Arena</span>
+            <span class="game-pill pill-medal">✅ {acertos} acerto(s)</span>
+        </div>
+        """
+    )
+    st.progress(min(1.0, idx / float(total_rodada)))
+
+    # Tela final de vitória da Arena
+    if idx >= total_rodada:
+        perc_ar = round((acertos / float(total_rodada)) * 100.0, 1)
+        _render_html(
+            f"""
+            <div class="arena-card arena-win" style="text-align:center;">
+                <div style="font-size:2.4rem;">🏆</div>
+                <div class="hero-title">Desafio da Arena Concluído!</div>
+                <p style="color:#CBD5E1; margin:0.6rem 0;">
+                    Você acertou <strong>{acertos}/{total_rodada} ({perc_ar:.1f}%)</strong> •
+                    Maior Combo: <strong>{st.session_state.get('arena_max_combo', 0)}x</strong> •
+                    XP de Arena: <strong>+{xp_arena} XP</strong>
+                </p>
+            </div>
+            """
+        )
+        if not st.session_state.get("arena_salvo", False):
+            if st.button("💾 Salvar Desempenho no Histórico & Somar XP", type="primary", width="stretch", key="btn_arena_save"):
+                por_mat = st.session_state.get("arena_por_materia", {})
+                for m_app, (tot_m, ac_m) in por_mat.items():
+                    db.registrar_questoes(materia=m_app, total_feitas=tot_m, acertos=ac_m, cloud=cloud)
+                st.session_state["arena_salvo"] = True
+                st.session_state["celebrar_xp"] = (
+                    f"🎮 Arena concluída! {acertos}/{total_rodada} ({perc_ar:.1f}%) • Combo máx {st.session_state.get('arena_max_combo', 0)}x!"
+                )
+                st.rerun()
+        else:
+            st.success("✅ Resultado salvo no seu histórico, gráficos e Chefão da Semana!")
+        return
+
+    q = lista_q[idx]
+    respondida = bool(st.session_state.get("arena_respondida", False))
+    card_cls = "arena-card"
+    if respondida:
+        card_cls += " arena-win" if st.session_state.get("arena_ultima_ok") else " arena-loss"
+
+    banca_badge = "🏛️ VUNESP" if q.get("eh_vunesp") else f"📝 {q.get('banca', 'Concurso')}"
+    _render_html(
+        f"""
+        <div class="{card_cls}">
+            <div style="font-size:0.78rem; color:#94A3B8; font-weight:700; margin-bottom:0.45rem;">
+                {banca_badge} • {q['materia']} • <em>{q['arquivo']}</em>
+            </div>
+            <div style="font-size:1.02rem; color:#F8FAFC; line-height:1.48; font-weight:500;">
+                {q['enunciado']}
+            </div>
+        </div>
+        """
+    )
+
+    opcoes = [f"{letra}) {txt}" for letra, txt in q["alternativas"].items()]
+    escolha = st.radio(
+        "Escolha sua resposta:",
+        options=opcoes,
+        index=None,
+        key=f"arena_radio_{idx}_{q['id']}",
+        disabled=respondida,
+    )
+
+    if not respondida:
+        if st.button("⚡ Confirmar Resposta", type="primary", width="stretch", key=f"arena_conf_{idx}"):
+            if not escolha:
+                st.warning("Selecione uma alternativa (A a E) antes de confirmar.")
+            else:
+                letra = escolha.split(")", 1)[0]
+                acertou = letra == q["correta"]
+                st.session_state["arena_respondida"] = True
+                st.session_state["arena_ultima_ok"] = acertou
+                st.session_state["arena_ultima_letra"] = letra
+                st.session_state["arena_err_salvo"] = False
+
+                por_mat = st.session_state.get("arena_por_materia", {})
+                m_app = q.get("materia_app", q["materia"])
+                tot_m, ac_m = por_mat.get(m_app, (0, 0))
+                por_mat[m_app] = (tot_m + 1, ac_m + (1 if acertou else 0))
+                st.session_state["arena_por_materia"] = por_mat
+
+                if acertou:
+                    novo_combo = combo + 1
+                    ganho = arena.xp_acerto_arena(novo_combo)
+                    st.session_state["arena_combo"] = novo_combo
+                    st.session_state["arena_max_combo"] = max(
+                        int(st.session_state.get("arena_max_combo", 0)), novo_combo
+                    )
+                    st.session_state["arena_xp"] = xp_arena + ganho
+                    st.session_state["arena_acertos"] = acertos + 1
+                    _disparar_som("conclusao")
+                else:
+                    st.session_state["arena_combo"] = 0
+                    _disparar_som("pausa")
+                st.rerun()
+    else:
+        if st.session_state.get("tocar_som_tipo"):
+            components.html(
+                render_som_alerta_html(
+                    tipo=st.session_state["tocar_som_tipo"],
+                    nonce=st.session_state.get("som_nonce", 1),
+                ),
+                height=0,
+            )
+            st.session_state["tocar_som_tipo"] = None
+
+        if st.session_state.get("arena_ultima_ok"):
+            ganho_ex = arena.xp_acerto_arena(combo)
+            st.success(f"✅ **Na mosca!** Gabarito **{q['correta']}** • Combo {combo}x (+{ganho_ex} XP na Arena!)")
+        else:
+            st.error(
+                f"❌ **Quase!** Você marcou **{st.session_state.get('arena_ultima_letra')}**, "
+                f"mas o gabarito oficial é **{q['correta']}** (Combo zerado)."
+            )
+
+        st.info(f"👨‍🏫 **Comentário do Professor:** {q['comentario']}")
+
+        c_n1, c_n2 = st.columns([0.55, 0.45])
+        with c_n1:
+            if not st.session_state.get("arena_ultima_ok") and not st.session_state.get("arena_err_salvo"):
+                if st.button("📓 Mandar para o Caderno de Erros", width="stretch", key=f"arena_cad_{idx}"):
+                    db.registrar_erro_estudo(
+                        materia=q.get("materia_app", q["materia"]),
+                        erro_pegadinha=f"[Arena {q.get('banca', 'VUNESP')}] {q['enunciado'][:130]}...",
+                        correcao=f"Gabarito {q['correta']}: {q['comentario'][:280]}",
+                        topico=q["arquivo"],
+                        cloud=cloud,
+                    )
+                    st.session_state["arena_err_salvo"] = True
+                    st.toast("Salvo no Caderno de Erros!", icon="📓")
+                    st.rerun()
+        with c_n2:
+            lbl_prox = "🏁 Ver Resultado Final" if (idx + 1) >= total_rodada else "Próxima Questão ➜"
+            if st.button(lbl_prox, type="primary", width="stretch", key=f"arena_next_{idx}"):
+                st.session_state["arena_idx"] = idx + 1
+                st.session_state["arena_respondida"] = False
+                st.session_state["arena_ultima_ok"] = None
+                st.session_state["arena_ultima_letra"] = None
+                st.session_state["arena_err_salvo"] = False
+                st.rerun()
+
+
 def render_simulado_lei_seca(cloud: dict[str, Any] | None = None) -> None:
     """Aba de Simulado interativo de Lei Seca no estilo Vunesp com correção e envio ao Caderno de Erros."""
     st.subheader(f"⚖️ Banco de Questões Estilo Vunesp ({len(bq.QUESTOES_LEI_SECA)} questões)")
@@ -2151,10 +2428,11 @@ def main() -> None:
 
     render_game_hud(gamificacao, cloud=cloud)
 
-    tab_dash, tab_trilhas, tab_foco, tab_questoes, tab_simulado, tab_edital, tab_conquistas = st.tabs(
+    tab_dash, tab_trilhas, tab_arena, tab_foco, tab_questoes, tab_simulado, tab_edital, tab_conquistas = st.tabs(
         [
             "📊 Dashboard & Chefe",
             "🗺️ Cronograma (Trilhas)",
+            "🎮 Arena Vunesp (PDFs)",
             "⏱️ Foco (Timer)",
             "📝 Questões & Erros",
             "⚖️ Simulado Lei Seca",
@@ -2168,6 +2446,9 @@ def main() -> None:
 
     with tab_trilhas:
         render_trilhas(gamificacao, cloud=cloud)
+
+    with tab_arena:
+        render_arena_gamificada(cloud=cloud)
 
     with tab_foco:
         render_foco(cloud=cloud)
