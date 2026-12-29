@@ -16,6 +16,7 @@ import streamlit.components.v1 as components
 import arena_gamificada as arena
 import banco_questoes as bq
 import database as db
+import flashcards_pcsp as fc
 import mascote
 import prova_escrita as pe
 import sala_de_aula as sala
@@ -812,6 +813,45 @@ def render_dashboard(g: dict, cloud: dict[str, Any] | None = None) -> None:
     taxa_geral = round((total_acertos / total_questoes) * 100.0, 1) if total_questoes else 0.0
     meta_hoje = int(g.get("meta_hoje", db.META_DIARIA_MINUTOS))
     perc_meta = round((minutos_hoje / meta_hoje) * 100.0, 1) if meta_hoje > 0 else 0.0
+    termometro = db.calcular_termometro_aprovacao(cloud=cloud)
+    rev_q_pend = db.listar_revisoes_questoes(apenas_pendentes=True, cloud=cloud)
+
+    if rev_q_pend:
+        cr1, cr2 = st.columns([3.0, 1.2], vertical_alignment="center")
+        with cr1:
+            st.warning(
+                f"🧠 **Revisão Espaçada:** Você tem **{len(rev_q_pend)} questão(ões)** erradas anteriormente "
+                "agendadas para revisar hoje e blindar sua memória!"
+            )
+        with cr2:
+            if st.button("🧠 Revisar Agora", type="primary", width="stretch", key="dash_btn_rev_esp"):
+                st.session_state["nav_secao"] = "🎮 Arena & Revisão"
+                st.rerun()
+
+    with st.expander(
+        f"🎯 Termômetro de Prontidão PC-SP: {termometro['indice']:.1f}% — {termometro['nivel_texto']}",
+        expanded=False,
+    ):
+        st.progress(min(1.0, termometro["indice"] / 100.0))
+        ct1, ct2, ct3 = st.columns(3)
+        ct1.metric("🎯 Média de Acertos", f"{termometro['taxa_acerto']:.1f}%", "Meta: 60%+")
+        ct2.metric("🎓 Sala de Aula", f"{termometro['sala_perc']:.1f}%", "116 aulas")
+        ct3.metric("📋 Edital Verticalizado", f"{termometro['edital_perc']:.1f}%", "Tópicos")
+
+        st.markdown("**📅 Ciclo Semanal Personalizado (Gerado pelos seus Pontos Fracos):**")
+        ciclo = db.gerar_ciclo_semanal(cloud=cloud)
+        df_ciclo = pd.DataFrame(ciclo).rename(
+            columns={
+                "dia": "Dia",
+                "meta_min": "Meta (min)",
+                "foco_principal": "Foco Principal",
+                "foco_secundario": "Foco Secundário",
+                "min_teoria": "Teoria (min)",
+                "min_questoes": "Questões (min)",
+                "min_revisao": "Revisão (min)",
+            }
+        )
+        st.dataframe(df_ciclo, width="stretch", hide_index=True)
 
     # Chefão da Semana (Operação Vunesp)
     boss_cls = "boss-defeated" if chefe["derrotado"] else ""
@@ -2249,7 +2289,7 @@ def render_revisao_espacada(cloud: dict[str, Any] | None = None) -> None:
 
     if not pendentes:
         st.success(
-            "🎉 Nenhuma revisão pendente para hoje!Continue errando menos ou pratique na Arena para alimentar sua memória de longo prazo."
+            "🎉 Nenhuma revisão pendente para hoje! Continue errando menos ou pratique na Arena para alimentar sua memória de longo prazo."
         )
         return
 
@@ -2467,6 +2507,18 @@ def render_prova_escrita(cloud: dict[str, Any] | None = None) -> None:
 
     if st.session_state.get(f"pe_show_{qid}", False):
         st.markdown("---")
+        kw = pe.analisar_palavras_chave_resposta(q, resposta_txt)
+        if resposta_txt.strip():
+            st.info(
+                f"🔍 **Detector de Termos Jurídicos:** Você citou **{len(kw['encontradas'])}** "
+                f"termo(s)-chave ({kw['percentual_termos']:.0f}%): "
+                f"{', '.join(kw['encontradas']) if kw['encontradas'] else 'nenhum ainda'}."
+                + (
+                    f" • **Faltaram:** {', '.join(kw['faltantes'])}"
+                    if kw["faltantes"]
+                    else " • 🎉 Cobriu todos os termos essenciais!"
+                )
+            )
         st.success(f"📜 **Espelho Oficial de Correção:**\n\n{q['espelho_correcao']}")
         st.markdown("**✅ Checklist de Autoavaliação (marque os pontos que você acertou):**")
         marcados: list[bool] = []
@@ -2496,6 +2548,88 @@ def render_prova_escrita(cloud: dict[str, Any] | None = None) -> None:
                 f"✍️ Prova Escrita '{q['titulo']}' registrada! Nota {res_d['nota']}/100 • +{q['tempo_min'] * 2} XP!"
             )
             st.rerun()
+
+
+def render_flashcards(cloud: dict[str, Any] | None = None) -> None:
+    """Modo Flashcards PC-SP para memorização rápida de prazos, súmulas e pegadinhas."""
+    st.subheader("⚡ Flashcards PC-SP — Memorização Relâmpago")
+    st.caption(
+        "Treine prazos do Inquérito, Lei Seca, Crase, Atalhos de Informática e RLM. "
+        "Clique em **Virar Cartão** para conferir a resposta e o macete da Vunesp."
+    )
+
+    cf1, cf2 = st.columns([1.4, 1.0], vertical_alignment="bottom")
+    with cf1:
+        mat_fc = st.selectbox("Matéria dos Cartões", options=fc.listar_materias_flashcards(), key="fc_mat_sel")
+    with cf2:
+        if st.button("🔀 Embaralhar Cartões", type="primary", width="stretch", key="btn_fc_shuffle"):
+            st.session_state["fc_lista"] = fc.sortear_flashcards(materia=mat_fc)
+            st.session_state["fc_idx"] = 0
+            st.session_state["fc_virado"] = False
+            st.session_state["fc_acertos"] = 0
+            st.rerun()
+
+    if "fc_lista" not in st.session_state or st.session_state.get("fc_mat_last") != mat_fc:
+        st.session_state["fc_lista"] = fc.sortear_flashcards(materia=mat_fc)
+        st.session_state["fc_mat_last"] = mat_fc
+        st.session_state["fc_idx"] = 0
+        st.session_state["fc_virado"] = False
+        st.session_state["fc_acertos"] = 0
+
+    lista = st.session_state["fc_lista"]
+    if not lista:
+        st.info("Nenhum flashcard encontrado para esta matéria.")
+        return
+
+    idx = int(st.session_state.get("fc_idx", 0))
+    if idx >= len(lista):
+        ac_fc = int(st.session_state.get("fc_acertos", 0))
+        st.success(f"🏁 **Baralho Concluído!** Você dominou **{ac_fc}/{len(lista)}** cartões!")
+        if st.button("🔁 Recomeçar Baralho", type="primary", key="btn_fc_restart"):
+            st.session_state["fc_lista"] = fc.sortear_flashcards(materia=mat_fc)
+            st.session_state["fc_idx"] = 0
+            st.session_state["fc_virado"] = False
+            st.session_state["fc_acertos"] = 0
+            st.rerun()
+        return
+
+    card = lista[idx]
+    st.progress(min(1.0, idx / float(len(lista))), text=f"Cartão {idx + 1} de {len(lista)} • {card['materia']}")
+    st.markdown(
+        f"""
+        <div class="arena-card" style="text-align:center; padding: 1.5rem 1.2rem;">
+            <div style="font-size:0.8rem; color:#94A3B8; font-weight:700; margin-bottom:0.6rem;">
+                ⚡ FLASHCARD • {card['materia'].upper()}
+            </div>
+            <div style="font-size:1.12rem; color:#F8FAFC; font-weight:600; line-height:1.45;">
+                {card['frente']}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if not st.session_state.get("fc_virado", False):
+        if st.button("🔄 Virar Cartão (Ver Resposta)", type="primary", width="stretch", key=f"fc_flip_{idx}"):
+            st.session_state["fc_virado"] = True
+            st.rerun()
+    else:
+        st.success(f"📜 **Resposta:** {card['verso']}")
+        st.info(f"🎯 **Macete Vunesp:** {card['macete']}")
+        b1, b2 = st.columns(2)
+        with b1:
+            if st.button("✅ Dominei (+5 XP)", type="primary", width="stretch", key=f"fc_ok_{idx}"):
+                mat_app = arena.MAPA_MATERIA_APP.get(card["materia"], card["materia"])
+                db.registrar_questoes(materia=mat_app, total_feitas=1, acertos=1, cloud=cloud)
+                st.session_state["fc_acertos"] = int(st.session_state.get("fc_acertos", 0)) + 1
+                st.session_state["fc_idx"] = idx + 1
+                st.session_state["fc_virado"] = False
+                st.rerun()
+        with b2:
+            if st.button("🔄 Preciso Revisar", width="stretch", key=f"fc_err_{idx}"):
+                st.session_state["fc_idx"] = idx + 1
+                st.session_state["fc_virado"] = False
+                st.rerun()
 
 
 def render_sala_de_aula(g: dict, cloud: dict[str, Any] | None = None) -> None:
@@ -2893,6 +3027,10 @@ def main() -> None:
 
     with st.sidebar:
         st.markdown("### 🧭 Navegação")
+        st.caption(
+            f"{gamificacao['icone_patente']} **{gamificacao['patente']}** • "
+            f"⚡ {gamificacao['xp_total']} XP • 🪙 {gamificacao['moedas_saldo']}"
+        )
         st.radio(
             "Ir para:",
             options=secoes,
@@ -2919,11 +3057,15 @@ def main() -> None:
     elif secao_atual == "🗺️ Cronograma (Trilhas)":
         render_trilhas(gamificacao, cloud=cloud)
     elif secao_atual == "🎮 Arena & Revisão":
-        sub_ar, sub_rev = st.tabs(["🎮 Arena Vunesp (PDFs)", "🧠 Revisão Espaçada do Dia"])
+        sub_ar, sub_rev, sub_fc = st.tabs(
+            ["🎮 Arena Vunesp (PDFs)", "🧠 Revisão Espaçada do Dia", "⚡ Flashcards PC-SP"]
+        )
         with sub_ar:
             render_arena_gamificada(cloud=cloud)
         with sub_rev:
             render_revisao_espacada(cloud=cloud)
+        with sub_fc:
+            render_flashcards(cloud=cloud)
     elif secao_atual == "📝 Simulados & Discursiva":
         sub_sg, sub_ls, sub_pe = st.tabs(
             ["🏆 Simulado Geral (80q)", "⚖️ Simulado Lei Seca", "✍️ Prova Escrita (Discursiva)"]
