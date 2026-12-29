@@ -17,13 +17,14 @@ import arena_gamificada as arena
 import banco_questoes as bq
 import database as db
 import mascote
+import sala_de_aula as sala
 import supabase_client as sb
 import trilhas_pcsp as tr
 
 # Auto-cura de cache de módulos no hot-reload do Streamlit Cloud
 if not hasattr(sb, "invalidar_cache"):
     sb = importlib.reload(sb)
-if not hasattr(db, "EDITAL_PCSP_TOPICOS") or not hasattr(db, "alternar_tarefa_trilha"):
+if not hasattr(db, "EDITAL_PCSP_TOPICOS") or not hasattr(db, "alternar_aula_sala"):
     db = importlib.reload(db)
 if not hasattr(mascote, "render_som_alerta_html"):
     mascote = importlib.reload(mascote)
@@ -33,6 +34,8 @@ if not hasattr(tr, "MARCOS_PREMIOS_TRILHAS"):
     tr = importlib.reload(tr)
 if not hasattr(arena, "sortear_desafio_arena"):
     arena = importlib.reload(arena)
+if not hasattr(sala, "calcular_resumo_sala"):
+    sala = importlib.reload(sala)
 
 render_inspetor_caramelo_html = mascote.render_inspetor_caramelo_html
 render_som_alerta_html = mascote.render_som_alerta_html
@@ -2201,6 +2204,98 @@ def render_trilhas(g: dict, cloud: dict[str, Any] | None = None) -> None:
                     st.toast(f"Timer preparado com {tar['materia_app']}!", icon="⏱️")
 
 
+def render_sala_de_aula(g: dict, cloud: dict[str, Any] | None = None) -> None:
+    """Aba Sala de Aula — 116 aulas estruturadas por matéria a partir da pasta conteudo."""
+    resumo = g.get("sala_resumo") or db.obter_progresso_sala(cloud=cloud)
+    st.subheader(
+        f"🎓 Sala de Aula PC-SP — {resumo['concluidas_qtd']}/{resumo['total_aulas']} aulas concluídas ({resumo['percentual_geral']:.1f}%)"
+    )
+    st.caption(
+        f"Roteiro completo de aulas organizado a partir dos seus **116 materiais**. "
+        f"Cada aula concluída rende **+{sala.XP_POR_AULA} XP** e **+{sala.MOEDAS_POR_AULA} 🪙 Moedas Táticas**."
+    )
+    st.progress(
+        min(1.0, resumo["percentual_geral"] / 100.0),
+        text=f"Progresso na Sala de Aula: {resumo['percentual_geral']:.1f}% ({resumo['concluidas_qtd']} de {resumo['total_aulas']} aulas)",
+    )
+
+    blocos = resumo["por_materia"]
+    if not blocos:
+        st.info("Nenhuma aula encontrada em `sala_de_aula_data.json`.")
+        return
+
+    st.markdown("")
+    labels_mat = [
+        f"{'✅' if b['percentual'] >= 100 else '📘'} {b['materia']} ({b['concluidas']}/{b['total']} • {b['percentual']:.0f}%)"
+        for b in blocos
+    ]
+    cs1, cs2 = st.columns([1.35, 1.0])
+    with cs1:
+        idx_mat = st.selectbox(
+            "Escolha a Matéria",
+            options=list(range(len(blocos))),
+            format_func=lambda i: labels_mat[i],
+            key="sala_sel_mat",
+        )
+    with cs2:
+        busca_aula = st.text_input(
+            "Buscar assunto ou aula",
+            placeholder="Ex.: Inquérito, Crase, Excel, Improbidade...",
+            key="sala_busca_in",
+        ).strip().lower()
+
+    bloco_atual = blocos[idx_mat]
+    st.info(f"🐕 **Orientação do Inspetor Caramelo ({bloco_atual['materia']}):** {bloco_atual['dica']}")
+    st.progress(min(1.0, bloco_atual["percentual"] / 100.0))
+
+    aulas_filtradas = [
+        a
+        for a in bloco_atual["aulas"]
+        if not busca_aula
+        or busca_aula in a["titulo"].lower()
+        or any(busca_aula in t.lower() for t in a["topicos"])
+    ]
+    if not aulas_filtradas:
+        st.warning("Nenhuma aula encontrada com esse filtro.")
+        return
+
+    for idx_a, aula in enumerate(aulas_filtradas):
+        aid = aula["id"]
+        status_ic = "✅" if aula["concluida"] else "📖"
+        pags_txt = f" • {aula['paginas']} págs." if aula.get("paginas") else ""
+        exp_title = f"{status_ic} Aula {aula['ordem']:02d} — {aula['titulo']}{pags_txt}"
+        with st.expander(exp_title, expanded=(idx_a == 0 and not busca_aula)):
+            st.markdown("**📌 Tópicos desta aula:**")
+            for top in aula["topicos"]:
+                st.markdown(f"- {top}")
+
+            ca_1, ca_2, ca_3 = st.columns(3)
+            with ca_1:
+                lbl_ok = "↩️ Desmarcar Aula" if aula["concluida"] else "✅ Concluir Aula (+15 XP)"
+                btn_type = "secondary" if aula["concluida"] else "primary"
+                if st.button(lbl_ok, type=btn_type, width="stretch", key=f"sala_ok_{aid}"):
+                    db.alternar_aula_sala(aid, concluida=not aula["concluida"], cloud=cloud)
+                    if not aula["concluida"]:
+                        st.toast(f"🎓 Aula '{aula['titulo']}' concluída! +15 XP e +5 🪙!", icon="✅")
+                    st.rerun()
+            with ca_2:
+                if st.button("⏱️ Estudar no Timer", width="stretch", key=f"sala_tm_{aid}"):
+                    st.session_state["timer_materia"] = aula["materia_app"]
+                    st.session_state["timer_topico"] = aula["titulo"]
+                    st.toast(
+                        f"Timer preparado com {aula['materia_app']} — {aula['titulo']}!",
+                        icon="⏱️",
+                    )
+            with ca_3:
+                if st.button("🧠 Agendar Revisões", width="stretch", key=f"sala_rev_{aid}"):
+                    db.agendar_revisoes_sessao(
+                        materia=aula["materia_app"],
+                        topico=aula["titulo"],
+                        cloud=cloud,
+                    )
+                    st.toast(f"Revisões 24h/7d/30d agendadas para '{aula['titulo']}'!", icon="🧠")
+
+
 def render_edital(cloud: dict[str, Any] | None = None) -> None:
     edital = db.obter_progresso_edital(cloud=cloud)
     st.subheader(
@@ -2428,9 +2523,10 @@ def main() -> None:
 
     render_game_hud(gamificacao, cloud=cloud)
 
-    tab_dash, tab_trilhas, tab_arena, tab_foco, tab_questoes, tab_simulado, tab_edital, tab_conquistas = st.tabs(
+    tab_dash, tab_sala, tab_trilhas, tab_arena, tab_foco, tab_questoes, tab_simulado, tab_edital, tab_conquistas = st.tabs(
         [
             "📊 Dashboard & Chefe",
+            "🎓 Sala de Aula",
             "🗺️ Cronograma (Trilhas)",
             "🎮 Arena Vunesp (PDFs)",
             "⏱️ Foco (Timer)",
@@ -2443,6 +2539,9 @@ def main() -> None:
 
     with tab_dash:
         render_dashboard(gamificacao, cloud=cloud)
+
+    with tab_sala:
+        render_sala_de_aula(gamificacao, cloud=cloud)
 
     with tab_trilhas:
         render_trilhas(gamificacao, cloud=cloud)
