@@ -1672,8 +1672,8 @@ def render_arena_gamificada(cloud: dict[str, Any] | None = None) -> None:
     total_banco = len(arena.carregar_questoes_conteudo())
     st.subheader(f"🎮 Arena Vunesp — Desafio dos PDFs ({total_banco} questões reais)")
     st.caption(
-        "Questões extraídas diretamente das suas apostilas da pasta `conteudo` com **Combo multiplicador (até 3x)**, "
-        "animações de acerto/erro, som de vitória e comentários dos professores."
+        "Questões no padrão da banca Vunesp para PC-SP com **Combo multiplicador (até 3x)**, "
+        "animações de acerto/erro, som de vitória e comentários objetivos do Inspetor Caramelo."
     )
 
     if total_banco == 0:
@@ -1859,7 +1859,7 @@ def render_arena_gamificada(cloud: dict[str, Any] | None = None) -> None:
                 f"mas o gabarito oficial é **{q['correta']}** (Combo zerado)."
             )
 
-        st.info(f"👨‍🏫 **Comentário do Professor:** {q['comentario']}")
+        st.info(f"🐕 **Bizu do Inspetor Caramelo:** {q['comentario']}")
 
         c_n1, c_n2 = st.columns([0.55, 0.45])
         with c_n1:
