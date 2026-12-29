@@ -1688,7 +1688,7 @@ def render_arena_gamificada(cloud: dict[str, Any] | None = None) -> None:
     with ca1:
         mat_ar = st.selectbox("Matéria da Arena", options=materias_arena, key="arena_mat_sel")
     with ca2:
-        qtd_ar = st.selectbox("Questões", options=[5, 10, 15, 20], index=1, key="arena_qtd_sel")
+        qtd_ar = st.selectbox("Questões", options=[5, 10, 15, 20, 30, 50], index=1, key="arena_qtd_sel")
     with ca3:
         so_vunesp = st.checkbox("🏛️ Priorizar VUNESP", value=True, key="arena_only_vunesp")
     with ca4:
