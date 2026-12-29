@@ -17,14 +17,16 @@ import arena_gamificada as arena
 import banco_questoes as bq
 import database as db
 import mascote
+import prova_escrita as pe
 import sala_de_aula as sala
+import simulado_geral as sg
 import supabase_client as sb
 import trilhas_pcsp as tr
 
 # Auto-cura de cache de módulos no hot-reload do Streamlit Cloud
 if not hasattr(sb, "invalidar_cache"):
     sb = importlib.reload(sb)
-if not hasattr(db, "EDITAL_PCSP_TOPICOS") or not hasattr(db, "alternar_aula_sala"):
+if not hasattr(db, "EDITAL_PCSP_TOPICOS") or not hasattr(db, "enfileirar_questao_revisao"):
     db = importlib.reload(db)
 if not hasattr(mascote, "render_som_alerta_html"):
     mascote = importlib.reload(mascote)
@@ -32,7 +34,8 @@ if not hasattr(bq, "QUESTOES_LEI_SECA"):
     bq = importlib.reload(bq)
 if not hasattr(tr, "MARCOS_PREMIOS_TRILHAS"):
     tr = importlib.reload(tr)
-if not hasattr(arena, "sortear_desafio_arena"):
+if not hasattr(arena, "sortear_desafio_por_aula"):
+    arena = importlib.reload(arena)
     arena = importlib.reload(arena)
 if not hasattr(sala, "calcular_resumo_sala"):
     sala = importlib.reload(sala)
@@ -1840,6 +1843,16 @@ def render_arena_gamificada(cloud: dict[str, Any] | None = None) -> None:
                     _disparar_som("conclusao")
                 else:
                     st.session_state["arena_combo"] = 0
+                    db.enfileirar_questao_revisao(
+                        qid=f"ar_{q['id']}",
+                        fonte="arena",
+                        materia=m_app,
+                        enunciado=q["enunciado"],
+                        alternativas=q["alternativas"],
+                        correta=q["correta"],
+                        explicacao=q.get("comentario", ""),
+                        cloud=cloud,
+                    )
                     _disparar_som("pausa")
                 st.rerun()
     else:
@@ -1969,6 +1982,19 @@ def render_simulado_lei_seca(cloud: dict[str, Any] | None = None) -> None:
             st.info(f"📜 **Lei Seca:** {q['artigo_literal']}\n\n🎯 **Pegadinha Vunesp:** {q['pegadinha']}")
 
             if not acertou:
+                rev_set = st.session_state.setdefault("sim_rev_enqueued", set())
+                if qid not in rev_set:
+                    db.enfileirar_questao_revisao(
+                        qid=f"ls_{qid}",
+                        fonte="lei_seca",
+                        materia=q["materia"],
+                        enunciado=q["enunciado"],
+                        alternativas=q["alternativas"],
+                        correta=q["correta"],
+                        explicacao=f"{q['artigo_literal']} | {q['pegadinha']}",
+                        cloud=cloud,
+                    )
+                    rev_set.add(qid)
                 erros_salvos = st.session_state.get("sim_erros_salvos", set())
                 if qid in erros_salvos:
                     st.caption("📓 Já enviado ao seu Caderno de Erros!")
@@ -2204,9 +2230,278 @@ def render_trilhas(g: dict, cloud: dict[str, Any] | None = None) -> None:
                     st.toast(f"Timer preparado com {tar['materia_app']}!", icon="⏱️")
 
 
+def render_revisao_espacada(cloud: dict[str, Any] | None = None) -> None:
+    """Fila de Revisão Espaçada Automática (1d -> 7d -> 15d -> 30d) com questões erradas."""
+    pendentes = db.listar_revisoes_questoes(apenas_pendentes=True, cloud=cloud)
+    todas_fila = db.listar_revisoes_questoes(apenas_pendentes=False, cloud=cloud)
+
+    st.subheader(f"🧠 Revisão Espaçada do Dia ({len(pendentes)} pendente(s))")
+    st.caption(
+        "Toda questão que você erra na **Arena**, no **Simulado Lei Seca** ou no **Simulado Geral** "
+        "entra automaticamente aqui nos intervalos **1d → 7d → 15d → 30d**. Acertou na revisão, avança o ciclo e ganha XP!"
+    )
+
+    c_r1, c_r2, c_r3 = st.columns(3)
+    c_r1.metric("📌 Pendentes Hoje", len(pendentes))
+    c_r2.metric("📚 Total na Fila", len(todas_fila))
+    dominadas = sum(1 for item in todas_fila if item["etapa_dias"] >= 15)
+    c_r3.metric("🏅 Consolidadas (15d+)", dominadas)
+
+    if not pendentes:
+        st.success(
+            "🎉 Nenhuma revisão pendente para hoje!Continue errando menos ou pratique na Arena para alimentar sua memória de longo prazo."
+        )
+        return
+
+    item = pendentes[0]
+    st.markdown("---")
+    st.info(
+        f"**Matéria:** {item['materia']} • **Ciclo atual:** {item['etapa_dias']} dia(s) • "
+        f"**Acertos seguidos:** {item['acertos_seguidos']}"
+    )
+    st.markdown(f"**{item['enunciado']}**")
+
+    opcoes = [f"{letra}) {txt}" for letra, txt in (item.get("alternativas") or {}).items()]
+    escolha = st.radio(
+        "Sua resposta na revisão:",
+        options=opcoes,
+        index=None,
+        key=f"rev_radio_{item['id']}_{item['etapa_dias']}",
+    )
+    if st.button("✅ Conferir Revisão", type="primary", width="stretch", key=f"btn_rev_ok_{item['id']}"):
+        if not escolha:
+            st.warning("Selecione uma alternativa antes de conferir.")
+        else:
+            letra = escolha.split(")", 1)[0]
+            acertou = letra == item["correta"]
+            res = db.registrar_resposta_revisao(item["id"], acertou=acertou, cloud=cloud)
+            if acertou:
+                st.toast(
+                    f"🧠 Acertou! Próxima revisão em {res['etapa_dias']} dias ({res['proxima_revisao']}). +5 XP!",
+                    icon="✅",
+                )
+            else:
+                st.toast(
+                    f"🔄 Errou na revisão (gabarito {item['correta']}). Ciclo reiniciado para amanhã (1 dia)!",
+                    icon="⚠️",
+                )
+            if item.get("explicacao"):
+                st.session_state["ultima_explicacao_rev"] = (
+                    acertou,
+                    item["correta"],
+                    item["explicacao"],
+                )
+            st.rerun()
+
+    if "ultima_explicacao_rev" in st.session_state:
+        ok_u, gab_u, exp_u = st.session_state.pop("ultima_explicacao_rev")
+        if ok_u:
+            st.success(f"✅ Última revisão correta (Gabarito {gab_u})! {exp_u}")
+        else:
+            st.error(f"❌ Gabarito da última revisão: **{gab_u}** — {exp_u}")
+
+
+def render_simulado_geral(cloud: dict[str, Any] | None = None) -> None:
+    """Simulado Geral Oficial PC-SP (80 questões cronometradas, gabarito ao final e nota de corte)."""
+    st.subheader("🏆 Simulado Geral Oficial PC-SP (Padrão Vunesp)")
+    st.caption(
+        "Prova completa proporcional ao edital (Português, Direito, Criminologia, Informática e RLM) "
+        "com **cronômetro regressivo**, comparação com **nota de corte (60%)** e envio automático dos erros para a Revisão Espaçada."
+    )
+
+    cs1, cs2 = st.columns([1.2, 1.0], vertical_alignment="bottom")
+    with cs1:
+        qtd_sg = st.selectbox(
+            "Tamanho do Simulado",
+            options=[80, 40, 20],
+            index=0,
+            format_func=lambda n: f"{n} questões ({'4h00 - Oficial' if n == 80 else ('2h00 - Meio Turno' if n == 40 else '1h00 - Express')})",
+            key="sg_qtd_sel",
+        )
+    with cs2:
+        if st.button("🚀 Iniciar Novo Simulado Geral", type="primary", width="stretch", key="btn_sg_start"):
+            qs = sg.montar_simulado_geral(total_questoes=int(qtd_sg))
+            dur_seg = int(round((int(qtd_sg) / 80.0) * sg.DURACAO_PADRAO_MINUTOS * 60))
+            st.session_state["sg_questoes"] = qs
+            st.session_state["sg_inicio_ts"] = time.time()
+            st.session_state["sg_duracao_seg"] = dur_seg
+            st.session_state["sg_finalizado"] = False
+            st.session_state["sg_salvo"] = False
+            st.session_state["sg_respostas"] = {}
+            st.rerun()
+
+    if "sg_questoes" not in st.session_state:
+        st.info("Clique em **🚀 Iniciar Novo Simulado Geral** acima para gerar sua prova cronometrada.")
+        return
+
+    questoes = st.session_state["sg_questoes"]
+    finalizado = bool(st.session_state.get("sg_finalizado", False))
+    inicio_ts = float(st.session_state.get("sg_inicio_ts", time.time()))
+    duracao_seg = int(st.session_state.get("sg_duracao_seg", 14400))
+    restante = max(0, duracao_seg - int(time.time() - inicio_ts))
+    hrs, rem = divmod(restante, 3600)
+    mins, segs = divmod(rem, 60)
+
+    c_m1, c_m2, c_m3 = st.columns(3)
+    c_m1.metric("📝 Questões na Prova", len(questoes))
+    c_m2.metric("⏳ Tempo Restante", f"{hrs:02d}:{mins:02d}:{segs:02d}" if not finalizado else "Encerrada")
+    respostas: dict[str, str | None] = st.session_state.setdefault("sg_respostas", {})
+    respondidas_qtd = sum(1 for q in questoes if respostas.get(q["id"]))
+    c_m3.metric("✍️ Respondidas", f"{respondidas_qtd}/{len(questoes)}")
+
+    if not finalizado:
+        blocos_disp = ["Todas", *sorted({q.get("bloco_edital", q["materia_app"]) for q in questoes})]
+        bloco_filtro = st.selectbox("Filtrar por Bloco da Prova", options=blocos_disp, key="sg_bloco_flt")
+        for idx_q, q in enumerate(questoes, start=1):
+            bloco_q = q.get("bloco_edital", q["materia_app"])
+            if bloco_filtro != "Todas" and bloco_q != bloco_filtro:
+                continue
+            qid = q["id"]
+            st.markdown(f"**{idx_q:02d}. [{bloco_q} • {q['materia']}]** {q['enunciado']}")
+            opcoes = [f"{letra}) {txt}" for letra, txt in q["alternativas"].items()]
+            atual_letra = respostas.get(qid)
+            idx_op = next((i for i, o in enumerate(opcoes) if o.startswith(f"{atual_letra})")), None)
+            esc = st.radio(
+                f"Resposta questão {idx_q}",
+                options=opcoes,
+                index=idx_op,
+                key=f"sg_rad_{qid}",
+                label_visibility="collapsed",
+            )
+            respostas[qid] = esc.split(")", 1)[0] if esc else None
+            st.markdown("---")
+
+        if st.button("🏁 Entregar Prova e Ver Nota de Corte", type="primary", width="stretch", key="btn_sg_finish"):
+            st.session_state["sg_finalizado"] = True
+            av = sg.avaliar_simulado_geral(questoes, respostas)
+            for err in av["erradas"]:
+                db.enfileirar_questao_revisao(
+                    qid=err["id"],
+                    fonte="simulado_geral",
+                    materia=err.get("materia_app", err["materia"]),
+                    enunciado=err["enunciado"],
+                    alternativas=err["alternativas"],
+                    correta=err["correta"],
+                    explicacao=err.get("explicacao", ""),
+                    cloud=cloud,
+                )
+            st.rerun()
+    else:
+        av = sg.avaliar_simulado_geral(questoes, respostas)
+        if av["aprovado_corte"]:
+            st.success(
+                f"🎉 **APROVADO NA NOTA DE CORTE!** Você acertou **{av['acertos']}/{av['total']} ({av['percentual']:.1f}%)** "
+                f"(Corte: {av['nota_corte']:.0f}%). Todas as erradas já foram para a **Revisão Espaçada**!"
+            )
+        else:
+            st.warning(
+                f"📊 **Resultado Final:** **{av['acertos']}/{av['total']} ({av['percentual']:.1f}%)** "
+                f"(Meta de corte: {av['nota_corte']:.0f}%). As {len(av['erradas'])} questões erradas já entraram na **Revisão Espaçada**!"
+            )
+
+        st.markdown("**📈 Desempenho por Bloco:**")
+        cols_b = st.columns(min(5, max(1, len(av["blocos"]))))
+        for i_b, b in enumerate(av["blocos"]):
+            with cols_b[i_b % len(cols_b)]:
+                st.metric(b["bloco"], f"{b['percentual']:.0f}%", f"{b['acertos']}/{b['total']}")
+
+        if not st.session_state.get("sg_salvo", False):
+            if st.button(
+                f"💾 Salvar Simulado no Histórico (+{av['xp_potencial']} XP)",
+                type="primary",
+                width="stretch",
+                key="btn_sg_save",
+            ):
+                for mat_app, (tot_m, ac_m) in av["por_materia_app"].items():
+                    db.registrar_questoes(materia=mat_app, total_feitas=tot_m, acertos=ac_m, cloud=cloud)
+                st.session_state["sg_salvo"] = True
+                st.session_state["celebrar_xp"] = (
+                    f"🏆 Simulado Geral salvo! {av['acertos']}/{av['total']} ({av['percentual']:.1f}%)"
+                )
+                st.rerun()
+        else:
+            st.caption("✅ Simulado Geral já contabilizado no seu histórico, gráficos e Chefão da Semana!")
+
+        with st.expander(f"🔎 Gabarito Comentado das Questões Erradas ({len(av['erradas'])})"):
+            for err in av["erradas"]:
+                st.error(
+                    f"**[{err['materia']}]** {err['enunciado']}\n\n"
+                    f"Você marcou: **{err['marcada']}** • Gabarito: **{err['correta']}**"
+                )
+                if err.get("explicacao"):
+                    st.info(err["explicacao"])
+                st.markdown("---")
+
+
+def render_prova_escrita(cloud: dict[str, Any] | None = None) -> None:
+    """Treino de Prova Escrita / Discursiva no padrão Vunesp para Investigador e Escrivão."""
+    st.subheader("✍️ Treino de Prova Escrita / Discursiva (Vunesp)")
+    st.caption(
+        "Pratique questões dissertativas de Investigador e Escrivão, cronometre sua redação jurídica, "
+        "compare com o **Espelho de Correção** e faça sua autoavaliação por critérios para ganhar XP."
+    )
+
+    lista_d = pe.listar_discursivas()
+    labels_d = [f"{d['materia']} — {d['titulo']} ({d['tempo_min']} min)" for d in lista_d]
+    idx_d = st.selectbox(
+        "Escolha a Questão Discursiva",
+        options=list(range(len(lista_d))),
+        format_func=lambda i: labels_d[i],
+        key="pe_sel_idx",
+    )
+    q = lista_d[idx_d]
+    qid = q["id"]
+
+    st.info(f"📋 **Cargo:** {q['cargo']} • **Matéria:** {q['materia']} • **Tempo sugerido:** {q['tempo_min']} min")
+    st.markdown(q["enunciado"])
+
+    resposta_txt = st.text_area(
+        "Escreva sua resposta fundamentada:",
+        height=210,
+        placeholder="Estruture em tópicos (a, b, c...) citando o artigo de lei e a tese jurídica com objetividade...",
+        key=f"pe_txt_{qid}",
+    )
+
+    if st.button("🔎 Revelar Espelho de Correção", type="primary", key=f"btn_pe_esp_{qid}"):
+        st.session_state[f"pe_show_{qid}"] = True
+
+    if st.session_state.get(f"pe_show_{qid}", False):
+        st.markdown("---")
+        st.success(f"📜 **Espelho Oficial de Correção:**\n\n{q['espelho_correcao']}")
+        st.markdown("**✅ Checklist de Autoavaliação (marque os pontos que você acertou):**")
+        marcados: list[bool] = []
+        for idx_c, (desc_c, peso_c) in enumerate(q["criterios"]):
+            marcados.append(
+                st.checkbox(f"{desc_c} ({peso_c} pts)", key=f"pe_chk_{qid}_{idx_c}")
+            )
+
+        res_d = pe.calcular_nota_discursiva(q, marcados)
+        st.metric("Nota na Autoavaliação", f"{res_d['nota']}/100", "Aprovado (60+)" if res_d["aprovado"] else "Abaixo de 60")
+
+        if st.button(
+            f"💾 Registrar Treino Discursivo (+{res_d['xp']} XP)",
+            type="primary",
+            width="stretch",
+            disabled=not resposta_txt.strip(),
+            key=f"btn_pe_save_{qid}",
+        ):
+            db.registrar_sessao(
+                materia=q["materia"],
+                duracao_minutos=int(q["tempo_min"]),
+                tipo_sessao="Normal",
+                concluida=True,
+                cloud=cloud,
+            )
+            st.session_state["celebrar_xp"] = (
+                f"✍️ Prova Escrita '{q['titulo']}' registrada! Nota {res_d['nota']}/100 • +{q['tempo_min'] * 2} XP!"
+            )
+            st.rerun()
+
+
 def render_sala_de_aula(g: dict, cloud: dict[str, Any] | None = None) -> None:
-    """Aba Sala de Aula — 116 aulas estruturadas por matéria a partir da pasta conteudo."""
+    """Aba Sala de Aula — 116 aulas estruturadas por matéria, busca global, anotações e Arena integrada."""
     resumo = g.get("sala_resumo") or db.obter_progresso_sala(cloud=cloud)
+    anotacoes = db.obter_anotacoes_aulas(cloud=cloud)
     st.subheader(
         f"🎓 Sala de Aula PC-SP — {resumo['concluidas_qtd']}/{resumo['total_aulas']} aulas concluídas ({resumo['percentual_geral']:.1f}%)"
     )
@@ -2229,7 +2524,7 @@ def render_sala_de_aula(g: dict, cloud: dict[str, Any] | None = None) -> None:
         f"{'✅' if b['percentual'] >= 100 else '📘'} {b['materia']} ({b['concluidas']}/{b['total']} • {b['percentual']:.0f}%)"
         for b in blocos
     ]
-    cs1, cs2 = st.columns([1.35, 1.0])
+    cs1, cs2 = st.columns([1.25, 1.0])
     with cs1:
         idx_mat = st.selectbox(
             "Escolha a Matéria",
@@ -2239,22 +2534,28 @@ def render_sala_de_aula(g: dict, cloud: dict[str, Any] | None = None) -> None:
         )
     with cs2:
         busca_aula = st.text_input(
-            "Buscar assunto ou aula",
+            "🔎 Busca Global nas 116 aulas",
             placeholder="Ex.: Inquérito, Crase, Excel, Improbidade...",
             key="sala_busca_in",
         ).strip().lower()
 
     bloco_atual = blocos[idx_mat]
-    st.info(f"🐕 **Orientação do Inspetor Caramelo ({bloco_atual['materia']}):** {bloco_atual['dica']}")
-    st.progress(min(1.0, bloco_atual["percentual"] / 100.0))
+    if busca_aula:
+        todas_aulas = [a for b in blocos for a in b["aulas"]]
+        aulas_filtradas = [
+            a
+            for a in todas_aulas
+            if busca_aula in a["titulo"].lower()
+            or busca_aula in a["materia"].lower()
+            or busca_aula in (a.get("conteudo") or "").lower()
+            or any(busca_aula in t.lower() for t in a["topicos"])
+        ]
+        st.info(f"🔎 Encontradas **{len(aulas_filtradas)} aula(s)** em todo o curso para **'{busca_aula}'**.")
+    else:
+        st.info(f"🐕 **Orientação do Inspetor Caramelo ({bloco_atual['materia']}):** {bloco_atual['dica']}")
+        st.progress(min(1.0, bloco_atual["percentual"] / 100.0))
+        aulas_filtradas = bloco_atual["aulas"]
 
-    aulas_filtradas = [
-        a
-        for a in bloco_atual["aulas"]
-        if not busca_aula
-        or busca_aula in a["titulo"].lower()
-        or any(busca_aula in t.lower() for t in a["topicos"])
-    ]
     if not aulas_filtradas:
         st.warning("Nenhuma aula encontrada com esse filtro.")
         return
@@ -2263,7 +2564,8 @@ def render_sala_de_aula(g: dict, cloud: dict[str, Any] | None = None) -> None:
         aid = aula["id"]
         status_ic = "✅" if aula["concluida"] else "📖"
         pags_txt = f" • {aula['paginas']} págs." if aula.get("paginas") else ""
-        exp_title = f"{status_ic} Aula {aula['ordem']:02d} — {aula['titulo']}{pags_txt}"
+        mat_prefix = f"[{aula['materia']}] " if busca_aula else ""
+        exp_title = f"{status_ic} {mat_prefix}Aula {aula['ordem']:02d} — {aula['titulo']}{pags_txt}"
         with st.expander(exp_title, expanded=(idx_a == 0 and not busca_aula)):
             if aula.get("conteudo"):
                 st.markdown(aula["conteudo"])
@@ -2272,10 +2574,24 @@ def render_sala_de_aula(g: dict, cloud: dict[str, Any] | None = None) -> None:
                 for top in aula["topicos"]:
                     st.markdown(f"- {top}")
 
+            st.markdown("---")
+            nota_atual = anotacoes.get(aid, "")
+            nova_nota = st.text_area(
+                "📝 Minhas Anotações / Bizus desta Aula",
+                value=nota_atual,
+                height=90,
+                placeholder="Anote artigos importantes, prazos ou macetes desta aula...",
+                key=f"sala_nota_{aid}",
+            )
+            if st.button("💾 Salvar Anotação", key=f"sala_save_nota_{aid}"):
+                db.salvar_anotacao_aula(aid, nova_nota, cloud=cloud)
+                st.toast("📝 Anotação salva!", icon="✅")
+                st.rerun()
+
             st.markdown("")
-            ca_1, ca_2, ca_3 = st.columns(3)
+            ca_1, ca_2, ca_3, ca_4 = st.columns(4)
             with ca_1:
-                lbl_ok = "↩️ Desmarcar Aula" if aula["concluida"] else "✅ Concluir Aula (+15 XP)"
+                lbl_ok = "↩️ Desmarcar" if aula["concluida"] else "✅ Concluir (+15 XP)"
                 btn_type = "secondary" if aula["concluida"] else "primary"
                 if st.button(lbl_ok, type=btn_type, width="stretch", key=f"sala_ok_{aid}"):
                     db.alternar_aula_sala(aid, concluida=not aula["concluida"], cloud=cloud)
@@ -2283,14 +2599,38 @@ def render_sala_de_aula(g: dict, cloud: dict[str, Any] | None = None) -> None:
                         st.toast(f"🎓 Aula '{aula['titulo']}' concluída! +15 XP e +5 🪙!", icon="✅")
                     st.rerun()
             with ca_2:
+                if st.button("⚔️ Questões desta Aula", width="stretch", key=f"sala_q_{aid}"):
+                    qs_aula = arena.sortear_desafio_por_aula(
+                        arquivo_pdf=aula.get("arquivo", ""),
+                        materia=aula["materia"],
+                        quantidade=10,
+                    )
+                    if qs_aula:
+                        st.session_state["arena_questoes"] = qs_aula
+                        st.session_state["arena_idx"] = 0
+                        st.session_state["arena_combo"] = 0
+                        st.session_state["arena_max_combo"] = 0
+                        st.session_state["arena_xp"] = 0
+                        st.session_state["arena_acertos"] = 0
+                        st.session_state["arena_respondida"] = False
+                        st.session_state["arena_ultima_ok"] = None
+                        st.session_state["arena_ultima_letra"] = None
+                        st.session_state["arena_salvo"] = False
+                        st.session_state["arena_por_materia"] = {}
+                        st.session_state["arena_err_salvo"] = False
+                        st.session_state["nav_secao"] = "🎮 Arena & Revisão"
+                        st.toast(f"⚔️ {len(qs_aula)} questões de '{aula['titulo']}' carregadas na Arena!", icon="🎮")
+                        st.rerun()
+                    else:
+                        st.warning("Ainda não há questões vinculadas a esta aula.")
+            with ca_3:
                 if st.button("⏱️ Estudar no Timer", width="stretch", key=f"sala_tm_{aid}"):
                     st.session_state["timer_materia"] = aula["materia_app"]
                     st.session_state["timer_topico"] = aula["titulo"]
-                    st.toast(
-                        f"Timer preparado com {aula['materia_app']} — {aula['titulo']}!",
-                        icon="⏱️",
-                    )
-            with ca_3:
+                    st.session_state["nav_secao"] = "⏱️ Foco (Timer)"
+                    st.toast(f"Timer preparado: {aula['materia_app']} — {aula['titulo']}!", icon="⏱️")
+                    st.rerun()
+            with ca_4:
                 if st.button("🧠 Agendar Revisões", width="stretch", key=f"sala_rev_{aid}"):
                     db.agendar_revisoes_sessao(
                         materia=aula["materia_app"],
@@ -2527,45 +2867,74 @@ def main() -> None:
 
     render_game_hud(gamificacao, cloud=cloud)
 
-    tab_dash, tab_sala, tab_trilhas, tab_arena, tab_foco, tab_questoes, tab_simulado, tab_edital, tab_conquistas = st.tabs(
-        [
-            "📊 Dashboard & Chefe",
-            "🎓 Sala de Aula",
-            "🗺️ Cronograma (Trilhas)",
-            "🎮 Arena Vunesp (PDFs)",
-            "⏱️ Foco (Timer)",
-            "📝 Questões & Erros",
-            "⚖️ Simulado Lei Seca",
-            "📋 Edital PC-SP",
-            "🏆 Loja 3D & Conquistas",
-        ]
+    secoes = [
+        "📊 Dashboard & Chefe",
+        "🎓 Sala de Aula (116 Aulas)",
+        "🗺️ Cronograma (Trilhas)",
+        "🎮 Arena & Revisão",
+        "📝 Simulados & Discursiva",
+        "⏱️ Foco (Timer)",
+        "📓 Questões & Erros",
+        "📋 Edital PC-SP",
+        "🏆 Loja 3D & Conquistas",
+    ]
+    if st.session_state.get("nav_secao") not in secoes:
+        st.session_state["nav_secao"] = secoes[0]
+
+    with st.sidebar:
+        st.markdown("### 🧭 Navegação")
+        secao_side = st.radio(
+            "Ir para:",
+            options=secoes,
+            index=secoes.index(st.session_state["nav_secao"]),
+            key="nav_sidebar_radio",
+        )
+        if secao_side != st.session_state["nav_secao"]:
+            st.session_state["nav_secao"] = secao_side
+            st.rerun()
+
+    secao_top = st.selectbox(
+        "🧭 Navegação Rápida (Mobile / Desktop)",
+        options=secoes,
+        index=secoes.index(st.session_state["nav_secao"]),
+        key="nav_top_select",
     )
+    if secao_top != st.session_state["nav_secao"]:
+        st.session_state["nav_secao"] = secao_top
+        st.rerun()
 
-    with tab_dash:
+    secao_atual = st.session_state["nav_secao"]
+    st.markdown("---")
+
+    if secao_atual == "📊 Dashboard & Chefe":
         render_dashboard(gamificacao, cloud=cloud)
-
-    with tab_sala:
+    elif secao_atual == "🎓 Sala de Aula (116 Aulas)":
         render_sala_de_aula(gamificacao, cloud=cloud)
-
-    with tab_trilhas:
+    elif secao_atual == "🗺️ Cronograma (Trilhas)":
         render_trilhas(gamificacao, cloud=cloud)
-
-    with tab_arena:
-        render_arena_gamificada(cloud=cloud)
-
-    with tab_foco:
+    elif secao_atual == "🎮 Arena & Revisão":
+        sub_ar, sub_rev = st.tabs(["🎮 Arena Vunesp (PDFs)", "🧠 Revisão Espaçada do Dia"])
+        with sub_ar:
+            render_arena_gamificada(cloud=cloud)
+        with sub_rev:
+            render_revisao_espacada(cloud=cloud)
+    elif secao_atual == "📝 Simulados & Discursiva":
+        sub_sg, sub_ls, sub_pe = st.tabs(
+            ["🏆 Simulado Geral (80q)", "⚖️ Simulado Lei Seca", "✍️ Prova Escrita (Discursiva)"]
+        )
+        with sub_sg:
+            render_simulado_geral(cloud=cloud)
+        with sub_ls:
+            render_simulado_lei_seca(cloud=cloud)
+        with sub_pe:
+            render_prova_escrita(cloud=cloud)
+    elif secao_atual == "⏱️ Foco (Timer)":
         render_foco(cloud=cloud)
-
-    with tab_questoes:
+    elif secao_atual == "📓 Questões & Erros":
         render_questoes(cloud=cloud)
-
-    with tab_simulado:
-        render_simulado_lei_seca(cloud=cloud)
-
-    with tab_edital:
+    elif secao_atual == "📋 Edital PC-SP":
         render_edital(cloud=cloud)
-
-    with tab_conquistas:
+    elif secao_atual == "🏆 Loja 3D & Conquistas":
         render_conquistas(gamificacao, cloud=cloud)
 
     st.divider()
