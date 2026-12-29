@@ -5,6 +5,7 @@ from pathlib import Path
 
 import arena_gamificada as arena
 import database as db
+import flashcards_pcsp as fc
 import prova_escrita as pe
 import simulado_geral as sg
 
@@ -87,3 +88,24 @@ def test_arena_sortear_por_aula() -> None:
     qs = arena.sortear_desafio_por_aula(arquivo_pdf="inexistente.pdf", materia="Direito Penal", quantidade=5, seed=1)
     assert len(qs) == 5
     assert all(q["materia"] == "Direito Penal" for q in qs)
+
+
+def test_flashcards_ciclo_semanal_termometro_e_keywords(tmp_path: Path) -> None:
+    db_file = tmp_path / "test_novos.db"
+    db.init_db(db_file)
+    db.registrar_questoes("Direito Penal", 10, 8, db_path=db_file)
+
+    cards = fc.sortear_flashcards("Todas", seed=1)
+    assert len(cards) >= 20
+
+    ciclo = db.gerar_ciclo_semanal(db_path=db_file)
+    assert len(ciclo) == 7
+    assert all(c["min_teoria"] + c["min_questoes"] + c["min_revisao"] >= c["meta_min"] for c in ciclo)
+
+    term = db.calcular_termometro_aprovacao(db_path=db_file)
+    assert term["taxa_acerto"] == 80.0
+    assert 0.0 <= term["indice"] <= 100.0
+
+    q_disc = pe.listar_discursivas()[0]
+    kw = pe.analisar_palavras_chave_resposta(q_disc, q_disc["espelho_correcao"])
+    assert kw["percentual_termos"] >= 50.0
