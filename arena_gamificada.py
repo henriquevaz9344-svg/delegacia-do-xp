@@ -73,6 +73,27 @@ def sortear_desafio_arena(
     return pool[: max(1, min(quantidade, len(pool)))] if pool else []
 
 
+def sortear_desafio_por_aula(
+    arquivo_pdf: str,
+    materia: str,
+    quantidade: int = 10,
+    seed: int | None = None,
+) -> list[dict[str, Any]]:
+    """Sorteia questões priorizando exatamente o PDF da aula selecionada na Sala de Aula."""
+    pool = list(carregar_questoes_conteudo())
+    do_arquivo = [q for q in pool if q.get("arquivo") == arquivo_pdf]
+    rng = random.Random(seed)
+    if do_arquivo:
+        rng.shuffle(do_arquivo)
+        if len(do_arquivo) >= quantidade:
+            return do_arquivo[:quantidade]
+        usados = {q["id"] for q in do_arquivo}
+        complemento = [q for q in pool if q["materia"] == materia and q["id"] not in usados]
+        rng.shuffle(complemento)
+        return (do_arquivo + complemento)[:quantidade]
+    return sortear_desafio_arena(materia=materia, quantidade=quantidade, seed=seed)
+
+
 def calcular_multiplicador_combo(combo_atual: int) -> float:
     """Retorna multiplicador de XP baseado na sequência de acertos sem errar."""
     if combo_atual >= 5:
