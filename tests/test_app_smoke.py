@@ -23,6 +23,15 @@ def test_app_renderiza_sem_erros_com_banco_vazio(tmp_path, monkeypatch):
     assert not at.exception
     assert len(at.sidebar.radio(key="nav_sidebar_radio").options) == 9
 
+    # Testa troca de tela pelo seletor rápido e pelo menu lateral
+    at.selectbox(key="nav_top_select").select("🎓 Sala de Aula (116 Aulas)").run()
+    assert not at.exception
+    assert at.session_state["nav_secao"] == "🎓 Sala de Aula (116 Aulas)"
+
+    at.sidebar.radio(key="nav_sidebar_radio").set_value("📝 Simulados & Discursiva").run()
+    assert not at.exception
+    assert at.session_state["nav_secao"] == "📝 Simulados & Discursiva"
+
     # Testa fluxo completo de limpeza via checkbox + botão na UI
     at.checkbox(key="confirmar_limpeza_dados").check().run()
     assert not at.exception
@@ -48,6 +57,15 @@ def test_app_renderiza_sem_erros_com_dados(tmp_path, monkeypatch):
     at.run()
     assert not at.exception
     assert len(at.sidebar.radio(key="nav_sidebar_radio").options) == 9
+
+    # Testa troca de tela pelo seletor rápido e pelo menu lateral
+    at.selectbox(key="nav_top_select").select("🎓 Sala de Aula (116 Aulas)").run()
+    assert not at.exception
+    assert at.session_state["nav_secao"] == "🎓 Sala de Aula (116 Aulas)"
+
+    at.sidebar.radio(key="nav_sidebar_radio").set_value("📝 Simulados & Discursiva").run()
+    assert not at.exception
+    assert at.session_state["nav_secao"] == "📝 Simulados & Discursiva"
 
     # Testa fluxo completo de limpeza via checkbox + botão na UI
     at.checkbox(key="confirmar_limpeza_dados").check().run()
