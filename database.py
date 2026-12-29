@@ -2860,3 +2860,87 @@ def obter_anotacoes_aulas(
             return {}
         rows = conn.execute("SELECT aula_id, texto FROM anotacoes_aulas").fetchall()
         return {str(r["aula_id"]): str(r["texto"]) for r in rows}
+
+
+def gerar_ciclo_semanal(
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Gera um ciclo semanal (Seg-Dom) personalizado conforme metas e pontos fracos do candidato."""
+    perfil = obter_perfil_jogador(db_path=db_path, cloud=cloud)
+    recs = obter_recomendacoes_foco(db_path=db_path, cloud=cloud)
+    materias_prio = [r["materia"] for r in recs] if recs else list(MATERIAS_PCSP)
+
+    meta_sem = int(perfil.get("meta_semana_min") or META_DIARIA_MINUTOS)
+    meta_fds = int(perfil.get("meta_fim_semana_min") or META_DIARIA_MINUTOS)
+
+    dias = [
+        ("Segunda-feira", meta_sem, materias_prio[0 % len(materias_prio)], materias_prio[1 % len(materias_prio)]),
+        ("Terça-feira", meta_sem, materias_prio[2 % len(materias_prio)], materias_prio[3 % len(materias_prio)]),
+        ("Quarta-feira", meta_sem, materias_prio[4 % len(materias_prio)], materias_prio[0 % len(materias_prio)]),
+        ("Quinta-feira", meta_sem, materias_prio[5 % len(materias_prio)], materias_prio[1 % len(materias_prio)]),
+        ("Sexta-feira", meta_sem, materias_prio[6 % len(materias_prio)], materias_prio[2 % len(materias_prio)]),
+        ("Sábado", meta_fds, "Simulado Geral / Arena Vunesp", "Revisão Espaçada"),
+        ("Domingo", meta_fds, "Prova Escrita & Lei Seca", "Revisão Espaçada + Flashcards"),
+    ]
+
+    ciclo: list[dict[str, Any]] = []
+    for nome_dia, meta_min, foco_1, foco_2 in dias:
+        min_teoria = int(round(meta_min * 0.45))
+        min_questoes = int(round(meta_min * 0.35))
+        min_revisao = max(15, meta_min - min_teoria - min_questoes)
+        ciclo.append(
+            {
+                "dia": nome_dia,
+                "meta_min": meta_min,
+                "foco_principal": foco_1,
+                "foco_secundario": foco_2,
+                "min_teoria": min_teoria,
+                "min_questoes": min_questoes,
+                "min_revisao": min_revisao,
+            }
+        )
+    return ciclo
+
+
+def calcular_termometro_aprovacao(
+    db_path: Path | str | None = None,
+    cloud: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Calcula índice de prontidão (0-100%) combinando taxa de acerto, sala de aula, edital e ofensiva."""
+    gam = obter_gamificacao(db_path=db_path, cloud=cloud)
+    desempenho = obter_desempenho_materias(db_path=db_path, cloud=cloud)
+    tot_q = sum(d["total_feitas"] for d in desempenho)
+    tot_ac = sum(d["acertos"] for d in desempenho)
+    taxa_acerto = (tot_ac / tot_q) * 100.0 if tot_q else 0.0
+
+    sala_perc = float((gam.get("sala_resumo") or {}).get("percentual_geral") or 0.0)
+    edital_tot = max(1, int(gam.get("edital_total_qtd") or 1))
+    edital_perc = (int(gam.get("edital_concluidos_qtd") or 0) / edital_tot) * 100.0
+    streak_score = min(100.0, float(gam.get("streak") or 0) * 10.0)
+
+    # Peso: 50% acertos, 20% sala, 15% edital, 15% consistência
+    indice = round(
+        (min(100.0, taxa_acerto) * 0.50)
+        + (sala_perc * 0.20)
+        + (edital_perc * 0.15)
+        + (streak_score * 0.15),
+        1,
+    )
+
+    if indice >= 75:
+        nivel_txt = "🔥 Nível Competitivo (Ritmo de Aprovação!)"
+    elif indice >= 50:
+        nivel_txt = "📈 Em Evolução Firme (Ajuste os pontos fracos)"
+    elif tot_q > 0 or sala_perc > 0:
+        nivel_txt = "🛡️ Fase de Construção de Base"
+    else:
+        nivel_txt = "🚀 Início da Jornada"
+
+    return {
+        "indice": indice,
+        "taxa_acerto": round(taxa_acerto, 1),
+        "sala_perc": round(sala_perc, 1),
+        "edital_perc": round(edital_perc, 1),
+        "nivel_texto": nivel_txt,
+    }
